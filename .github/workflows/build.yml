@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   FLUTTER_VERSION: 3.50.4
 
@@ -114,6 +110,8 @@ jobs:
       - name: Open it twice and check that it keeps its data
         shell: pwsh
         run: tool\windows_check.ps1
+      - name: Check that Windows keeps and removes reminders
+        run: flutter test integration_test -d windows
       - uses: actions/upload-artifact@v7
         with:
           name: dear-day-windows
