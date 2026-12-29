@@ -4,14 +4,14 @@
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `1a46952`
 **Latest owner request:** after testing Step 1 on their own device: keep what is typed above the on-screen keyboard, and let the stylus write in every place that can be typed in, turned into ordinary text. "Remaining everything, I like it"
-**Last completed action:** both changes work and passed a clean full run on GitHub (`5b8fd61`). Pictures at the shape of a 7:5 tablet then showed names cut in two when it is held upright, mostly in the week view. Fixed in `1a46952`, whose full run is going. The owner has not been given the new test APK yet.
+**Last completed action:** the new version was given to the owner on 29 December 2026: test APK and Windows app from the full run of `23963ae` (same app code as `1a46952`), two pictures, the updated private preview and a checklist. It has the two changes they asked for, and names are no longer cut in two on an upright tablet.
 
 ## Where each step stands
 
 | Step | Built | Tested | Demo shown | Owner accepted |
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
-| 1 Activity Tracker | Yes, with the two changes the owner asked for | Automated. Android check of the changes still running | First version yes. Changes not yet | **No.** The owner likes the rest and asked for two changes |
+| 1 Activity Tracker | Yes, with the two changes the owner asked for | Automated, all pass. Real pen and handwriting: only the owner can | First version and changed version | **No. Waiting for the owner** |
 | 2 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -49,7 +49,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `99e172e` | `flutter analyze` and all 134 tests here, 31 of them for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the changes |
 | `1a46952` | `flutter analyze` and all 165 tests here. New: a 7:5 tablet screen of 2800 by 1980 pixels at two display sizes held both ways, and no word cut in two on any tested screen, at normal and double text size | Pass. Pictures looked at |
-| Same | Everything on GitHub | **Running, result not known** |
+| Same | Everything on GitHub (`23963ae`): 165 tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with 16 pen strokes | Pass |
+| Same | Real pen with the owner's own keyboard app, on the owner's tablet | **Not tested. Only the owner can** |
 | `7097bee`, before the change | GitHub, Android emulators with a pretend keyboard from `tool/pen_keyboard` | Fails as the owner described. Android 10: no field visible above the keyboard at tablet size. Android 16: pen strokes did not become text at phone or tablet size |
 | `f9f65db` and `1054114`, first version of the change | Same, plus a tablet emulator held both ways | Keyboard: pass everywhere. Pen: passes on the phone emulator at phone size. At tablet size one run failed and one passed. On the tablet emulator 3 of 4 strokes became text. The fourth lasted 120 ms and ended before Android was ready |
 | `275236f`, before the faster pen start | Same, with eight strokes of 400 to 80 ms | No stroke lost this time, but Android waited up to 435 ms before the pen could write |
@@ -87,4 +88,4 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Read the result of the Android checks, fix what they find, give the owner the new version, then stop and wait for their explicit acceptance of Step 1. Do not start Step 2.**
+**Wait for the owner's test of the changed version and their explicit acceptance of Step 1. Fix what they report in Step 1. Do not start Step 2.**
