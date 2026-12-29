@@ -1,0 +1,56 @@
+# Dear Day
+
+A bright, private, on-device app for planning the day, reflecting, tracking money and goals, and logging food. Android phone, Android tablet with stylus, and Windows. Built with Flutter, Riverpod and Drift/SQLite.
+
+Current state, imported on every start:
+
+@docs/HANDOFF.md
+
+## Reading order
+
+1. The handoff above.
+2. `docs/DECISIONS.md`: approvals, the eight confirmed answers, Step 0 and Step 1 choices, open questions.
+3. `docs/superpowers/specs/2026-12-29-dear-day-design.md`: the approved specification. Read the section for the active step.
+
+Records can be out of date. Compare them with Git and the files before acting. A newer explicit decision by the owner wins, in its own scope only.
+
+## Approval gates
+
+- One step at a time. Only the owner's explicit acceptance of a step opens the next one. Never infer acceptance from silence, a reset, "continue", a demo or passing checks.
+- The plan, D1 to D8 and Step 0 are approved. Do not ask for them again.
+- Ask before committing or pushing, before any release, and before anything destructive. Never force-push, merge, reset, stash or wipe the owner's work.
+- Do not guess. Ask short multiple-choice questions, only for real gaps.
+
+## Building rules
+
+- Write rule tests first. Run the relevant checks and every earlier step's tests. Add a test for each reported bug.
+- For each step show phone, tablet and Windows screenshots, a private preview with sample data, a test APK and a device checklist. Say what was tested automatically and what only the owner can test: stylus feel, speech, reminders, installing, battery.
+- Keep calculation rules free of screens and database code. Modules use small interfaces and never read each other's tables. Records have permanent IDs and edit times. Database migrations are versioned and tested.
+- Money is in whole paise. Text is English.
+- System text scaling, touch targets of at least 48 dp, WCAG AA contrast in every theme.
+- Everything stays on the device. No account, server, cloud sync or paid service. Flag anything that could send personal data before enabling it.
+- No polling, permanent background service, location tracking or endless animation.
+
+## Public repository
+
+Never commit personal details, raw conversations, real financial or journal records, private links, session IDs, device backups, signing files or credentials, and keep them out of commit messages too. Use made-up examples. Keep the Indian Nutrient Databank recipe file out.
+
+## Verified commands
+
+Run on 29 December 2026 with Flutter 3.50.4 from the repository root:
+
+- `flutter analyze --no-pub` checks the code.
+
+No test, build or run command has been verified on the app yet. Add each one here once it has worked.
+
+## Keeping the records fresh
+
+Refresh the relevant records after every significant decision, correction, code change, test, demo or blocker, and before a planned pause or compaction. Do not wait for a context warning. Update entries in place.
+
+**"Checkpoint Dear Day"**: check for interrupted operations before retrying them. Refresh the records. Review the diff, unrelated staged changes and outgoing commits. Ask once before committing and pushing unless that is already authorized, and publish only the reviewed files on the confirmed branch. Verify the remote commit and read the records back. Check that the state can be rebuilt from the saved files and Git alone. Then stop.
+
+**"Resume Dear Day"**: read this file, the handoff, the relevant decisions and the specification. Compare them with Git and the actual workspace. Briefly report the active step, last approval, changes since the checkpoint, pending question and next permitted action. Continue within the approved scope. If the owner's acceptance is pending, restore that demo or question and stop. If files are missing, recover what can be verified and ask only about the missing piece. Never infer a release or destructive action from an old note.
+
+## Compact Instructions
+
+When compacting, keep: the branch, the inspected revision, the active step, what is authorized, open questions, unsaved changes, failed checks, the paths of the three records, and the next permitted action. After compaction, read the records again and check the working tree before acting.

@@ -1,0 +1,109 @@
+# Dear Day: decisions
+
+What the owner has decided, what is still open, and what is only a proposal.
+The full specification is `docs/superpowers/specs/2026-12-29-dear-day-design.md` (the "plan"). This file does not replace it. Where a newer entry here is more specific than the plan, the newer entry applies to that point only.
+
+Evidence labels: **commit** means it is recorded in the plan at that commit. **owner answer** means the owner chose it in the working session on that date and this file is its first record in the repository.
+
+## 1. Approvals
+
+| Date | What was approved | Evidence | What it does not cover |
+|---|---|---|---|
+| 2026-12-29 | Architecture and the staged plan, with corrections D1 to D8 | commit `b22eaeb` | Accepting any future build, a public release, or a Git push |
+| 2026-12-29 | Step 0: design choice and the private preview, including stylus pressure on the owner's tablet | commit `bfab34a` | Step 1 or later |
+
+Steps 1 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
+
+## 2. The eight confirmed answers (2026-12-29, commit `b22eaeb`, clarified by the owner the same day)
+
+**D1. Editable day periods.** Morning 05:00 to 12:00, Afternoon 12:00 to 17:00, Evening 17:00 to 21:00, Night 21:00 to 05:00 the next day. Editable in settings. Each start is included and each end is excluded, so every minute belongs to exactly one period. Activity grouping and theme changes use the same settings.
+
+**D2. Credit card bill payments.** Reduces the bank balance once and counts as new debit-side spending. On the card side the same event is a transfer: debt goes down, available credit goes up, no new credit purchase. Combined spending counts each purchase once, so debit usage and credit purchases are never simply added together. Repaying an earlier month's purchase is debit usage this month, not a second purchase.
+
+**D3. One bank balance.** One bank figure called "Available balance". Each confirmed payment affects the right balances once. The card keeps its own limit, amount owed and available credit. The same event cannot post twice, but two separate purchases of the same amount can.
+
+**D4. Voice confirmation.** One editable quick-confirm card shows amount, purpose, date, time and debit or credit. Missing information is asked for. Nothing is saved before confirmation. Cancelling changes nothing. Confirming the same draft again does not duplicate it.
+
+**D5. Editable payday.** Salary posts automatically on the chosen payday, which can be edited. Due entries are caught up when the app opens, without duplicates on later opens. Unresolved timing cases are asked about when Expense is built.
+
+**D6. PERT tasks stay whole.** A task goes into one continuous free gap. If the gap is too short, the whole task moves to the next gap that fits.
+
+**D7. Replace-only restore.** Importing a backup replaces everything on that device and never merges. It needs a clear warning, explicit confirmation and a recoverable safety copy of the data being replaced. Backup import is unrelated to project checkpoints.
+
+**D8. Language and currency.** English interface. Indian rupees (INR, ₹). Money is stored in whole paise.
+
+## 3. Step 0 choices (2026-12-29, commit `bfab34a`)
+
+- **Look:** "Sky through the day". Phone uses Look A (Horizon), with navigation at the bottom. Tablet and Windows use Look B (One long sky, all four periods side by side), with navigation at the side.
+- **Stylus only:** once a stylus is in use, only the stylus writes. A wrist or finger leaves no mark, even when the wrist lands just before the nib. Reason: on the first test page the owner's wrist left marks while writing.
+- **Handwriting to text:** handwriting becomes real text in the app's own font, on the device. Timing and the fate of the original ink are open (section 6).
+
+## 4. Step 1 choices, Activity Tracker (2026-12-29, owner answers)
+
+| Question | Decision |
+|---|---|
+| A new routine covers days that already have a routine | Ask each time: list the affected days, then choose "take over" (the old routine returns by itself afterwards) or "show both" |
+| An activity's time passes and it was not marked | Leave it open. It is not counted as done and can be marked later |
+| Something at 1 am after Tuesday night | Belongs to Tuesday's Night. A day in the app runs from Morning start to the next Morning start |
+| First day of the week | Monday |
+| Month view | Each date is a small sun that fills as that day's activities are completed: all done, partly done, none done, or not yet |
+| Week view on the phone | One row per day with its emojis and how much is done. Tablet and Windows show seven days side by side |
+| Reminder time | Chosen for each activity: at the start, or 5, 10, 15, 30 or 60 minutes before. Reminders stay off by default |
+| Extra details on an activity | A short note. All-day activities were offered and not chosen |
+
+## 5. Reproducing the chosen design
+
+Sources, best first:
+
+1. The owner's private Claude artifact titled "Dear Day design samples". It holds every artboard for both looks. Its link is not stored here because this repository is public.
+2. The values below, copied from the generator that drew those artboards. The generator itself is not in Git.
+
+**Font:** Anek Latin, variable width and weight, SIL Open Font Licence. Headings are wide (`wdth` 112 to 115, weight 700 to 750).
+
+| Period | Sky | Rings, outer to inner | Sun or moon | Hills, back to front | Ground | Text on ground | Soft text | Text on sky | "Now" highlight and its text |
+|---|---|---|---|---|---|---|---|---|---|
+| Morning | `#FFB41F` | `#FFC548` `#FFD776` `#FFE9A6` | `#FF4B3E` | `#F98A2B` `#E4513B` `#8E1F45` | `#FFEBA6` | `#4A1030` | `#7A3350` | `#4A1030` | `#D7263D`, `#FFFFFF` |
+| Afternoon | `#0A78D1` | `#2C96E8` `#5DB7F5` `#9BDCFD` | `#FFE03A` | `#1FC492` `#0A9A7A` `#075F63` | `#DDF3FF` | `#06294A` | `#2F567A` | `#FFFFFF` | `#FFD92E`, `#06294A` |
+| Evening | `#CF1F6D` | `#EC4568` `#FB6A50` `#FF9A3D` | `#FFD63F` | `#A81D7C` `#74176B` `#470F52` | `#FFE0DA` | `#470F45` | `#7B3A6C` | `#FFFFFF` | `#FFB92B`, `#470F45` |
+| Night | `#1C1F7A` | `#2A2F96` `#3A42B4` `#4E59D2` | `#FFF0B8` | `#171A66` `#10124E` `#0A0B36` | `#14164F` | `#F6F3FF` | `#C3C4F2` | `#FFFFFF` | `#FFD65A`, `#14164F` |
+
+- Navigation background is the front hill colour. The selected tab uses the "Now" colour, except in Morning, where it is `#FFC93C` with text `#4A1030`.
+- Activity colours: coral `#FF8E80`, mint `#66E0B4`, azure `#84CFFF`, lemon `#FFDD57`, lilac `#CDAEFF`, pink `#FFA3CF`, with text `#2B0F33`.
+- **Look A phone** (390 x 844 sample): 330 px sky scene with weekday, date and time, a Monday to Sunday strip on the front hill, then the current period's activities, then a coloured bar for the next period. Bottom navigation is 80 px with six tabs: Activity, Time, Reflect, Money, Goals, Food.
+- **Look B wide** (1180 x 820 tablet and 1440 x 900 desktop samples): side navigation of 104 px on tablet or 212 px on desktop, four equal sky columns, a dotted sun path across the top 250 px, period headings below it, activity cards, and three layers of hills at the bottom. The current activity is a white card with a 5 px ring in the sun colour.
+- The samples do not show where Day, Week, Month, Routines and Settings are opened from, or a day picker on wide screens.
+
+**Stylus rule as built in the throwaway test page:** the first pen contact or hover locks the page to the pen, removes any finger stroke in progress and any finger stroke that ended in the last 700 ms, and ignores touch until "Use finger" is pressed. The 700 ms value is an engineering choice that has not been tuned on real hardware.
+
+## 6. Open questions for the owner
+
+**Before Step 1 is built**
+
+1. After how many days without a backup should the app remind you? The plan only says "a while".
+2. When a routine's weekdays or dates are changed, should past days keep the old routine or change too?
+3. In early builds, should tabs for modules that are not built yet be visible or hidden?
+4. How should the Android signing key be created and handed over? The plan says the owner stores it in the repository's secrets. It must exist before the first APK that will hold real entries, because an APK signed with a different key cannot update an installed one.
+
+**Before Step 3 is built**
+
+5. When should handwriting convert to text?
+6. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
+
+**Later steps:** salary and due-date timing cases (Step 4), and the choice of on-device food photo model from measured results (Step 6).
+
+## 7. Proposals, not approved and not built
+
+- Turn off Android's automatic cloud backup, so entries never reach a cloud account.
+- Do not request the internet permission until a module needs it.
+- Schedule reminders for a limited period ahead and refresh them when the app opens. The reminder package's documentation warns of a 500-alarm limit on Samsung devices.
+- Use the system SQLite for tests on Linux, and the package's own SQLite for Android and Windows.
+
+## 8. Superseded
+
+| Old position | Replaced by |
+|---|---|
+| Plan status "waiting for approval" in the original attachment | Approved, commit `b22eaeb` |
+| Backup import merges devices | D7, replace only |
+| Card bill payment described only as a transfer | D2 |
+| One single look for all devices | Look A on phone, Look B on tablet and Windows |
+| "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 6 |
