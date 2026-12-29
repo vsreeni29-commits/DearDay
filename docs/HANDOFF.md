@@ -4,7 +4,7 @@
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `f9f65db`
 **Latest owner request:** after testing Step 1 on their own device: keep what is typed above the on-screen keyboard, and let the stylus write in every place that can be typed in, turned into ordinary text. "Remaining everything, I like it"
-**Last completed action:** both changes are built and pass all 128 tests. The check on a real Android system is running, once for the version before the change and once after it. The owner has not been given the new version yet.
+**Last completed action:** both changes are built and pass all 128 tests. On Android emulators the keyboard fix works at phone and tablet size, and the pen works at phone size. At tablet size one pen stroke did not become text, cause not known. A check on an emulator that is a real tablet is running (`1054114`). The owner has not been given the new version yet.
 
 ## Where each step stands
 
@@ -48,7 +48,9 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 | Revision | Check | Result |
 |---|---|---|
 | `f9f65db` | `flutter analyze` and all 128 tests here, with 25 new ones for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the change |
-| `7097bee` and `f9f65db` | GitHub, Android emulators with a pretend keyboard from `tool/pen_keyboard`: typing and pen strokes at phone and tablet size, before and after the change | **Running, result not known** |
+| `7097bee`, before the change | GitHub, Android emulators with a pretend keyboard from `tool/pen_keyboard` | Fails as the owner described. Android 10: no field visible above the keyboard at tablet size. Android 16: pen strokes did not become text at phone or tablet size |
+| `f9f65db`, after the change | Same | Android 10: all steps pass, keyboard only, because it has no pen writing. Android 16, phone size: keyboard and pen pass. **Android 16, phone emulator changed to tablet size: the pen stroke did not reach the keyboard app. Cause not known, app or test setup** |
+| `1054114` | Same, plus a tablet emulator held both ways | **Running, result not known** |
 | `ad0af51` | `flutter analyze` and all 103 tests, here (app code of `b8ea0f8`, unchanged since) and on GitHub | Pass |
 | Same | Six screen sizes at normal and double text: no overflow, buttons at least 48 dp, spoken labels, text contrast | Pass |
 | Same | GitHub: test APK built, no internet permission, no cloud backup | Pass |
