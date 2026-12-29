@@ -175,8 +175,7 @@ def shown(title, wait):
 def add(name, reminder):
     tap(r'^Add$')
     expect('New activity')
-    if not find('What will you do', wait=5):
-        fail('No name field')
+    expect('', kind='EditText')  # Android 10 does not tell a field's hint
     shell(f"input text '{name}'")
     time.sleep(1)
     hide_keyboard()
@@ -191,8 +190,15 @@ def add(name, reminder):
 
 
 def install():
-    root()
-    set_clock(10, 5)
+    # A phone that has just started may still get the time from its network.
+    for _ in range(10):
+        root()
+        set_clock(10, 5)
+        time.sleep(4)
+        if shell('date "+%Y-%m-%d %H:%M %z"') == '2027-06-15 10:05 +0530':
+            break
+    else:
+        fail('The clock could not be set')
     adb('install', '-r', APK, timeout=300)
     print('   ', shell('date'), '| Android', shell('getprop ro.build.version.release'))
 
@@ -321,6 +327,7 @@ def no_crash():
     log = adb('logcat', '-d', check=False)
     (PICTURES / 'log.txt').write_text(log)
     bad = [line for line in log.splitlines() if re.search(r'E/flutter|E flutter', line) or ('AndroidRuntime' in line and APP in line)]
+    bad = [line for line in bad if 'EGL Error: Success' not in line]  # says that nothing went wrong
     if bad:
         fail('\n'.join(bad[:20]))
 
