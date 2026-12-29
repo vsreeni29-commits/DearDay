@@ -1,6 +1,7 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:dear_day/app/controls.dart';
+import 'package:dear_day/app/pen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,13 +17,21 @@ class FakeAndroid {
       starts.add([for (final c in tester.testTextInput.log) c.method]);
       return null;
     });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.scribe, null));
+    // What PenBinding does in the real app.
+    tester.binding.defaultBinaryMessenger.allMessagesHandler = (channel, handler, message) =>
+        PenBinding.holdsBack(channel, message) ? PenBinding.done : handler?.call(message);
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.scribe, null);
+      tester.binding.defaultBinaryMessenger.allMessagesHandler = null;
+    });
   }
   final WidgetTester tester;
   final bool available;
 
   /// What Android had been told each time writing started.
   final starts = <List<String>>[];
+
+  List<String> get told => [for (final c in tester.testTextInput.log) c.method];
 }
 
 /// Moves a pen from the middle of [what] in small, quick steps.
@@ -67,6 +76,7 @@ void main() {
         await stroke(tester, note, by);
         expect(pen.starts, hasLength(1));
         expect(pen.starts.single, containsAllInOrder(['TextInput.setClient', 'TextInput.setEditingState']));
+        expect(pen.told, isNot(contains('TextInput.show')), reason: 'raising the keyboard would keep the pen waiting');
         expect(scrolled(tester), closeTo(before, 25), reason: 'the page stays under the pen');
       }, variant: android);
     }
@@ -89,14 +99,59 @@ void main() {
     expect(pen.starts, hasLength(2));
   }, variant: android);
 
-  testWidgets('a pen tap chooses the field and does not write', (tester) async {
-    final pen = FakeAndroid(tester);
+  testWidgets('the field is chosen as soon as the pen touches it, before it moves', (tester) async {
+    final android = FakeAndroid(tester);
     await form(tester, tablet, note);
     tester.testTextInput.log.clear();
-    await tester.tap(note, kind: PointerDeviceKind.stylus);
+    final pen = await tester.startGesture(tester.getCenter(note), kind: PointerDeviceKind.stylus);
+    await tester.pump();
+    expect(android.told, contains('TextInput.setClient'));
+    expect(android.told, isNot(contains('TextInput.show')));
+    await pen.up();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(pen.starts, isEmpty);
-    expect([for (final c in tester.testTextInput.log) c.method], containsAll(['TextInput.setClient', 'TextInput.show']));
+  }, variant: android);
+
+  for (final (rest, words) in [(0, ''), (0, 'Bring water'), (800, ''), (800, 'Bring water')]) {
+    testWidgets('a pen that lifts after $rest ms without moving, on "$words", raises the keyboard and does not write', (tester) async {
+      final android = FakeAndroid(tester);
+      final app = await form(tester, tablet, note);
+      await app.type('note', words);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await app.settle();
+      tester.testTextInput.log.clear();
+      final pen = await tester.startGesture(tester.getTopLeft(note) + const Offset(40, 28), kind: PointerDeviceKind.stylus);
+      await tester.pump(Duration(milliseconds: rest));
+      await pen.up();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(android.starts, isEmpty);
+      expect(android.told, containsAllInOrder(['TextInput.setClient', 'TextInput.show']));
+    }, variant: android);
+  }
+
+  testWidgets('after writing, a finger tap raises the keyboard again', (tester) async {
+    final pen = FakeAndroid(tester);
+    await form(tester, tablet, note);
+    await stroke(tester, note, const Offset(40, 0));
+    tester.testTextInput.log.clear();
+    await tester.tap(note);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(pen.told, contains('TextInput.show'));
+  }, variant: android);
+
+  testWidgets('when Android takes the pen over for writing, the keyboard stays down', (tester) async {
+    final android = FakeAndroid(tester);
+    final app = await startApp(tester, size: tablet, samples: false);
+    await app.tap('add');
+    await app.tapText('Starts');
+    await app.tap(find.byTooltip('Switch to text input mode'));
+    tester.testTextInput.log.clear();
+    final minutes = find.descendant(of: find.byType(TimePickerDialog), matching: find.byType(TextField)).last;
+    final pen = await tester.startGesture(tester.getCenter(minutes), kind: PointerDeviceKind.stylus);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(android.starts, isNotEmpty);
+    await pen.cancel();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(android.told, isNot(contains('TextInput.show')));
   }, variant: android);
 
   testWidgets('a finger on a field, and a pen beside one, still move the page', (tester) async {

@@ -5,6 +5,43 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Holds the on-screen keyboard back while a pen is on a field. After a tap,
+/// Flutter raises it once the pen lifts.
+///
+/// Flutter raises it whenever a field is chosen. That keeps Android busy just
+/// when the pen starts to move, and a stroke that ends before Android is ready
+/// is lost. Other Android apps do not raise it for a pen either.
+class PenBinding extends WidgetsFlutterBinding {
+  static bool _penOnField = false;
+
+  static bool holdsBack(String channel, ByteData? message) {
+    final text = SystemChannels.textInput;
+    return _penOnField && channel == text.name && text.codec.decodeMethodCall(message).method == 'TextInput.show';
+  }
+
+  static Future<ByteData?> get done => Future.value(SystemChannels.textInput.codec.encodeSuccessEnvelope(null));
+
+  @override
+  BinaryMessenger createBinaryMessenger() => _Messenger(super.createBinaryMessenger());
+}
+
+class _Messenger implements BinaryMessenger {
+  _Messenger(this._inner);
+  final BinaryMessenger _inner;
+
+  @override
+  Future<ByteData?>? send(String channel, ByteData? message) =>
+      PenBinding.holdsBack(channel, message) ? PenBinding.done : _inner.send(channel, message);
+
+  @override
+  void setMessageHandler(String channel, MessageHandler? handler) => _inner.setMessageHandler(channel, handler);
+
+  @override
+  Future<void> handlePlatformMessage(String channel, ByteData? data, PlatformMessageResponseCallback? callback) =>
+      // ignore: deprecated_member_use
+      _inner.handlePlatformMessage(channel, data, callback);
+}
+
 /// Lets a pen write by hand in every field of the app. Android's own keyboard
 /// app reads the handwriting and types it as ordinary text.
 ///
@@ -45,8 +82,9 @@ class _PenWritingState extends State<PenWriting> {
     for (final node in FocusManager.instance.rootScope.descendants) {
       final field = node.context?.findAncestorStateOfType<EditableTextState>();
       if (field == null || field.widget.readOnly || !under.contains(_boxOf(field))) continue;
-      // Fields inside the date and time pickers keep Flutter's own way for a pen that rests first. It needs a chosen field.
-      if (field.widget.stylusHandwritingEnabled) field.requestKeyboard();
+      // Both a tap and a stroke choose the field. Doing it now gives Android the most time to get ready.
+      PenBinding._penOnField = true;
+      field.requestKeyboard();
       return field;
     }
     return null;
@@ -63,15 +101,11 @@ class _PenWritingState extends State<PenWriting> {
   }
 
   Future<void> _write(EditableTextState field, Offset from) async {
-    final keyboardWasUp = View.of(context).viewInsets.bottom > 0;
     field.renderEditable.selectPositionAt(from: from, cause: SelectionChangedCause.stylusHandwriting);
     field.requestKeyboard();
     // Choosing a field tells Android about it a moment later. Writing can only start after that.
     await Future<void>.delayed(Duration.zero);
-    if (!field.mounted) return;
-    // Choosing it also raises the keyboard, which would push the page away under the pen.
-    if (!keyboardWasUp) unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.hide'));
-    await Scribe.startStylusHandwriting();
+    if (field.mounted) await Scribe.startStylusHandwriting();
   }
 
   @override
@@ -119,6 +153,7 @@ class _PenStroke extends OneSequenceGestureRecognizer {
 
   @override
   void didStopTrackingLastPointer(int pointer) {
+    PenBinding._penOnField = false;
     if (_field != null) resolve(GestureDisposition.rejected);
     _field = null;
   }

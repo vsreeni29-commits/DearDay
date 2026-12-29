@@ -455,7 +455,8 @@ def type_and_write(name):
         picture(f'pen-{name}')
         hide_keyboard()
     _, _, l, t, r, b = fields()[-1]
-    shell(f'input tap {(l + r) // 2} {(t + b) // 2}')
+    # A pen tap, unlike a pen stroke, raises the keyboard.
+    shell(f"input {'stylus' if pen else 'touchscreen'} tap {(l + r) // 2} {(t + b) // 2}")
     above_keyboard(-1, height=b - t)
     picture(f'keyboard-{name}')
     for word in ('two', 'three', 'four'):

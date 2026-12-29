@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
 import 'app/demo.dart';
+import 'app/pen.dart';
 import 'app/platform.dart';
 import 'app/state.dart';
 import 'core/settings.dart';
@@ -13,7 +14,7 @@ import 'core/settings.dart';
 const demo = bool.fromEnvironment('DEMO');
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  PenBinding();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Anek Latin'], await rootBundle.loadString('assets/licences/AnekLatin-OFL.txt'));
     yield LicenseEntryWithLineBreaks(['emojibase'], await rootBundle.loadString('assets/licences/emojibase-MIT.txt'));
