@@ -1,0 +1,175 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:dear_day/activity/rules/model.dart';
+import 'package:dear_day/activity/rules/schedule.dart';
+import 'package:dear_day/activity/store.dart';
+import 'package:dear_day/core/backup.dart';
+import 'package:dear_day/core/day_time.dart';
+import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/core/settings.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final mon = Day.ymd(2027, 1, 4);
+
+Details act(String name) => Details(name: name, emoji: '🌻', colour: 2, start: 600, length: 30, note: "It's ₹ and 😀");
+
+class Device {
+  Device() : dir = Directory.systemTemp.createTempSync("dear day's") {
+    db = AppDatabase(NativeDatabase(File('${dir.path}/live.sqlite')));
+    backup = BackupService(db, dir);
+    store = ActivityStore(db);
+    addTearDown(() async {
+      await db.close();
+      dir.deleteSync(recursive: true);
+    });
+  }
+  final Directory dir;
+  late final AppDatabase db;
+  late final BackupService backup;
+  late final ActivityStore store;
+
+  Future<List<String>> names() async => [
+        for (final o in Schedule(await store.read(mon, mon.add(7)), DayParts.standard).between(mon, mon.add(7)))
+          '${o.anchor} ${o.details.name} ${o.mark.name} ${o.details.note}'
+      ];
+
+  /// Every row of every table except the last backup date.
+  Future<String> everything() async => jsonEncode({
+        for (final t in db.allTables)
+          t.actualTableName: [
+            for (final r in await db.customSelect('SELECT * FROM ${t.actualTableName} ORDER BY 1').get())
+              if (r.data['key'] != SettingsStore.lastBackup) r.data,
+          ],
+      });
+}
+
+Future<void> fill(Device d, String name) async {
+  await d.store.addOneOff(mon, act('$name one-off'));
+  final id = await d.store.createRoutine(
+      name: name, emoji: '🔁', repeat: Repeat(from: mon, until: mon.add(2), weekdays: 127), items: [act('$name daily')]);
+  final day = Schedule(await d.store.read(mon, mon), DayParts.standard).on(mon);
+  await d.store.mark(day.firstWhere((o) => o.repeats), Mark.done);
+  final other = await d.store.createRoutine(name: '$name 2', emoji: '', repeat: Repeat(from: mon, weekdays: 1));
+  await d.store.setTakeover(winner: id, loser: other, on: true);
+}
+
+Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
+  final old = ZipDecoder().decodeBytes(bytes);
+  final m = jsonDecode(utf8.decode(old.findFile('manifest.json')!.content)) as Map<String, Object?>;
+  return ZipEncoder().encodeBytes(Archive()
+    ..addFile(ArchiveFile.bytes('manifest.json', utf8.encode(jsonEncode({...m, ...manifest}))))
+    ..addFile(ArchiveFile.bytes('data.sqlite', data ?? old.findFile('data.sqlite')!.content)));
+}
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  test('B replaces A completely, and the safety copy brings A back', () async {
+    final a = Device(), b = Device();
+    await fill(a, 'A');
+    await fill(b, 'B');
+    const parts = DayParts(morning: 360, afternoon: 720, evening: 1080, night: 1300);
+    await SettingsStore(b.db).saveParts(parts);
+    final (wasA, wasB) = (await a.everything(), await b.everything());
+
+    final checked = await a.backup.check(await b.backup.export());
+    expect((checked.activities, checked.routines), (1, 2));
+    expect(await a.everything(), wasA, reason: 'checking, or cancelling after it, changes nothing');
+    expect(a.backup.canUndo, isFalse);
+
+    await a.backup.replaceWith(checked);
+    expect(await a.everything(), wasB);
+    expect((await a.names()).join(), isNot(contains('A ')));
+    expect(SettingsStore.partsFrom(await SettingsStore(a.db).read()), parts);
+    expect(await b.everything(), wasB, reason: 'the other device is untouched');
+
+    expect(a.backup.canUndo, isTrue);
+    await a.backup.undo();
+    expect(await a.everything(), wasA);
+    await a.backup.undo();
+    expect(await a.everything(), wasB);
+  });
+
+  test('the app still works normally after an import, and screens are told', () async {
+    final a = Device(), b = Device();
+    await fill(b, 'B');
+    var last = 0;
+    final sub = a.store.watch(mon, mon).listen((d) => last = Schedule(d, DayParts.standard).on(mon).length);
+    await pumpEventQueue();
+    await a.backup.replaceWith(await a.backup.check(await b.backup.export()));
+    await pumpEventQueue();
+    expect(last, 2);
+    await a.store.addOneOff(mon, act('New'));
+    await pumpEventQueue();
+    expect(last, 3);
+    await sub.cancel();
+  });
+
+  test('damaged, foreign and newer files change nothing and say why', () async {
+    final a = Device(), b = Device();
+    await fill(a, 'A');
+    await fill(b, 'B');
+    final was = await a.everything();
+    final good = await b.backup.export();
+    Future<void> refused(List<int> bytes, String reason) async {
+      await expectLater(a.backup.check(Uint8List.fromList(bytes)),
+          throwsA(isA<BackupProblem>().having((e) => e.message, 'message', contains(reason))));
+      expect(await a.everything(), was);
+      expect(a.backup.canUndo, isFalse);
+    }
+
+    await refused([], 'not a Dear Day backup');
+    await refused(utf8.encode('hello'), 'not a Dear Day backup');
+    await refused(good.sublist(0, good.length ~/ 2), 'Nothing was changed');
+    await refused(rezip(good, manifest: {'app': 'other'}), 'not a Dear Day backup');
+    await refused(rezip(good, manifest: {'schema': AppDatabase.version + 1}), 'newer version');
+    await refused(rezip(good, manifest: {'format': 99}), 'newer version');
+    await refused(rezip(good, data: List.filled(5000, 7)), 'damaged');
+    final junk = List.filled(5000, 7);
+    await refused(rezip(good, data: junk, manifest: {'crc32': getCrc32(junk)}), 'damaged');
+  });
+
+  test('an import that fails half way leaves everything as it was', () async {
+    final a = Device(), b = Device();
+    await fill(a, 'A');
+    await fill(b, 'B');
+    final was = await a.everything();
+    final checked = await a.backup.check(await b.backup.export());
+    await a.db.customStatement(
+        "CREATE TRIGGER stop BEFORE INSERT ON takeovers BEGIN SELECT RAISE(ABORT, 'power cut'); END");
+    await expectLater(a.backup.replaceWith(checked), throwsA(anything));
+    await a.db.customStatement('DROP TRIGGER stop');
+    expect(await a.everything(), was);
+    expect(a.backup.canUndo, isFalse);
+    await a.backup.replaceWith(await a.backup.check(await b.backup.export()));
+    expect(await a.names(), hasLength(4));
+  });
+
+  // Never change this file. Every future version must still open it.
+  test('a backup made by version 1 still opens', () async {
+    final fixture = File('test/fixtures/backup_v1.dearday');
+    if (Platform.environment['MAKE_FIXTURE'] == '1') {
+      final d = Device();
+      await fill(d, 'Sample');
+      fixture.writeAsBytesSync(await d.backup.export());
+    }
+    final a = Device();
+    await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
+    expect(await a.names(), hasLength(4));
+    expect((await a.names()).join(), contains("Sample daily done It's ₹ and 😀"));
+  });
+
+  test('the reminder comes after 7 days, and never for an empty app', () {
+    final start = DateTime(2027, 1, 1, 9);
+    bool due(int days, {DateTime? last, bool entries = true}) =>
+        backupDue(now: start.add(Duration(days: days)), firstOpened: start, lastBackup: last, hasEntries: entries);
+    expect([due(6), due(7), due(30, entries: false)], [false, true, false]);
+    expect(due(9, last: start.add(const Duration(days: 3))), isFalse);
+    expect(due(10, last: start.add(const Duration(days: 3))), isTrue);
+  });
+}

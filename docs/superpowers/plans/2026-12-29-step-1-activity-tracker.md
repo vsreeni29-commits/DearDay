@@ -33,10 +33,10 @@ All rows have a UUID and edit times. Content is name, emoji, colour, start, leng
 
 ## Tasks
 
-- [ ] **1. Time rules** (`lib/core/day_time.dart`): `Day`, `DayParts`, period of a minute, logical day of a moment, time labels. Tests: the four switch times are each exact, midnight stays in Night, 1 am belongs to the day before, edited periods, invalid period order is refused.
-- [ ] **2. Occurrence rules** (`lib/activity/rules/`): what appears on a day, takeovers, overlaps, routine conflicts, summaries, reminder planning. Tests: weekdays and end dates, one-day changes, versions, takeover returns afterwards, a taken-over activity already marked done stays visible, no routine cycle can hide everything, sleep past midnight overlaps the next morning, reminder limit.
-- [ ] **3. Database and store:** schema, edit and delete with the three scopes, routine schedule changes, marks. Tests: each scope, hand-made changes survive an all-days edit, the past is unchanged by a schedule change, data survives closing and reopening.
-- [ ] **4. Backup:** one `.dearday` file. Import checks the file, warns, keeps a safety copy, then replaces everything in one transaction. Tests: B replaces A completely, the safety copy restores A, a broken or newer-version file changes nothing, cancelling changes nothing.
+- [x] **1. Time rules** (`lib/core/day_time.dart`): `Day`, `DayParts`, period of a minute, logical day of a moment, time labels. Tests: the four switch times are each exact, midnight stays in Night, 1 am belongs to the day before, edited periods, invalid period order is refused.
+- [x] **2. Occurrence rules** (`lib/activity/rules/`): what appears on a day, takeovers, overlaps, routine conflicts, summaries, reminder planning. Tests: weekdays and end dates, one-day changes, versions, takeover returns afterwards, a taken-over activity already marked done stays visible, no routine cycle can hide everything, sleep past midnight overlaps the next morning, reminder limit.
+- [x] **3. Database and store:** schema, edit and delete with the three scopes, routine schedule changes, marks. Tests: each scope, hand-made changes survive an all-days edit, the past is unchanged by a schedule change, data survives closing and reopening.
+- [x] **4. Backup:** one `.dearday` file. Import checks the file, warns, keeps a safety copy, then replaces everything in one transaction. Tests: B replaces A completely, the safety copy restores A, a broken or newer-version file changes nothing, cancelling changes nothing.
 - [ ] **5. Reminders:** planned by the rules, handed to the operating system, refreshed when the app opens or data changes. Only differences are sent.
 - [ ] **6. Theme and phone screens:** Look A, day, week and month, activity editor, routine editor, settings.
 - [ ] **7. Wide screens:** Look B on tablet and Windows, and a two-by-two version for an upright tablet.
