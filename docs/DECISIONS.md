@@ -40,6 +40,7 @@ Steps 1 to 7: no acceptance has been given. Silence, a session reset, a general 
 - **Look:** "Sky through the day". Phone uses Look A (Horizon), with navigation at the bottom. Tablet and Windows use Look B (One long sky, all four periods side by side), with navigation at the side.
 - **Stylus only:** once a stylus is in use, only the stylus writes. A wrist or finger leaves no mark, even when the wrist lands just before the nib. Reason: on the first test page the owner's wrist left marks while writing.
 - **Handwriting to text:** handwriting becomes real text in the app's own font, on the device. Timing and the fate of the original ink are open (section 6).
+- **The stylus writes everywhere:** wherever something can be typed, in every module, it can be written with the stylus and becomes ordinary text, as in the tablet's other apps. Owner's request after testing Step 1, 2026-12-29. This settles short fields. The two open questions in section 6 are only about the larger writing pages of Reflections.
 
 ## 4. Step 1 choices, Activity Tracker (2026-12-29, owner answers)
 
@@ -91,7 +92,7 @@ Sources, best first:
 
 1. How should the Android signing key be created and handed over? Deferred by the owner on 2026-12-29. The plan says the owner stores it in the repository's secrets.
 
-**Before Step 3 is built**
+**Before Step 3 is built** (writing pages in Reflections. Ordinary fields already turn handwriting into text)
 
 2. When should handwriting convert to text?
 3. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
@@ -118,6 +119,7 @@ The owner was not asked about these. They are listed in the Step 1 demo and can 
 | Phone day view | The current part is open, the other parts are coloured bars below it. Tap the date to pick another day, swipe the week strip for other weeks |
 | Wide day view | Routines and Add activity at the top right. View switch and week strip on the ground at the bottom. An upright tablet or small window shows two parts beside two parts |
 | Week on wide screens | Opens scrolled to the current part of the day |
+| Pen in a field | Android's own keyboard app reads the handwriting, so nothing is added to the APK. It needs Android 14 or later and a keyboard that supports it, such as Gboard. A pen that moves on a field always writes. A pen tap chooses the field, and beside a field the pen moves the page |
 | No key yet | The APK is a separate app called "Dear Day Test", so it can never replace or mix with the real one |
 
 ## 8. Superseded
