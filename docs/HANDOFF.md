@@ -2,9 +2,9 @@
 
 **Date:** 29 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `f9f65db`
+**Inspected source revision:** `99e172e`
 **Latest owner request:** after testing Step 1 on their own device: keep what is typed above the on-screen keyboard, and let the stylus write in every place that can be typed in, turned into ordinary text. "Remaining everything, I like it"
-**Last completed action:** both changes are built and pass all 128 tests. On Android emulators the keyboard fix works at phone and tablet size, and the pen works at phone size. At tablet size one pen stroke did not become text, cause not known. A check on an emulator that is a real tablet is running (`1054114`). The owner has not been given the new version yet.
+**Last completed action:** both changes are built. The first version of the pen change could lose a short first stroke on a tablet emulator, because the app raised the keyboard before Android let the pen write. Fixed in `99e172e`, which passes all 134 tests. Its check on Android emulators is running. The owner has not been given the new version yet.
 
 ## Where each step stands
 
@@ -47,10 +47,10 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
-| `f9f65db` | `flutter analyze` and all 128 tests here, with 25 new ones for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the change |
+| `99e172e` | `flutter analyze` and all 134 tests here, 31 of them for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the changes |
 | `7097bee`, before the change | GitHub, Android emulators with a pretend keyboard from `tool/pen_keyboard` | Fails as the owner described. Android 10: no field visible above the keyboard at tablet size. Android 16: pen strokes did not become text at phone or tablet size |
-| `f9f65db`, after the change | Same | Android 10: all steps pass, keyboard only, because it has no pen writing. Android 16, phone size: keyboard and pen pass. **Android 16, phone emulator changed to tablet size: the pen stroke did not reach the keyboard app. Cause not known, app or test setup** |
-| `1054114` | Same, plus a tablet emulator held both ways | **Running, result not known** |
+| `f9f65db` and `1054114`, first version of the change | Same, plus a tablet emulator held both ways | Keyboard: pass everywhere. Pen: passes on the phone emulator at phone size. At tablet size one run failed and one passed. On the tablet emulator 3 of 4 strokes became text. The fourth lasted 120 ms and ended before Android was ready |
+| `275236f` and `99e172e`, before and after the faster pen start | Same, with eight strokes of 400 to 80 ms | **Running, result not known** |
 | `ad0af51` | `flutter analyze` and all 103 tests, here (app code of `b8ea0f8`, unchanged since) and on GitHub | Pass |
 | Same | Six screen sizes at normal and double text: no overflow, buttons at least 48 dp, spoken labels, text contrast | Pass |
 | Same | GitHub: test APK built, no internet permission, no cloud backup | Pass |

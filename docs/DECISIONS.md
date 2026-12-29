@@ -119,7 +119,7 @@ The owner was not asked about these. They are listed in the Step 1 demo and can 
 | Phone day view | The current part is open, the other parts are coloured bars below it. Tap the date to pick another day, swipe the week strip for other weeks |
 | Wide day view | Routines and Add activity at the top right. View switch and week strip on the ground at the bottom. An upright tablet or small window shows two parts beside two parts |
 | Week on wide screens | Opens scrolled to the current part of the day |
-| Pen in a field | Android's own keyboard app reads the handwriting, so nothing is added to the APK. It needs Android 14 or later and a keyboard that supports it, such as Gboard. A pen that moves on a field always writes. A pen tap chooses the field, and beside a field the pen moves the page |
+| Pen in a field | Android's own keyboard app reads the handwriting, so nothing is added to the APK. It needs Android 14 or later and a keyboard that supports it, such as Gboard. A pen that moves on a field always writes. A pen tap chooses the field and raises the keyboard. Writing leaves the keyboard down. Beside a field the pen moves the page |
 | No key yet | The APK is a separate app called "Dear Day Test", so it can never replace or mix with the real one |
 
 ## 8. Superseded
