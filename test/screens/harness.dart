@@ -111,6 +111,13 @@ Future<App> startApp(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearAllTestValues);
 
+  // A device that cannot read handwriting, unless the test says otherwise.
+  final android = tester.binding.defaultBinaryMessenger;
+  if (android.checkMockMessageHandler(SystemChannels.scribe.name, null)) {
+    android.setMockMethodCallHandler(SystemChannels.scribe, (_) async => false);
+    addTearDown(() => android.setMockMethodCallHandler(SystemChannels.scribe, null));
+  }
+
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase(NativeDatabase.memory());
   final app = App(tester, db, FakeReminders())..now = now ?? tuesday(8, 10);

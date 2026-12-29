@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../activity/rules/reminders.dart';
 import '../theme/sky.dart';
 import 'home.dart';
+import 'pen.dart';
 import 'state.dart';
 
 /// Keeps the device's reminders in step with what is planned. It runs when the
@@ -58,7 +59,7 @@ class DearDayApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     scrollBehavior: const _AnyPointer(),
     localizationsDelegates: const [_WordsDelegate()],
-    builder: (context, child) => _Dressed(child: child!),
+    builder: (context, child) => _Dressed(child: PenWriting(child: child!)),
     home: const Home(),
   );
 }

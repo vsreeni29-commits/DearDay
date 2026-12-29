@@ -262,9 +262,12 @@ class _TickPainter extends CustomPainter {
 Future<T?> openPanel<T>(BuildContext context, Widget page) => isWide(context)
     ? showDialog<T>(
         context: context,
-        builder: (_) => Dialog(
+        builder: (context) => Dialog(
           clipBehavior: Clip.antiAlias,
-          insetPadding: const EdgeInsets.all(24),
+          // On a tablet held sideways the keyboard leaves little room.
+          insetPadding: EdgeInsets.symmetric(horizontal: 24, vertical: MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 24),
+          // It has to move with the keyboard. When it follows later, the field being typed in ends up behind the keyboard.
+          insetAnimationDuration: Duration.zero,
           child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580, maxHeight: 780), child: page),
         ),
       )

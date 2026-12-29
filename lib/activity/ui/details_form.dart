@@ -105,6 +105,7 @@ class _DetailsFormState extends ConsumerState<DetailsForm> {
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
+                stylusHandwritingEnabled: false, // PenWriting does this
                 key: const ValueKey('name'),
                 controller: _name,
                 autofocus: d.name.isEmpty,
@@ -217,6 +218,7 @@ class _DetailsFormState extends ConsumerState<DetailsForm> {
         ),
         const FieldLabel('Note'),
         TextField(
+          stylusHandwritingEnabled: false, // PenWriting does this
           key: const ValueKey('note'),
           controller: _note,
           minLines: 2,

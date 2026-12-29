@@ -102,6 +102,7 @@ class _EmojiPickerState extends ConsumerState<_EmojiPicker> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: TextField(
+                      stylusHandwritingEnabled: false, // PenWriting does this
                       decoration: const InputDecoration(hintText: 'Search emoji', prefixIcon: Icon(Icons.search_rounded)),
                       onChanged: (t) => setState(() => text = t),
                     ),

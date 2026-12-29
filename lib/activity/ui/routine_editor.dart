@@ -224,6 +224,7 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
+                stylusHandwritingEnabled: false, // PenWriting does this
                 key: const ValueKey('routine-name'),
                 controller: _name,
                 maxLength: 40,
@@ -274,6 +275,7 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
           const SizedBox(height: 10),
         ],
         TextField(
+          stylusHandwritingEnabled: false, // PenWriting does this
           key: const ValueKey('days'),
           controller: _days,
           keyboardType: TextInputType.number,
