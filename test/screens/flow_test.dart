@@ -130,6 +130,25 @@ void main() {
     expect(names, contains('Yoga'));
   });
 
+  testWidgets('a routine can run for a number of days', (tester) async {
+    final app = await startApp(tester, samples: false);
+    await app.tap(find.byTooltip('Routines'));
+    await app.tapText('New routine');
+    await app.type('routine-name', 'Course');
+    await app.tap('add-item');
+    await app.type('name', 'Tablet after food');
+    await app.tap(button('Add'));
+    await app.type('days', '10');
+    expect(find.text('Thursday 7 January'), findsOneWidget);
+    await app.type('days', '');
+    expect(find.text('No end'), findsWidgets);
+    await app.type('days', '3');
+    await app.tapText('Save routine');
+    expect(await on(app, tue), hasLength(1));
+    expect(await on(app, tue.add(2)), hasLength(1));
+    expect(await on(app, tue.add(3)), isEmpty);
+  });
+
   testWidgets('stopping a routine keeps the past', (tester) async {
     final app = await startApp(tester);
     Future<Iterable<String>> names(Day day) async => (await on(app, day)).map((o) => o.details.name);

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,6 +55,7 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
   late Repeat repeat = widget.routine?.spans.lastOrNull ?? Repeat(from: widget.from ?? today, weekdays: Repeat.everyDay);
   late final Repeat before = repeat;
   late bool _ownEmoji = widget.routine != null;
+  late final _days = TextEditingController(text: _daysLeft);
 
   /// Activities of a routine that is not saved yet.
   late final drafts = [?widget.first];
@@ -62,9 +64,21 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
   Routine? get routine => widget.routine;
   bool get isNew => routine == null;
 
+  late final started = !isNew && routine!.spans.any((r) => r.from < today);
+
+  /// Days are counted from the first day, or from today once the routine has started.
+  Day get _countFrom => started ? today : repeat.from;
+  String get _daysLeft => repeat.until == null || repeat.until! < _countFrom ? '' : '${repeat.until!.number - _countFrom.number + 1}';
+
+  void _setDates({Day? from, required Day? until}) {
+    setState(() => repeat = Repeat(from: from ?? repeat.from, until: until, weekdays: repeat.weekdays));
+    if (_days.text != _daysLeft) _days.text = _daysLeft;
+  }
+
   @override
   void dispose() {
     _name.dispose();
+    _days.dispose();
     super.dispose();
   }
 
@@ -183,7 +197,6 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
             (i.from == null || i.from! <= today || _isNext(i, data!.items)))
           i,
     ]..sort((a, b) => a.details.start.compareTo(b.details.start));
-    final started = !isNew && routine!.spans.any((r) => r.from < today);
     return Panel(
       title: isNew ? 'New routine' : 'Change routine',
       action: isNew ? 'Save routine' : 'Save',
@@ -254,17 +267,37 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
             onTap: () async {
               final d = await pickDay(context, repeat.from);
               if (d == null) return;
-              setState(
-                () => repeat = Repeat(
-                  from: d,
-                  until: repeat.until != null && repeat.until! < d ? d : repeat.until,
-                  weekdays: repeat.weekdays,
-                ),
-              );
+              // It still runs for as many days.
+              _setDates(from: d, until: repeat.until?.add(d.number - repeat.from.number));
             },
           ),
           const SizedBox(height: 10),
         ],
+        TextField(
+          key: const ValueKey('days'),
+          controller: _days,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+          style: anek(20, weight: 650, color: s.ink),
+          decoration: InputDecoration(
+            labelText: started ? 'Number of days from today' : 'Number of days',
+            labelStyle: anek(20, color: s.soft),
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            hintText: 'No end',
+            hintStyle: anek(20, weight: 650, color: s.ink),
+            contentPadding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            border: UnderlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+            focusedBorder: UnderlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(color: s.action, width: 2.5),
+            ),
+          ),
+          onChanged: (t) {
+            final n = int.tryParse(t) ?? 0;
+            setState(() => repeat = Repeat(from: repeat.from, until: n < 1 ? null : _countFrom.add(n - 1), weekdays: repeat.weekdays));
+          },
+        ),
+        const SizedBox(height: 10),
         FieldButton(
           key: const ValueKey('until'),
           label: 'Last day',
@@ -272,16 +305,13 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
           icon: Icons.calendar_today_rounded,
           onTap: () async {
             final d = await pickDay(context, repeat.until ?? repeat.from.add(6), first: started ? today : repeat.from);
-            if (d != null) setState(() => repeat = Repeat(from: repeat.from, until: d, weekdays: repeat.weekdays));
+            if (d != null) _setDates(until: d);
           },
         ),
         if (repeat.until != null)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(
-              onPressed: () => setState(() => repeat = Repeat(from: repeat.from, weekdays: repeat.weekdays)),
-              child: const Text('Remove the last day'),
-            ),
+            child: TextButton(onPressed: () => _setDates(until: null), child: const Text('Remove the last day')),
           ),
         const FieldLabel('Activities'),
         if (!isNew)

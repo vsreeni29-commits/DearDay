@@ -16,7 +16,7 @@ cp "${EMOJI_FONT:-/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf}" build/web/
 cp -R build/web/. "$out"
 cd "$out"
 # The page is shown inside another one: no service worker, no own address, and only the engine that is used.
-rm -f flutter_service_worker.js flutter.js .last_build_id manifest.json version.json
+rm -rf flutter_service_worker.js flutter.js flutter.js.map .last_build_id manifest.json version.json assets/packages/flutter_local_notifications_web
 find canvaskit -mindepth 1 -maxdepth 1 ! -name 'canvaskit.*' ! -name chromium -exec rm -r {} +
 find canvaskit -name '*.symbols' -delete
 python3 - <<'PY'
