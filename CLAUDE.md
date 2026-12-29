@@ -20,6 +20,7 @@ Records can be out of date. Compare them with Git and the files before acting. A
 - The plan, D1 to D8 and Step 0 are approved. Do not ask for them again.
 - Ask before committing or pushing, before any release, and before anything destructive. Never force-push, merge, reset, stash or wipe the owner's work.
 - Do not guess. Ask short multiple-choice questions, only for real gaps.
+- When earlier context was summarized or a new session starts, tell the owner, say what is missing or uncertain, and give them the resume text to paste.
 
 ## Building rules
 

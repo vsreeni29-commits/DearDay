@@ -11,6 +11,9 @@ Evidence labels: **commit** means it is recorded in the plan at that commit. **o
 |---|---|---|---|
 | 2026-12-29 | Architecture and the staged plan, with corrections D1 to D8 | commit `b22eaeb` | Accepting any future build, a public release, or a Git push |
 | 2026-12-29 | Step 0: design choice and the private preview, including stylus pressure on the owner's tablet | commit `bfab34a` | Step 1 or later |
+| 2026-12-29 | Building Step 1, and committing and pushing Step 1 work to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Accepting Step 1, merging, force-pushing, releasing, or pushing after Step 1 ends |
+
+**Working agreement (2026-12-29, owner answer):** never assume. Ask when something is unclear or forgotten. When earlier context has been lost or a new session starts, tell the owner, say what is missing, and give them text to paste.
 
 Steps 1 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
 
@@ -50,6 +53,13 @@ Steps 1 to 7: no acceptance has been given. Silence, a session reset, a general 
 | Week view on the phone | One row per day with its emojis and how much is done. Tablet and Windows show seven days side by side |
 | Reminder time | Chosen for each activity: at the start, or 5, 10, 15, 30 or 60 minutes before. Reminders stay off by default |
 | Extra details on an activity | A short note. All-day activities were offered and not chosen |
+| Backup reminder | After 7 days without a backup |
+| A routine's weekdays or dates are changed | The change starts today. Past days stay as they were |
+| Tabs for modules that are not built yet | Hidden until that module is built |
+| Where Day, Week, Month, Routines and Settings sit on the phone | At the top, on the sky. Day, Week and Month on the left, Routines and Settings icons on the right |
+| A day was changed by hand, then the activity is changed for all days | The hand-made change on that day stays |
+| Phone rotation | Upright only. The tablet works both ways |
+| Android signing key | Decide later. Until then an APK is for testing only: a later version may need the app removed first, which deletes its entries, so no real entries should go into it |
 
 ## 5. Reproducing the chosen design
 
@@ -71,23 +81,20 @@ Sources, best first:
 - Activity colours: coral `#FF8E80`, mint `#66E0B4`, azure `#84CFFF`, lemon `#FFDD57`, lilac `#CDAEFF`, pink `#FFA3CF`, with text `#2B0F33`.
 - **Look A phone** (390 x 844 sample): 330 px sky scene with weekday, date and time, a Monday to Sunday strip on the front hill, then the current period's activities, then a coloured bar for the next period. Bottom navigation is 80 px with six tabs: Activity, Time, Reflect, Money, Goals, Food.
 - **Look B wide** (1180 x 820 tablet and 1440 x 900 desktop samples): side navigation of 104 px on tablet or 212 px on desktop, four equal sky columns, a dotted sun path across the top 250 px, period headings below it, activity cards, and three layers of hills at the bottom. The current activity is a white card with a 5 px ring in the sun colour.
-- The samples do not show where Day, Week, Month, Routines and Settings are opened from, or a day picker on wide screens.
+- The samples do not show where Day, Week, Month, Routines and Settings are opened from (answered for the phone in section 4), or a day picker and those controls on wide screens.
 
 **Stylus rule as built in the throwaway test page:** the first pen contact or hover locks the page to the pen, removes any finger stroke in progress and any finger stroke that ended in the last 700 ms, and ignores touch until "Use finger" is pressed. The 700 ms value is an engineering choice that has not been tuned on real hardware.
 
 ## 6. Open questions for the owner
 
-**Before Step 1 is built**
+**Before the first APK that will hold real entries**
 
-1. After how many days without a backup should the app remind you? The plan only says "a while".
-2. When a routine's weekdays or dates are changed, should past days keep the old routine or change too?
-3. In early builds, should tabs for modules that are not built yet be visible or hidden?
-4. How should the Android signing key be created and handed over? The plan says the owner stores it in the repository's secrets. It must exist before the first APK that will hold real entries, because an APK signed with a different key cannot update an installed one.
+1. How should the Android signing key be created and handed over? Deferred by the owner on 2026-12-29. The plan says the owner stores it in the repository's secrets.
 
 **Before Step 3 is built**
 
-5. When should handwriting convert to text?
-6. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
+2. When should handwriting convert to text?
+3. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
 
 **Later steps:** salary and due-date timing cases (Step 4), and the choice of on-device food photo model from measured results (Step 6).
 
@@ -106,4 +113,4 @@ Sources, best first:
 | Backup import merges devices | D7, replace only |
 | Card bill payment described only as a transfer | D2 |
 | One single look for all devices | Look A on phone, Look B on tablet and Windows |
-| "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 6 |
+| "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 3 |
