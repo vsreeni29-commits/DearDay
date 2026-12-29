@@ -34,26 +34,28 @@ class WideDay extends ConsumerWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final p in DayPart.values)
-              Expanded(
-                child: ColoredBox(
-                  color: Sky.of(p).sky,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Hills(sky: Sky.of(p), ground: ground),
-                      Padding(
-                        padding: EdgeInsets.only(top: top, bottom: ground),
-                        child: PartColumn(part: p),
-                      ),
-                    ],
+        LayoutBuilder(
+          builder: (context, box) => Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final p in DayPart.values)
+                Expanded(
+                  child: ColoredBox(
+                    color: Sky.of(p).sky,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Hills(sky: Sky.of(p), ground: ground),
+                        Padding(
+                          padding: EdgeInsets.only(top: top, bottom: ground),
+                          child: PartColumn(part: p, width: box.maxWidth / 4),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         Positioned(
           left: 0,
@@ -93,7 +95,7 @@ class SquareDay extends StatelessWidget {
                 color: Sky.of(p).sky,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 18),
-                  child: PartColumn(part: p, scrolls: !short),
+                  child: PartColumn(part: p, width: box.maxWidth / 2, scrolls: !short),
                 ),
               ),
             ),
@@ -111,8 +113,9 @@ class SquareDay extends StatelessWidget {
 
 /// One part of the day: its name, its hours, and its activities as cards.
 class PartColumn extends ConsumerWidget {
-  const PartColumn({super.key, required this.part, this.scrolls = true});
+  const PartColumn({super.key, required this.part, required this.width, this.scrolls = true});
   final DayPart part;
+  final double width;
 
   /// Whether its activities scroll by themselves.
   final bool scrolls;
@@ -132,7 +135,7 @@ class PartColumn extends ConsumerWidget {
       for (final o in all)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: ActivityCard(key: ValueKey(o.key), occurrence: o, sky: sky, overlaps: overlaps[o.key]),
+          child: ActivityCard(key: ValueKey(o.key), occurrence: o, sky: sky, width: width - inside.horizontal, overlaps: overlaps[o.key]),
         ),
     ];
     return Column(

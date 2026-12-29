@@ -20,6 +20,12 @@ const phone = Size(390, 844),
     smallPhone = Size(360, 640),
     tablet = Size(1180, 820),
     uprightTablet = Size(820, 1180),
+    // A 7 to 5 screen of 2800 by 1980 pixels, at two display sizes.
+    squareTablet = Size(
+      1400,
+      990,
+    ),
+    squareTabletZoomed = Size(1120, 792),
     desktop = Size(1440, 900);
 
 /// Tuesday 29 December 2026, the day in the approved samples.

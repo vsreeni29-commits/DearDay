@@ -40,7 +40,7 @@ class _ActivitySheet extends ConsumerWidget {
     final routine = schedule?.data.routines.where((r) => r.id == o.routineId).firstOrNull;
     final overlaps = schedule == null ? null : findOverlaps(schedule.between(day.add(-1), day.add(1)))[o.key];
     final done = o.mark == Mark.done, skipped = o.mark == Mark.skipped;
-    final warning = overlapLine(overlaps);
+    final warning = overlapLine(overlaps), large = MediaQuery.textScalerOf(context).scale(16) > 21;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(22, isWide(context) ? 24 : 0, 22, 24),
@@ -93,10 +93,13 @@ class _ActivitySheet extends ConsumerWidget {
               child: Text(skipped ? 'Bring it back' : 'Skip it this time'),
             ),
           const SizedBox(height: 10),
-          Row(
+          // Under each other when large text leaves no room for whole words.
+          Flex(
+            direction: large ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: large ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
             children: [
-              Expanded(
-                child: TextButton.icon(
+              for (final button in [
+                TextButton.icon(
                   key: const ValueKey('edit'),
                   onPressed: () {
                     final root = Navigator.of(context).context;
@@ -106,15 +109,14 @@ class _ActivitySheet extends ConsumerWidget {
                   icon: const Icon(Icons.edit_rounded),
                   label: const Text('Change'),
                 ),
-              ),
-              Expanded(
-                child: TextButton.icon(
+                TextButton.icon(
                   key: const ValueKey('remove'),
                   onPressed: () => _remove(context, store, o),
                   icon: Icon(Icons.delete_rounded, color: Theme.of(context).colorScheme.error),
                   label: Text('Remove', style: anek(18, weight: 700, color: Theme.of(context).colorScheme.error)),
                 ),
-              ),
+              ])
+                large ? button : Expanded(child: button),
             ],
           ),
         ],

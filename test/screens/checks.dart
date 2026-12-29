@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/rendering.dart' show OffsetLayer, RenderBox, RenderObject;
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderBox, RenderObject, RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +21,22 @@ void expectBigTargets(WidgetTester tester) {
     if (size.width < 47.99 || size.height < 47.99) small.add('${e.widget.runtimeType} ${e.widget.key ?? ''} is $size');
   }
   expect(small, isEmpty, reason: 'Buttons smaller than 48 by 48');
+}
+
+/// No word is cut in two because its place is too narrow.
+void expectWholeWords(WidgetTester tester) {
+  final cut = <String>{};
+  for (final p in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
+    final text = p.text.toPlainText();
+    for (final word in RegExp(r'[^\s\uFFFC]+').allMatches(text)) {
+      final lines = {
+        for (final box in p.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end)))
+          box.toRect().center.dy.round(),
+      };
+      if (lines.length > 1) cut.add('"${word[0]}" in "$text"');
+    }
+  }
+  expect(cut, isEmpty, reason: 'Words cut in two');
 }
 
 double _light(Color c) {
@@ -109,6 +125,7 @@ Future<void> expectReadable(WidgetTester tester) async {
 void layoutTests(Map<String, Size> sizes) {
   Future<void> check(WidgetTester tester) async {
     expectBigTargets(tester);
+    expectWholeWords(tester);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectReadable(tester);
   }

@@ -17,11 +17,14 @@ Future<void> raiseKeyboard(WidgetTester tester, double height) async {
 
 void main() {
   // Keyboards take up about this much of the screen.
-  const sizes = {
+  final sizes = {
     'phone': (phone, 336.0),
     'small phone': (smallPhone, 300.0),
     'tablet': (tablet, 420.0),
     'upright tablet': (uprightTablet, 400.0),
+    '7:5 tablet': (squareTablet, 500.0),
+    'zoomed 7:5 tablet': (squareTabletZoomed, 420.0),
+    'upright zoomed 7:5 tablet': (squareTabletZoomed.flipped, 420.0),
   };
   for (final MapEntry(key: name, value: (size, keyboard)) in sizes.entries) {
     testWidgets('$name: a note stays above the keyboard, also while it grows', (tester) async {

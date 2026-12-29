@@ -30,15 +30,17 @@ String? overlapLine(List<Occurrence>? others) => others == null || others.isEmpt
 void toggleDone(WidgetRef ref, Occurrence o) => ref.read(activityStore).mark(o, o.mark == Mark.done ? Mark.open : Mark.done);
 
 class _Lines extends StatelessWidget {
-  const _Lines(this.o, this.now, this.overlaps, {required this.name, required this.small});
+  const _Lines(this.o, this.now, this.overlaps, {required this.name, required this.small, this.room = double.infinity});
   final Occurrence o;
   final DateTime now;
   final List<Occurrence>? overlaps;
   final TextStyle name, small;
+  final double room;
 
   @override
   Widget build(BuildContext context) {
     final skipped = o.mark == Mark.skipped, warning = overlapLine(overlaps);
+    final name = wholeWords(context, o.details.name, this.name, room);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,9 +154,10 @@ class EmojiTile extends StatelessWidget {
 
 /// One activity on a wide screen: a coloured card on the sky.
 class ActivityCard extends ConsumerWidget {
-  const ActivityCard({super.key, required this.occurrence, required this.sky, this.overlaps});
+  const ActivityCard({super.key, required this.occurrence, required this.sky, required this.width, this.overlaps});
   final Occurrence occurrence;
   final Sky sky;
+  final double width;
   final List<Occurrence>? overlaps;
 
   @override
@@ -187,6 +190,7 @@ class ActivityCard extends ConsumerWidget {
                       o,
                       now,
                       overlaps,
+                      room: width - 122, // beside the emoji and the tick
                       name: anek(18.5, weight: 700, width: 90, color: cardInk, height: 1.1),
                       small: anek(15, weight: 480, width: 84, color: cardInk),
                     ),

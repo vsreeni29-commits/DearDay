@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/controls.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/scene.dart';
@@ -190,7 +191,7 @@ class _WideWeekState extends ConsumerState<WideWeek> {
                                               for (final o in days[i][p]!)
                                                 Padding(
                                                   padding: const EdgeInsets.only(bottom: 5),
-                                                  child: _chip(context, ref, o, isNow(o, now), Sky.of(p)),
+                                                  child: _chip(context, ref, o, isNow(o, now), Sky.of(p), box.maxWidth / 7 - 10),
                                                 ),
                                             ],
                                           ),
@@ -252,58 +253,69 @@ class _WideWeekState extends ConsumerState<WideWeek> {
     );
   }
 
-  Widget _chip(BuildContext context, WidgetRef ref, Occurrence o, bool now, Sky sky) => Container(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: now ? [BoxShadow(color: sky.sun, spreadRadius: 3)] : null,
-    ),
-    child: Material(
-      color: now ? Colors.white : cardColours[o.details.colour % cardColours.length],
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        key: ValueKey('open-${o.key}'),
+  /// One activity, [width] wide. Where that is narrow, its words go under the emoji.
+  Widget _chip(BuildContext context, WidgetRef ref, Occurrence o, bool now, Sky sky, double width) {
+    final narrow = width < MediaQuery.textScalerOf(context).scale(130);
+    final done = o.mark == Mark.done, skipped = o.mark == Mark.skipped, time = skipped ? 'Skipped' : clock(o.details.start);
+    final room = width - 15 - (narrow ? 0 : 32 + (done ? 20 : 0));
+    final emoji = ExcludeSemantics(
+      child: Text(o.details.emoji, style: emojiStyle(19), textScaler: TextScaler.noScaling),
+    );
+    const tick = Icon(Icons.check_circle_rounded, size: 20, color: cardInk, semanticLabel: 'Done');
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          o.details.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: wholeWords(
+            context,
+            o.details.name,
+            anek(15.5, weight: 700, width: 88, color: cardInk, height: 1.1),
+            room,
+          ).copyWith(decoration: skipped ? TextDecoration.lineThrough : null),
+        ),
+        Text(time, style: wholeWords(context, time, anek(14, weight: 450, width: 90, color: cardInk), room)),
+      ],
+    );
+    return Container(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => openActivity(context, ref, o),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 5, 6, 5),
-            child: Row(
-              children: [
-                ExcludeSemantics(
-                  child: Text(o.details.emoji, style: emojiStyle(19), textScaler: TextScaler.noScaling),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        o.details.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: anek(
-                          15.5,
-                          weight: 700,
-                          width: 88,
-                          color: cardInk,
-                          height: 1.1,
-                        ).copyWith(decoration: o.mark == Mark.skipped ? TextDecoration.lineThrough : null),
-                      ),
-                      Text(
-                        o.mark == Mark.skipped ? 'Skipped' : clock(o.details.start),
-                        style: anek(14, weight: 450, width: 90, color: cardInk),
-                      ),
-                    ],
-                  ),
-                ),
-                if (o.mark == Mark.done) const Icon(Icons.check_circle_rounded, size: 20, color: cardInk, semanticLabel: 'Done'),
-              ],
+        boxShadow: now ? [BoxShadow(color: sky.sun, spreadRadius: 3)] : null,
+      ),
+      child: Material(
+        color: now ? Colors.white : cardColours[o.details.colour % cardColours.length],
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          key: ValueKey('open-${o.key}'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => openActivity(context, ref, o),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 5, 6, 5),
+              child: narrow
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(children: [emoji, const Spacer(), if (done) tick]),
+                        words,
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        emoji,
+                        const SizedBox(width: 6),
+                        Expanded(child: words),
+                        if (done) tick,
+                      ],
+                    ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

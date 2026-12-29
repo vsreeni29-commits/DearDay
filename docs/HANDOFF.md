@@ -48,6 +48,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 | Revision | Check | Result |
 |---|---|---|
 | `99e172e` | `flutter analyze` and all 134 tests here, 31 of them for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the changes |
+| Same app code, with 31 more tests | All 165 tests here. The new ones cover a 7:5 tablet screen of 2800 by 1980 pixels at two display sizes, held both ways: layout, keyboard and pen | Pass. Pictures looked at |
 | `7097bee`, before the change | GitHub, Android emulators with a pretend keyboard from `tool/pen_keyboard` | Fails as the owner described. Android 10: no field visible above the keyboard at tablet size. Android 16: pen strokes did not become text at phone or tablet size |
 | `f9f65db` and `1054114`, first version of the change | Same, plus a tablet emulator held both ways | Keyboard: pass everywhere. Pen: passes on the phone emulator at phone size. At tablet size one run failed and one passed. On the tablet emulator 3 of 4 strokes became text. The fourth lasted 120 ms and ended before Android was ready |
 | `275236f`, before the faster pen start | Same, with eight strokes of 400 to 80 ms | No stroke lost this time, but Android waited up to 435 ms before the pen could write |

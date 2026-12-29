@@ -280,8 +280,8 @@ class _WideHome extends ConsumerWidget {
         Expanded(
           child: LayoutBuilder(
             builder: (context, box) {
-              final large = MediaQuery.textScalerOf(context).scale(16) > 21;
-              final fourColumns = box.maxWidth >= (large ? 1200 : 860) && box.maxHeight > 520;
+              // Each column needs room for an emoji, a tick and a word as long as "reflections".
+              final fourColumns = box.maxWidth >= 580 + MediaQuery.textScalerOf(context).scale(340) && box.maxHeight > 520;
               if (view == HomeView.day && fourColumns) {
                 return Stack(
                   fit: StackFit.expand,
@@ -356,7 +356,10 @@ class _WideHeader extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(titles.below, style: anek(20, weight: 700, color: ink)),
+        LayoutBuilder(
+          builder: (context, box) =>
+              Text(titles.below, style: wholeWords(context, titles.below, anek(20, weight: 700, color: ink), box.maxWidth)),
+        ),
       ],
     );
     return SafeArea(

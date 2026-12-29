@@ -7,6 +7,19 @@ import '../core/day_time.dart';
 import '../theme/sky.dart';
 import 'state.dart';
 
+/// The [style] for [text] in a place that is [room] wide. A word that would be cut in two makes it smaller,
+/// down to half.
+TextStyle wholeWords(BuildContext context, String text, TextStyle style, double room) {
+  final measured = TextPainter(
+    text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final longest = measured.minIntrinsicWidth + 1;
+  measured.dispose();
+  return longest <= room ? style : style.copyWith(fontSize: style.fontSize! * math.max(room / longest * .98, .5));
+}
+
 /// Day, Week and Month.
 class ViewSwitch extends ConsumerWidget {
   const ViewSwitch({super.key, required this.sky, this.background});

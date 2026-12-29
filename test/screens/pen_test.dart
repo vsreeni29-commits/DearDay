@@ -66,7 +66,12 @@ void main() {
     return app;
   }
 
-  for (final (device, size) in [('phone', phone), ('tablet', tablet)]) {
+  for (final (device, size) in [
+    ('phone', phone),
+    ('tablet', tablet),
+    ('7:5 tablet', squareTablet),
+    ('zoomed 7:5 tablet', squareTabletZoomed),
+  ]) {
     for (final (direction, by) in [('down', const Offset(0, 48)), ('up', const Offset(0, -48)), ('across', const Offset(48, 0))]) {
       testWidgets('$device: a quick pen stroke $direction writes in a field that was not chosen yet', (tester) async {
         final pen = FakeAndroid(tester);
