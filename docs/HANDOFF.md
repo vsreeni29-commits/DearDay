@@ -50,9 +50,9 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 | `a5db095` | `flutter analyze` and all 103 tests, here and on GitHub | Pass |
 | Same | Six screen sizes at normal and double text: no overflow, buttons at least 48 dp, spoken labels, text contrast | Pass |
 | Same | GitHub: test APK built, no internet permission, no cloud backup | Pass |
-| `f9a00ab` | GitHub, Android 16 emulator, `tool/device_check.py`: starts empty, saving, reminder on time while closed, none for a finished activity, back after a forced stop, backup saved and brought back, reminder after a restart, tablet size, no crash | Pass |
-| `a5db095` | The same on an Android 10 emulator | **Running, result not known** |
-| `f9a00ab` | GitHub, Windows: builds, opens twice, keeps its data, keeps and removes reminders | Pass |
+| `a5db095` | GitHub, Android 16 emulator, `tool/device_check.py`: starts empty, saving, reminder on time while closed, none for a finished activity, back after a forced stop, backup saved and brought back, reminder after a restart, tablet size, no crash | Pass |
+| Same | The same on an Android 10 emulator | 10 of 11 pass. **The reminder after a restart did not appear.** Likely the test clock was overwritten, being checked |
+| `a5db095` | GitHub, Windows: builds, opens twice, keeps its data, keeps and removes reminders | Pass |
 | `a5db095` | Browser preview opened and used at phone and tablet size, no outside requests | Pass |
 | Same | Real phone, tablet, stylus, battery, Windows reminder on screen | **Not tested. Only the owner can** |
 | Step 0 material, not in Git | Text contrast of every checked colour pair | All at least 4.5 to 1 |

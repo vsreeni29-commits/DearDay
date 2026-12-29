@@ -142,6 +142,20 @@ def root():
     shell('setprop persist.sys.timezone Asia/Kolkata; service call alarm 3 s16 Asia/Kolkata; cmd alarm set-timezone Asia/Kolkata', check=False)
 
 
+def set_clock_after_start(hour, minute):
+    """A phone that has just started may still get the time from its network, so this waits until it stays."""
+    for attempt in range(1, 13):
+        root()
+        set_clock(hour, minute)
+        time.sleep(5)
+        now = shell('date "+%Y-%m-%d %H:%M %z"')
+        if now == f'2027-06-15 {hour:02}:{minute:02} +0530':
+            print(f'    clock set, attempt {attempt}')
+            return
+        print(f'    clock changed by the phone to {now}')
+    fail('The clock could not be set')
+
+
 def open_app():
     shell(f'am start -W -n {APP}/com.dearday.dear_day.MainActivity')
     expect('Settings', wait=60)
@@ -190,15 +204,7 @@ def add(name, reminder):
 
 
 def install():
-    # A phone that has just started may still get the time from its network.
-    for _ in range(10):
-        root()
-        set_clock(10, 5)
-        time.sleep(4)
-        if shell('date "+%Y-%m-%d %H:%M %z"') == '2027-06-15 10:05 +0530':
-            break
-    else:
-        fail('The clock could not be set')
+    set_clock_after_start(10, 5)
     adb('install', '-r', APK, timeout=300)
     print('   ', shell('date'), '| Android', shell('getprop ro.build.version.release'))
 
@@ -300,14 +306,16 @@ def reminder_after_restart():
     end = time.time() + 300
     while shell('getprop sys.boot_completed', check=False) != '1' and time.time() < end:
         time.sleep(3)
-    root()
-    set_clock(before // 60, before % 60, 10)
+    set_clock_after_start(before // 60, before % 60)
     end = time.time() + 120
-    while alarms() == 0 and time.time() < end:
+    while alarms() == 0:
+        if time.time() > end:
+            fail('The reminder was not set again after the restart')
         time.sleep(3)
+    print('    set again after the restart, clock', shell('date "+%d %b %H:%M:%S"'))
     set_clock(before // 60, before % 60, 40)
     if not shown('Guitar', wait=90):
-        fail('The reminder did not come after the restart')
+        fail(f'The reminder did not come after the restart. Clock {shell("date")}, waiting {alarms()}')
     print('    shown at', shell('date +%H:%M:%S'))
 
 
