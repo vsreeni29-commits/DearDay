@@ -25,8 +25,8 @@ Future<void> addActivity(BuildContext context, WidgetRef ref, Day day, {DayPart?
   );
 }
 
-/// The first free moment in [part]: after what is planned there, and not in the past.
-int suggestStart(Schedule schedule, Day day, DayPart part, {required DateTime now}) {
+/// The first moment in [part] with [length] free minutes, and not in the past.
+int suggestStart(Schedule schedule, Day day, DayPart part, {required DateTime now, int length = 30}) {
   final parts = schedule.parts;
   final from = parts.startOf(part);
   final next = part == DayPart.night ? parts.morning + minutesInDay : parts.startOf(DayPart.values[part.index + 1]);
@@ -35,11 +35,12 @@ int suggestStart(Schedule schedule, Day day, DayPart part, {required DateTime no
     final minute = Day.of(now).number * minutesInDay + now.hour * 60 + now.minute - day.number * minutesInDay;
     if (minute > from && minute < next) start = (minute / 15).ceil() * 15;
   }
+  final earliest = start;
   for (final o in schedule.on(day)) {
     final begin = o.from - day.number * minutesInDay, end = o.to - day.number * minutesInDay;
-    if (begin <= start && end > start) start = end;
+    if (begin < start + length && end > start) start = end;
   }
-  return start < next ? start : from;
+  return start < next ? start : earliest;
 }
 
 class ActivityEditor extends ConsumerStatefulWidget {

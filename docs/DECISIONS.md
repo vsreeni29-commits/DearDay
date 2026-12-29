@@ -98,12 +98,26 @@ Sources, best first:
 
 **Later steps:** salary and due-date timing cases (Step 4), and the choice of on-device food photo model from measured results (Step 6).
 
-## 7. Proposals, not approved and not built
+## 7. Choices made while building Step 1, not yet reviewed by the owner
 
-- Turn off Android's automatic cloud backup, so entries never reach a cloud account.
-- Do not request the internet permission until a module needs it.
-- Schedule reminders for a limited period ahead and refresh them when the app opens. The reminder package's documentation warns of a 500-alarm limit on Samsung devices.
-- Use the system SQLite for tests on Linux, and the package's own SQLite for Android and Windows.
+The owner was not asked about these. They are listed in the Step 1 demo and can still change.
+
+| Area | What was built |
+|---|---|
+| Privacy | The APK has no internet permission. Android's cloud backup and phone-to-phone copying are off, so data moves only with the app's own backup file |
+| Changing an activity in a routine | Asks: only this day, this day and later, or all days |
+| Changing the four start times | Activities keep their clock times. Only the part they are shown in changes |
+| Stopping a routine | "Stop from today" keeps the past. "Delete with its history" removes it everywhere |
+| A routine takes over a day where something was already marked | The marked activity stays visible |
+| New activity | Starts at the next free half hour in the part of the day on screen. An overlap is pointed out but allowed |
+| Emoji | Suggested from the name, can be changed. No flags |
+| Reminders | Handed to the device 30 days ahead, at most 400, because some phones refuse more than 500. The last one asks to open the app. None for done, skipped or removed activities |
+| Backup file | One file, not locked with a password. The app says so. "Later" on the 7-day reminder waits until tomorrow |
+| After an import | One safety copy of the replaced data is kept, and "Undo the last import" brings it back |
+| Phone day view | The current part is open, the other parts are coloured bars below it. Tap the date to pick another day, swipe the week strip for other weeks |
+| Wide day view | Routines and Add activity at the top right. View switch and week strip on the ground at the bottom. An upright tablet or small window shows two parts beside two parts |
+| Week on wide screens | Opens scrolled to the current part of the day |
+| No key yet | The APK is a separate app called "Dear Day Test", so it can never replace or mix with the real one |
 
 ## 8. Superseded
 

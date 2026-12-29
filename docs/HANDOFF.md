@@ -47,8 +47,10 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
-| `bfab34a` plus the local starter project | `flutter analyze --no-pub` | No issues found |
-| Same | Unit, widget, APK and Windows builds | Not run. No tests or workflows exist |
+| `bf62f3c` | `flutter analyze` and all tests, here and on GitHub | Pass |
+| Same | Six screen sizes at normal and double text: no overflow, buttons at least 48 dp, spoken labels, text contrast | Pass |
+| Same, throwaway build with the system database engine | APK permissions: no internet, no cloud backup | Pass |
+| Same | Browser preview opened and used at phone and tablet size, no outside requests | Pass |
 | Step 0 material, not in Git | Text contrast of every checked colour pair | All at least 4.5 to 1 |
 | Same | 12 artboards for overflow and fonts | Pass |
 | Same | Test page at phone and tablet size with a simulated pen | Pass |
@@ -59,8 +61,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
-- In the cloud session, GitHub refused the page the `sqlite3` package downloads its ready-made engine from (403). Builds and tests there may need another route. The idea in `docs/DECISIONS.md` section 7 is untested.
-- No local Android emulator was possible in the cloud session, so an APK has never been built or run.
+- The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite, and the real APK and Windows app are only built and tried out by GitHub Actions.
 - Commits `6ce71c7`, `b22eaeb` and `bfab34a` carry a session link in their messages. Removing it would mean rewriting published history, which is not allowed.
 
 ## Pending questions

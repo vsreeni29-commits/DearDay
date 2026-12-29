@@ -12,9 +12,9 @@ runs:
         key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
     - shell: bash
       run: |
-        sdk=$(echo "$RUNNER_TEMP" | tr '\\' '/')/flutter
+        sdk=$(cygpath -u "$RUNNER_TEMP" 2>/dev/null || echo "$RUNNER_TEMP")/flutter
         [ -d "$sdk/bin" ] || git clone -q --depth 1 -b "$FLUTTER_VERSION" https://github.com/flutter/flutter "$sdk"
-        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+        (cygpath -w "$sdk/bin" 2>/dev/null || echo "$sdk/bin") >> "$GITHUB_PATH"
         export PATH="$sdk/bin:$PATH"
         flutter config --no-analytics --no-cli-animations > /dev/null
         flutter --version
