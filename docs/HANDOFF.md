@@ -2,7 +2,7 @@
 
 **Date:** 29 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `a5db095`
+**Inspected source revision:** `b8ea0f8`
 **Latest owner request:** proceed with Step 1, never assume, and say so when context has been lost
 **Last completed action:** Step 1 is built and passes on Android 16 and Windows. The Android 10 check is being repeated after a mistake in the test script was fixed. The demo has not been given yet.
 
@@ -47,12 +47,13 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
-| `a5db095` | `flutter analyze` and all 103 tests, here and on GitHub | Pass |
+| `b8ea0f8` | `flutter analyze` and all 103 tests, here and on GitHub | Pass |
 | Same | Six screen sizes at normal and double text: no overflow, buttons at least 48 dp, spoken labels, text contrast | Pass |
 | Same | GitHub: test APK built, no internet permission, no cloud backup | Pass |
-| `a5db095` | GitHub, Android 16 emulator, `tool/device_check.py`: starts empty, saving, reminder on time while closed, none for a finished activity, back after a forced stop, backup saved and brought back, reminder after a restart, tablet size, no crash | Pass |
-| `c96602c` | The same on an Android 10 emulator | **2 of 11 failed.** The reminder after a forced stop came back only sometimes: a real fault, fixed afterwards. The reminder after a restart did not appear: not the clock, as first thought. Android 10 holds back alarms of apps it has no usage record for, and the script restarted abruptly. Both are being checked again |
-| `a5db095` | GitHub, Windows: builds, opens twice, keeps its data, keeps and removes reminders | Pass |
+| Same | GitHub, Android 16 emulator, `tool/device_check.py`: starts empty, saving, reminder on time while closed, none for a finished activity, back after a forced stop, backup saved and brought back, reminder after a restart and after a sudden power cut, tablet size, no crash | Pass |
+| `c96602c` | The same on an Android 10 emulator | 9 of 11 pass. The reminder after a forced stop came back only sometimes: a real fault, changed in `b8ea0f8`. The reminder after a sudden restart did not appear |
+| `b8ea0f8` | The same on an Android 10 emulator | **Not usable: the phone changed its own clock during the check.** The sudden power cut did show that Android 10 then puts the app in its "never used" group and holds the reminder back. The forced stop and a normal restart are being checked again |
+| `b8ea0f8` | GitHub, Windows: builds, opens twice, keeps its data, keeps and removes reminders | Pass |
 | `a5db095` | Browser preview opened and used at phone and tablet size, no outside requests | Pass |
 | Same | Real phone, tablet, stylus, battery, Windows reminder on screen | **Not tested. Only the owner can** |
 | Step 0 material, not in Git | Text contrast of every checked colour pair | All at least 4.5 to 1 |
@@ -67,6 +68,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 - The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite. The real APK and Windows app are built and tried out by GitHub Actions.
 - The cloud session's network does not allow the address GitHub serves finished files from, so the pictures taken on the emulators have not been looked at. The written results in the logs have.
+- Android 10 saves which apps are used about every 20 minutes and at a normal shutdown. If the power is cut before the first save after installing, it holds reminders back until the app is opened. This is Android's own rule, seen on the emulator. Android 16 does not do it.
 - Each test APK may carry a different test signature. Remove the old "Dear Day Test" before installing a newer one, which deletes its entries.
 - Commits `6ce71c7`, `b22eaeb` and `bfab34a` carry a session link in their messages. Removing it would mean rewriting published history, which is not allowed.
 

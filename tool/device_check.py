@@ -44,7 +44,11 @@ def step(text, work):
     step_number += 1
     print(f'{step_number:2}. {text}', flush=True)
     try:
+        if clock and clock_is_off():
+            keep_clock()
         work()
+        if clock and clock_is_off():
+            fail('The phone changed its own clock, so this check says nothing')
     except Exception as e:  # noqa: BLE001 (every kind of problem is reported)
         problems.append(f'{step_number}. {text}: {e}')
         print(f'    PROBLEM: {e}\n    On the screen: {[n[0] for n in screen() if n[0]]}', flush=True)
@@ -127,10 +131,34 @@ def size():
     return tuple(map(int, re.findall(r'(\d+)x(\d+)', shell('wm size'))[-1]))
 
 
+clock = None  # when the clock was set, and to how many seconds after midnight
+
+
 def set_clock(hour, minute, second=0):
     """15 June 2027, always later than the real date, which comes back at a restart."""
+    global clock
     shell(f'date 0615{hour:02}{minute:02}2027.{second:02}')
+    clock = (time.monotonic(), hour * 3600 + minute * 60 + second)
     shell('am broadcast -a android.intent.action.TIME_SET', check=False)
+
+
+def clock_is_off():
+    """Whether something other than this script has changed the clock."""
+    now = shell('date "+%Y-%m-%d %H %M %S %z"')
+    m = re.fullmatch(r'2027-06-15 (\d+) (\d+) (\d+) \+0530', now)
+    expected = clock[1] + time.monotonic() - clock[0]
+    if m and abs(int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3]) - expected) < 15:
+        return False
+    print(f'    the phone changed its clock to {now}, automatic time is', shell('settings get global auto_time', check=False))
+    log = shell("logcat -d -b all | grep -iE 'nitz|NetworkTime|NtpTrusted|TimeDetector|set.?time' | tail -8", check=False)
+    print('\n'.join('      ' + line[:220] for line in log.splitlines()), flush=True)
+    return True
+
+
+def keep_clock():
+    """Sets the clock back to what it would have been."""
+    now = int(clock[1] + time.monotonic() - clock[0])
+    set_clock(now // 3600, now // 60 % 60, now % 60)
 
 
 def root():
@@ -138,22 +166,25 @@ def root():
     adb('wait-for-device')
     time.sleep(2)
     shell('settings put global auto_time 0; settings put global auto_time_zone 0')
+    # Without a network nothing can tell the phone the real time. The app needs none.
+    shell('settings put global airplane_mode_on 1; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true', check=False)
+    shell('svc wifi disable; svc data disable', check=False)
     # A zone with a half hour, because that is where time mistakes show.
     shell('setprop persist.sys.timezone Asia/Kolkata; service call alarm 3 s16 Asia/Kolkata; cmd alarm set-timezone Asia/Kolkata', check=False)
 
 
 def set_clock_after_start(hour, minute):
-    """A phone that has just started may still get the time from its network, so this waits until it stays."""
-    for attempt in range(1, 13):
-        root()
-        set_clock(hour, minute)
+    """A phone that has just started may still get the real time up to two minutes later, so this waits for that."""
+    root()
+    set_clock(hour, minute)
+    while float(shell('cat /proc/uptime').split()[0]) < 150:
         time.sleep(5)
-        now = shell('date "+%Y-%m-%d %H:%M %z"')
-        if now == f'2027-06-15 {hour:02}:{minute:02} +0530':
-            print(f'    clock set, attempt {attempt}')
-            return
-        print(f'    clock changed by the phone to {now}')
-    fail('The clock could not be set')
+        if clock_is_off():
+            root()
+            keep_clock()
+    if clock_is_off():
+        fail('The clock could not be set')
+    set_clock(hour, minute)
 
 
 def open_app():
@@ -308,7 +339,8 @@ def restart(command, name):
     end = time.time() + 300
     while shell('getprop sys.boot_completed', check=False) != '1' and time.time() < end:
         time.sleep(3)
-    set_clock_after_start(before // 60, before % 60)
+    # Well before the reminder, because this takes a while.
+    set_clock_after_start((before - 10) // 60, (before - 10) % 60)
     end = time.time() + 120
     while alarms() == 0:
         if time.time() > end:
