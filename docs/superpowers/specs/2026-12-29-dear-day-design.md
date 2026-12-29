@@ -1,6 +1,6 @@
 # Dear Day: plan and architecture
 
-Status: **waiting for approval**. No app code is written until the owner says "proceed".
+Status: **approved by the owner on 29 December 2026**, with the corrections in section 8 applied. Each module still needs its own approval.
 
 ## 1. What we are building
 
@@ -54,7 +54,7 @@ iPhone, iPad and Mac versions; cloud sync; app lock; several banks or cards; sep
 - **Flutter** (current stable 3.50) for the app, **Riverpod** for state, **Drift/SQLite** for storage.
 - Rules are kept apart from screens so every formula can be tested on its own.
 - Modules never read each other's tables directly. Each exposes a small interface, and the final integration step connects those interfaces.
-- Every record has a permanent unique ID, a last-edited time and a deleted marker. This makes backup merging safe from day one.
+- Every record has a permanent unique ID and a last-edited time.
 - Money is stored in whole paise, never as decimals, so there is no rounding drift.
 - Database changes are versioned, and every upgrade is tested with data from the previous version.
 
@@ -73,7 +73,7 @@ Phone: tabs along the bottom. Tablet and Windows: tabs down the side, with more 
 ### Backup
 
 - One file holds everything: entries, handwriting and photos.
-- Import offers **Merge** (keeps both devices' entries; if the same entry was edited on both, the newest edit wins) or **Replace**.
+- Import **replaces everything** on that device with the contents of the file. There is no merging. The app says so clearly and asks for confirmation first, and keeps a copy of the data being replaced so a mistaken import can be undone.
 - The app reminds you if you have not backed up for a while. Uninstalling the app or losing the device loses anything not backed up.
 - The backup file is not password protected.
 
@@ -112,10 +112,12 @@ Phone: tabs along the bottom. Tablet and Windows: tabs down the side, with more 
 - One bank account and one credit card.
 - Bank balance = opening balance + money in - money out.
 - Card: limit, amount owed, and available credit (limit - amount owed).
-- Paying the card bill moves money from bank to card. It is not counted as spending again.
+- Paying the card bill counts as **spending on the debit side**: the bank balance goes down and it is included in debit usage. On the card side it is a **transfer**: the amount owed goes down and available credit goes up, with no new credit spending.
+- Overall spending (debit and credit together) counts each purchase once, so a card purchase and the later bill payment for it are never added together.
+- Every payment is deducted exactly once.
 - **Speak an expense**, in Indian English: "I spent 250 rupees for lunch at 1 pm using credit card". The app fills in amount, purpose, date, time and card, and shows them on one card to confirm. If something was not said, it asks instead of guessing.
 - Voice uses the device's own speech recognition. On some devices that service may send audio to its maker (such as Google) unless the offline language pack is installed. The app requests offline recognition where available.
-- Recurring salary, EMIs, rent and subscriptions are logged automatically on their due dates. The app cannot see the bank, so a failed payment has to be corrected by hand.
+- Salary is logged automatically on the payday, which can be edited. EMIs, rent and subscriptions are logged automatically on their due dates. The app cannot see the bank, so a failed payment has to be corrected by hand.
 - Search, and filter by date, amount range, category and debit or credit.
 - Debit versus credit usage by month, to support the goal of living on the debit side only.
 
@@ -193,15 +195,13 @@ Facts checked on 29 December 2026 by opening the actual data:
 | 6 | Food log | Owner approval |
 | 7 | Connecting the modules, full retest, release | Owner approval |
 
-## 8. Proposals to confirm
-
-These were not specified by the owner. Each stands only if approved.
+## 8. Confirmed by the owner
 
 1. Morning is 5 am to 12 pm, Afternoon 12 to 5 pm, Evening 5 to 9 pm, Night 9 pm to 5 am, editable in settings.
-2. Paying the credit card bill counts as a transfer, not as new spending.
-3. Only one bank balance is shown. "Ledger" and "available" differ at a bank because of payments still being processed. Dear Day deducts everything at once, so the two would always be equal.
-4. A spoken expense shows a confirm card before it is saved.
-5. Salary is added automatically on the payday the owner sets.
-6. PERT tasks are never split across a break.
-7. Importing a backup offers Merge or Replace.
+2. Paying the credit card bill is new spending on the debit side and a transfer on the credit card side.
+3. One bank balance is shown, called the available balance. Every payment is deducted only once.
+4. A spoken expense shows a quick confirm card, and is logged once confirmed.
+5. Salary is logged automatically on the payday, and the payday is editable.
+6. PERT tasks are never split. A task moves to the next free gap that fits it.
+7. Importing a backup replaces everything. It does not merge.
 8. Currency is Indian rupees and the app's text is in English.
