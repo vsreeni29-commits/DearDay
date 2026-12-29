@@ -2,9 +2,9 @@
 
 **Date:** 29 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `99e172e`
+**Inspected source revision:** `1a46952`
 **Latest owner request:** after testing Step 1 on their own device: keep what is typed above the on-screen keyboard, and let the stylus write in every place that can be typed in, turned into ordinary text. "Remaining everything, I like it"
-**Last completed action:** both changes are built and work on Android emulators. A first version of the pen change could lose a short first stroke, fixed in `99e172e`. A last full run of all checks (`5b8fd61`, same app code) is running, so that the owner gets a version from a clean run. The private preview is updated. The owner has not been given the new test APK yet.
+**Last completed action:** both changes work and passed a clean full run on GitHub (`5b8fd61`). Pictures at the shape of a 7:5 tablet then showed names cut in two when it is held upright, mostly in the week view. Fixed in `1a46952`, whose full run is going. The owner has not been given the new test APK yet.
 
 ## Where each step stands
 
@@ -48,12 +48,13 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 | Revision | Check | Result |
 |---|---|---|
 | `99e172e` | `flutter analyze` and all 134 tests here, 31 of them for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the changes |
-| Same app code, with 31 more tests | All 165 tests here. The new ones cover a 7:5 tablet screen of 2800 by 1980 pixels at two display sizes, held both ways: layout, keyboard and pen | Pass. Pictures looked at |
+| `1a46952` | `flutter analyze` and all 165 tests here. New: a 7:5 tablet screen of 2800 by 1980 pixels at two display sizes held both ways, and no word cut in two on any tested screen, at normal and double text size | Pass. Pictures looked at |
+| Same | Everything on GitHub | **Running, result not known** |
 | `7097bee`, before the change | GitHub, Android emulators with a pretend keyboard from `tool/pen_keyboard` | Fails as the owner described. Android 10: no field visible above the keyboard at tablet size. Android 16: pen strokes did not become text at phone or tablet size |
 | `f9f65db` and `1054114`, first version of the change | Same, plus a tablet emulator held both ways | Keyboard: pass everywhere. Pen: passes on the phone emulator at phone size. At tablet size one run failed and one passed. On the tablet emulator 3 of 4 strokes became text. The fourth lasted 120 ms and ended before Android was ready |
 | `275236f`, before the faster pen start | Same, with eight strokes of 400 to 80 ms | No stroke lost this time, but Android waited up to 435 ms before the pen could write |
 | `99e172e`, after it | Same | All 16 strokes became text, after 10 to 37 ms. Two other steps failed for reasons outside the change: the check missed a message that shows for 4 seconds (the backup had come back), and Flutter logged a known drawing bug |
-| `5b8fd61` | Everything again, with those two checks corrected | **Running, result not known** |
+| `5b8fd61` | Everything again, with those two checks corrected | Pass: all 134 tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. All 16 pen strokes became text, after 10 to 35 ms |
 | `ad0af51` | `flutter analyze` and all 103 tests, here (app code of `b8ea0f8`, unchanged since) and on GitHub | Pass |
 | Same | Six screen sizes at normal and double text: no overflow, buttons at least 48 dp, spoken labels, text contrast | Pass |
 | Same | GitHub: test APK built, no internet permission, no cloud backup | Pass |
