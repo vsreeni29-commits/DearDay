@@ -325,7 +325,8 @@ def backup_and_back():
     tap('Bring back a backup')
     tap(r'Dear Day .*\.dearday', wait=40)
     tap('^Replace everything$', wait=40)
-    expect('Your backup is back')
+    # Stays on the screen. The message that the backup is back goes after 4 seconds, which can be too short to be read here.
+    expect('Undo the last import')
     tap('^Close$')
     expect('Guitar')
     expect('1 of 2 done today')
@@ -502,6 +503,11 @@ def no_crash():
     (PICTURES / 'log.txt').write_text(log)
     bad = [line for line in log.splitlines() if re.search(r'E/flutter|E flutter', line) or ('AndroidRuntime' in line and APP in line)]
     bad = [line for line in bad if 'EGL Error: Success' not in line]  # says that nothing went wrong
+    # An open bug in Flutter, github.com/flutter/flutter/issues/196978: a letter can be missing for one frame.
+    known = [line for line in bad if 'Frame bounds are not present in the atlas' in line]
+    if known:
+        print(f'    for information only, {len(known)} times:', known[0])
+    bad = [line for line in bad if line not in known]
     if bad:
         fail('\n'.join(bad[:20]))
 
