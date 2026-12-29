@@ -92,7 +92,9 @@ class ActivityRow extends ConsumerWidget {
               if (current)
                 SizedBox(
                   width: 52,
-                  child: Text(o.details.emoji, style: emojiStyle(38), textScaler: TextScaler.noScaling, textAlign: TextAlign.center),
+                  child: ExcludeSemantics(
+                    child: Text(o.details.emoji, style: emojiStyle(38), textScaler: TextScaler.noScaling, textAlign: TextAlign.center),
+                  ),
                 )
               else
                 EmojiTile(emoji: o.details.emoji, colour: o.details.colour, faded: o.mark == Mark.skipped),

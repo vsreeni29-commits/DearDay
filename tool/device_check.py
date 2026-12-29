@@ -23,7 +23,7 @@ def adb(*args, check=True, timeout=120, binary=False):
     r = subprocess.run(['adb', *args], capture_output=True, timeout=timeout)
     out = r.stdout if binary else (r.stdout + r.stderr).decode(errors='replace').strip()
     if check and r.returncode:
-        raise SystemExit(f'adb {" ".join(args)} failed: {out}')
+        raise Problem(f'adb {" ".join(args)} failed: {out}')
     return out
 
 
@@ -31,10 +31,27 @@ def shell(command, **how):
     return adb('shell', command, **how)
 
 
-def step(text):
+class Problem(Exception):
+    pass
+
+
+problems = []
+
+
+def step(text, work):
+    """One part of the check. After a problem the next parts still run, so one run tells more."""
     global step_number
     step_number += 1
     print(f'{step_number:2}. {text}', flush=True)
+    try:
+        work()
+    except Exception as e:  # noqa: BLE001 (every kind of problem is reported)
+        problems.append(f'{step_number}. {text}: {e}')
+        print(f'    PROBLEM: {e}\n    On the screen: {[n[0] for n in screen() if n[0]]}', flush=True)
+        picture(f'problem-{step_number}')
+        shell(f'am force-stop com.google.android.documentsui; am force-stop com.android.documentsui; am force-stop {APP}', check=False)
+        shell(f'am start -W -n {APP}/com.dearday.dear_day.MainActivity', check=False)
+        time.sleep(5)
 
 
 def picture(name):
@@ -73,20 +90,27 @@ def find(pattern, wait=25, kind=None):
 def expect(pattern, wait=25, **how):
     hit = find(pattern, wait, **how)
     if not hit:
-        fail(f'Could not find "{pattern}". On the screen: {[n[0] for n in screen() if n[0]]}')
+        fail(f'Could not find "{pattern}"')
     return hit
 
 
 def fail(why):
-    picture('failed')
-    (PICTURES / 'log.txt').write_text(adb('logcat', '-d', check=False))
-    raise SystemExit(f'FAILED: {why}')
+    raise Problem(why)
 
 
 def tap(pattern, **how):
     _, _, l, t, r, b = expect(pattern, **how)
     shell(f'input tap {(l + r) // 2} {(t + b) // 2}')
     time.sleep(1.2)
+
+
+def hide_keyboard():
+    """Back would close the page when no keyboard is shown."""
+    for _ in range(3):
+        if 'mInputShown=true' not in shell('dumpsys input_method'):
+            return
+        shell('input keyevent KEYCODE_BACK')
+        time.sleep(1.5)
 
 
 def scroll_to(pattern):
@@ -155,8 +179,7 @@ def add(name, reminder):
         fail('No name field')
     shell(f"input text '{name}'")
     time.sleep(1)
-    shell('input keyevent 111')  # puts the keyboard away
-    time.sleep(1)
+    hide_keyboard()
     if reminder:
         scroll_to(r'^At the start$')
         tap(r'^At the start$')
@@ -167,28 +190,36 @@ def add(name, reminder):
     expect(name)
 
 
-def main():
-    step('Install on a clean device')
+def install():
     root()
     set_clock(10, 5)
     adb('install', '-r', APK, timeout=300)
     print('   ', shell('date'), '| Android', shell('getprop ro.build.version.release'))
 
-    step('A new app starts empty')
+
+def starts_empty():
     open_app()
     expect('Nothing planned yet')
     expect('Morning')
     picture('1-empty')
 
-    step('Add an activity with a reminder')
+
+def waiting(count):
+    end = time.time() + 15
+    while alarms() != count:
+        if time.time() > end:
+            fail(f'Expected {count} waiting reminders, found {alarms()}')
+        time.sleep(1)
+
+
+def first_activity():
     add('Badminton', reminder=True)
     expect('10:15 to 10:45 am')
     picture('2-added')
-    time.sleep(2)
-    if alarms() != 1:
-        fail(f'Expected 1 waiting reminder, found {alarms()}')
+    waiting(1)
 
-    step('The reminder comes at its minute while the app is closed')
+
+def reminder_while_closed():
     close_app()
     set_clock(10, 14, 40)
     if 'Badminton' in shell('dumpsys notification --noredact'):
@@ -201,32 +232,37 @@ def main():
     picture('3-reminder')
     shell('cmd statusbar collapse')
 
-    step('The activity is still there after closing, and can be ticked')
+
+def still_there():
     open_app()
     tap('Mark Badminton done')
     expect('1 of 1 done today')
     picture('4-done')
 
-    step('No reminder for something already done')
-    add('Guitar', reminder=True)
-    time.sleep(2)
-    if alarms() != 1:
-        fail(f'Expected 1 waiting reminder, found {alarms()}')
-    tap('Mark Guitar done')
-    time.sleep(3)
-    if alarms() != 0:
-        fail('The reminder of a finished activity is still waiting')
-    tap('Guitar, done')
-    time.sleep(3)
-    if alarms() != 1:
-        fail('The reminder did not come back')
 
-    step('Save a backup, remove everything, and bring it back')
+def none_when_done():
+    add('Guitar', reminder=True)
+    waiting(1)
+    tap('Mark Guitar done')
+    waiting(0)
+    tap('^Guitar, done$')
+    waiting(1)
+
+
+def forced_stop():
+    shell(f'am force-stop {APP}')
+    if alarms() != 0:
+        fail('Android kept the reminder, so this check says nothing')
+    open_app()
+    waiting(1)
+
+
+def backup_and_back():
     tap('^Settings$')
     scroll_to('Save a backup')
     tap('Save a backup')
     tap(r'(?i)^save$', wait=40)
-    expect('Backup saved|Last backup')
+    expect('Last backup', wait=40)
     files = shell('ls /sdcard/Download /sdcard/Documents', check=False)
     print('    file:', [f for f in files.splitlines() if 'Dear' in f])
     picture('5-backup')
@@ -236,20 +272,22 @@ def main():
     tap('^Remove it$')
     if find('Guitar', wait=2):
         fail('Guitar was not removed')
+    waiting(0)
     tap('^Settings$')
     scroll_to('Bring back a backup')
     tap('Bring back a backup')
     tap(r'Dear Day .*\.dearday', wait=40)
-    tap('Replace everything$', wait=40)
+    tap('^Replace everything$', wait=40)
     expect('Your backup is back')
     tap('^Close$')
     expect('Guitar')
     expect('1 of 2 done today')
+    waiting(1)
 
-    step('A reminder survives a restart of the device, without opening the app')
+
+def reminder_after_restart():
     begin = re.search(r'(\d+):(\d+) to', expect(r'Guitar\s+\d+:\d+ to')[0])
-    hour, minute = int(begin[1]), int(begin[2])
-    before = hour * 60 + minute - 1
+    before = int(begin[1]) * 60 + int(begin[2]) - 1
     adb('reboot')
     time.sleep(10)
     adb('wait-for-device', timeout=300)
@@ -257,8 +295,8 @@ def main():
     while shell('getprop sys.boot_completed', check=False) != '1' and time.time() < end:
         time.sleep(3)
     root()
-    end = time.time() + 120
     set_clock(before // 60, before % 60, 10)
+    end = time.time() + 120
     while alarms() == 0 and time.time() < end:
         time.sleep(3)
     set_clock(before // 60, before % 60, 40)
@@ -266,7 +304,8 @@ def main():
         fail('The reminder did not come after the restart')
     print('    shown at', shell('date +%H:%M:%S'))
 
-    step('Tablet size')
+
+def tablet_size():
     shell('wm size 2560x1600; wm density 320')
     time.sleep(4)
     shell(f'am force-stop {APP}')
@@ -277,13 +316,28 @@ def main():
     picture('6-tablet')
     shell('wm size reset; wm density reset')
 
-    step('No crash was logged')
+
+def no_crash():
     log = adb('logcat', '-d', check=False)
     (PICTURES / 'log.txt').write_text(log)
-    bad = [line for line in log.splitlines() if re.search(r'FATAL EXCEPTION|E/flutter|E flutter', line)]
+    bad = [line for line in log.splitlines() if re.search(r'E/flutter|E flutter', line) or ('AndroidRuntime' in line and APP in line)]
     if bad:
         fail('\n'.join(bad[:20]))
-    print('Everything worked.')
 
 
-main()
+step('Install on a clean device', install)
+if problems:
+    raise SystemExit(1)
+step('A new app starts empty', starts_empty)
+step('Add an activity with a reminder', first_activity)
+step('The reminder comes at its minute while the app is closed', reminder_while_closed)
+step('The activity is still there after closing, and can be ticked', still_there)
+step('No reminder for something already done', none_when_done)
+step('A reminder comes back after the app was force-stopped', forced_stop)
+step('Save a backup, remove something, and bring it back', backup_and_back)
+step('A reminder survives a restart of the device, without opening the app', reminder_after_restart)
+step('Tablet size', tablet_size)
+step('No crash was logged', no_crash)
+if problems:
+    raise SystemExit('PROBLEMS:\n' + '\n'.join(problems))
+print('Everything worked.')

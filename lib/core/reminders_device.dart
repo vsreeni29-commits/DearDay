@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -51,8 +52,19 @@ class LocalReminders implements ReminderDevice {
   @override
   Future<void> sync(List<Reminder> wanted) => _queue = _queue.catchError((_) {}).then((_) => _sync(wanted));
 
+  static const _channel = MethodChannel('dear_day/reminders');
+
+  /// Android drops every waiting reminder when the app is force-stopped, as some
+  /// battery savers do. The package still lists them, so Android itself is asked.
+  Future<bool> _dropped(Set<int> waiting) async =>
+      Platform.isAndroid && waiting.isNotEmpty && await _channel.invokeMethod<bool>('isWaiting', waiting.first) == false;
+
   Future<void> _sync(List<Reminder> wanted) async {
-    final waiting = {for (final r in await _plugin.pendingNotificationRequests()) r.id};
+    var waiting = {for (final r in await _plugin.pendingNotificationRequests()) r.id};
+    if (await _dropped(waiting)) {
+      await _plugin.cancelAllPendingNotifications();
+      waiting = {};
+    }
     final changes = reminderChanges(waiting, wanted);
     for (final id in changes.cancel) {
       await _plugin.cancel(id: id);

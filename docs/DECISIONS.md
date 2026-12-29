@@ -107,11 +107,12 @@ The owner was not asked about these. They are listed in the Step 1 demo and can 
 | Privacy | The APK has no internet permission. Android's cloud backup and phone-to-phone copying are off, so data moves only with the app's own backup file |
 | Changing an activity in a routine | Asks: only this day, this day and later, or all days |
 | Changing the four start times | Activities keep their clock times. Only the part they are shown in changes |
+| How long a routine runs | Type a number of days or pick a last day; each fills in the other. Empty means no end. Moving the first day keeps the number of days |
 | Stopping a routine | "Stop from today" keeps the past. "Delete with its history" removes it everywhere |
 | A routine takes over a day where something was already marked | The marked activity stays visible |
 | New activity | Starts at the next free half hour in the part of the day on screen. An overlap is pointed out but allowed |
 | Emoji | Suggested from the name, can be changed. No flags |
-| Reminders | Handed to the device 30 days ahead, at most 400, because some phones refuse more than 500. The last one asks to open the app. None for done, skipped or removed activities |
+| Reminders | Handed to the device 30 days ahead, at most 400, because some phones refuse more than 500. The last one asks to open the app. None for done, skipped or removed activities. Android drops them when an app is force-stopped, so they are set again the next time Dear Day opens |
 | Backup file | One file, not locked with a password. The app says so. "Later" on the 7-day reminder waits until tomorrow |
 | After an import | One safety copy of the replaced data is kept, and "Undo the last import" brings it back |
 | Phone day view | The current part is open, the other parts are coloured bars below it. Tap the date to pick another day, swipe the week strip for other weeks |
