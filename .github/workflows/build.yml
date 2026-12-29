@@ -76,10 +76,18 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           tools=$ANDROID_HOME/cmdline-tools/latest/bin
           package="system-images;android-${{ matrix.api }};${{ matrix.image }};${{ matrix.abi }}"
-          (yes || true) | $tools/sdkmanager --install emulator platform-tools "$package" > /dev/null
-          echo no | $tools/avdmanager create avd -n phone -k "$package" -d pixel_6
+          # Both tools must look for the phone in the same place.
+          export ANDROID_AVD_HOME=$HOME/.android/avd && mkdir -p "$ANDROID_AVD_HOME"
+          (yes 2> /dev/null || true) | $tools/sdkmanager --install emulator platform-tools "$package" > /dev/null
+          echo no | $tools/avdmanager create avd -n phone -k "$package" -d pixel_6 > /dev/null
           nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
-          timeout 420 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          emulator=$!
+          for i in $(seq 1 140); do
+            if ! kill -0 $emulator 2> /dev/null; then echo 'The emulator stopped:'; tail -40 emulator.log; exit 1; fi
+            if [ "$(timeout 10 $ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2> /dev/null)" = 1 ]; then echo "Started after about $((i * 3)) seconds"; exit 0; fi
+            sleep 3
+          done
+          echo 'The emulator did not finish starting:'; tail -40 emulator.log; exit 1
       - name: Use the app
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
