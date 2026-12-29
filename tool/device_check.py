@@ -1,10 +1,11 @@
 """Installs the finished APK on a running Android and uses it like a person would.
 
-    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard>
+    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet]
 
 It checks saving, reminders while the app is closed, reminders after a restart, that a
 finished activity does not remind, a backup that is saved and brought back, and typing
 and writing with a pen. The test keyboard comes from tool/pen_keyboard/build.sh.
+With "tablet" it only checks typing and writing, on an emulator that is a tablet.
 It changes the clock and restarts the device, so only run it on an emulator.
 """
 import re
@@ -129,7 +130,8 @@ def scroll_to(pattern):
 
 
 def size():
-    return tuple(map(int, re.findall(r'(\d+)x(\d+)', shell('wm size'))[-1]))
+    """Of the screen as it is held now."""
+    return tuple(map(int, re.search(r'cur=(\d+)x(\d+)', shell('dumpsys window displays')).groups()))
 
 
 clock = None  # when the clock was set, and to how many seconds after midnight
@@ -423,6 +425,8 @@ def write(which):
             break
         time.sleep(1)
     else:
+        android = shell('logcat -d -v brief -s InputMethodManagerService HandwritingModeController InputMethodManager InputMethodService flutter', check=False)
+        print('\n'.join('      ' + line[:220] for line in android.splitlines()[-14:]), flush=True)
         fail(f'The pen stroke at {x}, {y} did not become text. The keyboard says {keyboard_says()[said:]}')
     time.sleep(1.5)
     after = fields()[which]
@@ -464,17 +468,27 @@ def type_and_write(name):
     expect('Settings')
 
 
-def type_on_phone():
-    adb('install', '-r', KEYBOARD, timeout=300)
+def use_test_keyboard():
+    keyboard = 'com.dearday.penkeyboard/.PenKeyboard'
+    if keyboard.split('/')[0] not in shell('pm list packages'):
+        adb('install', '-r', KEYBOARD, timeout=300)
     shell('settings put secure show_ime_with_hard_keyboard 1; settings put secure stylus_handwriting_enabled 1')
-    shell('ime enable com.dearday.penkeyboard/.PenKeyboard; ime set com.dearday.penkeyboard/.PenKeyboard')
+    shell(f'ime disable {keyboard}', check=False)
     time.sleep(2)
+    shell(f'ime enable {keyboard}; ime set {keyboard}')
+    time.sleep(2)
+
+
+def type_on_phone():
+    use_test_keyboard()
     type_and_write('phone')
 
 
 def type_on_tablet():
     shell('wm size 2560x1600; wm density 320')
     time.sleep(4)
+    # Without this, a pen stroke did not even reach the keyboard after the size was changed.
+    use_test_keyboard()
     try:
         type_and_write('tablet')
     finally:
@@ -490,9 +504,22 @@ def no_crash():
         fail('\n'.join(bad[:20]))
 
 
+def type_on_real_tablet(turn):
+    shell(f'settings put system accelerometer_rotation 0; settings put system user_rotation {turn}')
+    time.sleep(4)
+    print('    screen', size())
+    type_and_write(f'tablet-turned-{turn}')
+
+
 step('Install on a clean device', install)
 if problems:
     raise SystemExit(1)
+if sys.argv[4:] == ['tablet']:
+    use_test_keyboard()
+    step('Type and write with a pen on a tablet', lambda: type_on_real_tablet(0))
+    step('The same with the tablet turned', lambda: type_on_real_tablet(1))
+    step('No crash was logged', no_crash)
+    raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)
 step('Add an activity with a reminder', first_activity)
 step('The reminder comes at its minute while the app is closed', reminder_while_closed)

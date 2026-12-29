@@ -63,8 +63,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 36, abi: x86_64, image: google_apis }
-          - { api: 29, abi: x86_64, image: google_apis }
+          - { api: 36, model: pixel_6 }
+          - { api: 29, model: pixel_6 }
+          - { api: 36, model: pixel_tablet, only: tablet }
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -75,11 +76,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           tools=$ANDROID_HOME/cmdline-tools/latest/bin
-          package="system-images;android-${{ matrix.api }};${{ matrix.image }};${{ matrix.abi }}"
+          package="system-images;android-${{ matrix.api }};google_apis;x86_64"
           # Both tools must look for the phone in the same place.
           export ANDROID_AVD_HOME=$HOME/.android/avd && mkdir -p "$ANDROID_AVD_HOME"
           (yes 2> /dev/null || true) | $tools/sdkmanager --install emulator platform-tools "$package" > /dev/null
-          echo no | $tools/avdmanager create avd -n phone -k "$package" -d pixel_6 > /dev/null
+          echo no | $tools/avdmanager create avd -n phone -k "$package" -d ${{ matrix.model }} > /dev/null
           nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
           emulator=$!
           for i in $(seq 1 140); do
@@ -92,11 +93,11 @@ jobs:
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           tool/pen_keyboard/build.sh pen_keyboard.apk
-          python3 tool/device_check.py dear-day-test.apk pictures pen_keyboard.apk
+          python3 tool/device_check.py dear-day-test.apk pictures pen_keyboard.apk ${{ matrix.only }}
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: android-${{ matrix.api }}-pictures
+          name: android-${{ matrix.api }}-${{ matrix.model }}-pictures
           path: |
             pictures
             emulator.log
