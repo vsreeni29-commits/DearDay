@@ -42,7 +42,7 @@ All rows have a UUID and edit times. Content is name, emoji, colour, start, leng
 - [x] **7. Wide screens:** Look B on tablet and Windows, and a two-by-two version for an upright tablet.
 - [x] **8. Screen tests** at phone, tablet and desktop sizes, at normal and 2x text.
 - [x] **9. GitHub Actions:** tests, test APK, Windows build, and an emulator run that installs the app and checks saving and reminders.
-- [ ] **10. Demo:** screenshots, private preview with sample data, test APK, device checklist. Stop.
+- [x] **10. Demo:** screenshots, private preview with sample data, test APK, device checklist. Stop.
 
 ## Cases most likely to hurt a person
 
