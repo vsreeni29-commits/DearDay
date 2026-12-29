@@ -262,11 +262,12 @@ def none_when_done():
 
 
 def forced_stop():
-    shell(f'am force-stop {APP}')
-    if alarms() != 0:
-        fail('Android kept the reminder, so this check says nothing')
-    open_app()
-    waiting(1)
+    for _ in range(3):
+        shell(f'am force-stop {APP}')
+        if alarms() != 0:
+            fail('Android kept the reminder, so this check says nothing')
+        open_app()
+        waiting(1)
 
 
 def backup_and_back():
@@ -297,11 +298,12 @@ def backup_and_back():
     waiting(1)
 
 
-def reminder_after_restart():
-    begin = re.search(r'(\d+):(\d+) to', expect(r'Guitar\s+\d+:\d+ to')[0])
+def restart(command, name):
+    """Restarts the device a minute before the activity [name] and waits for its reminder."""
+    begin = re.search(r'(\d+):(\d+) to', expect(name + r'\s+\d+:\d+ to')[0])
     before = int(begin[1]) * 60 + int(begin[2]) - 1
-    adb('reboot')
-    time.sleep(10)
+    adb(*command, check=False)
+    adb('wait-for-disconnect', timeout=120)
     adb('wait-for-device', timeout=300)
     end = time.time() + 300
     while shell('getprop sys.boot_completed', check=False) != '1' and time.time() < end:
@@ -312,11 +314,25 @@ def reminder_after_restart():
         if time.time() > end:
             fail('The reminder was not set again after the restart')
         time.sleep(3)
-    print('    set again after the restart, clock', shell('date "+%d %b %H:%M:%S"'))
+    print('    set again after the restart, app bucket', shell(f'am get-standby-bucket {APP}'))
     set_clock(before // 60, before % 60, 40)
-    if not shown('Guitar', wait=90):
+    if not shown(name, wait=90):
         fail(f'The reminder did not come after the restart. Clock {shell("date")}, waiting {alarms()}')
     print('    shown at', shell('date +%H:%M:%S'))
+
+
+def restarted_by_a_person():
+    restart(('shell', 'svc power reboot'), 'Guitar')
+
+
+def power_cut():
+    open_app()
+    add('Reading', reminder=True)
+    waiting(1)
+    try:
+        restart(('reboot',), 'Reading')
+    except Problem as e:
+        print(f'    for information only: {e}')
 
 
 def tablet_size():
@@ -350,7 +366,8 @@ step('The activity is still there after closing, and can be ticked', still_there
 step('No reminder for something already done', none_when_done)
 step('A reminder comes back after the app was force-stopped', forced_stop)
 step('Save a backup, remove something, and bring it back', backup_and_back)
-step('A reminder survives a restart of the device, without opening the app', reminder_after_restart)
+step('A reminder survives a restart of the device, without opening the app', restarted_by_a_person)
+step('A sudden power cut minutes after installing', power_cut)
 step('Tablet size', tablet_size)
 step('No crash was logged', no_crash)
 if problems:

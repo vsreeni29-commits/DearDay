@@ -53,18 +53,10 @@ class LocalReminders implements ReminderDevice {
   Future<void> sync(List<Reminder> wanted) => _queue = _queue.catchError((_) {}).then((_) => _sync(wanted));
 
   static const _channel = MethodChannel('dear_day/reminders');
-
-  /// Android drops every waiting reminder when the app is force-stopped, as some
-  /// battery savers do. The package still lists them, so Android itself is asked.
-  Future<bool> _dropped(Set<int> waiting) async =>
-      Platform.isAndroid && waiting.isNotEmpty && await _channel.invokeMethod<bool>('isWaiting', waiting.first) == false;
+  bool _setAgain = Platform.isAndroid;
 
   Future<void> _sync(List<Reminder> wanted) async {
-    var waiting = {for (final r in await _plugin.pendingNotificationRequests()) r.id};
-    if (await _dropped(waiting)) {
-      await _plugin.cancelAllPendingNotifications();
-      waiting = {};
-    }
+    final waiting = {for (final r in await _plugin.pendingNotificationRequests()) r.id};
     final changes = reminderChanges(waiting, wanted);
     for (final id in changes.cancel) {
       await _plugin.cancel(id: id);
@@ -89,6 +81,13 @@ class LocalReminders implements ReminderDevice {
         ),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       );
+    }
+    // Android drops every waiting reminder when it force-stops an app, as some
+    // battery savers do, and the package does not notice. So once after each start,
+    // what is left in its list, which is now exactly what is wanted, is set again.
+    if (_setAgain) {
+      await _channel.invokeMethod<void>('setAgain');
+      _setAgain = false;
     }
   }
 }

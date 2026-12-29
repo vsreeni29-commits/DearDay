@@ -1,22 +1,22 @@
 package com.dearday.dear_day
 
-import android.app.PendingIntent
 import android.content.Intent
-import com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+import com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        // Android drops an app's waiting reminders when it is force-stopped, which some battery
-        // savers do. The reminder package still lists them, so the app asks Android itself.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dear_day/reminders").setMethodCallHandler { call, result ->
-            if (call.method == "isWaiting") {
-                val intent = Intent(this, ScheduledNotificationReceiver::class.java)
-                val flags = PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-                result.success(PendingIntent.getBroadcast(this, call.arguments as Int, intent, flags) != null)
+            if (call.method == "setAgain") {
+                // The reminder package can do this after a restart of the device. Here it is asked to.
+                thread {
+                    ScheduledNotificationBootReceiver().onReceive(applicationContext, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
+                    runOnUiThread { result.success(null) }
+                }
             } else {
                 result.notImplemented()
             }
