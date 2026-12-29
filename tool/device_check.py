@@ -1,9 +1,10 @@
 """Installs the finished APK on a running Android and uses it like a person would.
 
-    python3 tool/device_check.py <apk> <folder for pictures>
+    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard>
 
 It checks saving, reminders while the app is closed, reminders after a restart, that a
-finished activity does not remind, and a backup that is saved and brought back.
+finished activity does not remind, a backup that is saved and brought back, and typing
+and writing with a pen. The test keyboard comes from tool/pen_keyboard/build.sh.
 It changes the clock and restarts the device, so only run it on an emulator.
 """
 import re
@@ -13,7 +14,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-APK, PICTURES = sys.argv[1], Path(sys.argv[2])
+APK, PICTURES, KEYBOARD = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
 APP = 'com.dearday.dear_day.test'
 PICTURES.mkdir(parents=True, exist_ok=True)
 step_number = 0
@@ -379,6 +380,107 @@ def tablet_size():
     shell('wm size reset; wm density reset')
 
 
+def keyboard_says():
+    return shell('logcat -d -v raw -s PenKeyboard:I', check=False).splitlines()
+
+
+def fields():
+    """What can be typed in, from top to bottom."""
+    return sorted((n for n in screen() if 'EditText' in n[1]), key=lambda n: n[3])
+
+
+def above_keyboard(which, height=None):
+    """The field [which], counted as in a list, once it is wholly above the raised keyboard."""
+    end, why = time.time() + 12, ''
+    while time.time() < end:
+        time.sleep(1)
+        tops = [int(line.split()[-1]) for line in keyboard_says() if line.startswith('keyboard top')]
+        if not tops or 'mInputShown=true' not in shell('dumpsys input_method'):
+            why = 'The keyboard did not come up'
+            continue
+        found = fields()
+        if not found:
+            why = 'No field can be seen above the keyboard'
+            continue
+        field = found[which]
+        if field[5] <= tops[-1] and (height is None or field[5] - field[3] >= height - 2):
+            return field
+        why = f'The keyboard starts at {tops[-1]}, and the field reaches from {field[3]} to {field[5]}, normal height {height}'
+    fail(why)
+
+
+def write(which):
+    """One quick pen stroke down inside a field, without choosing it first."""
+    field = fields()[which]
+    _, _, l, t, r, b = field
+    x, y = (l + r) // 2, (t + b) // 2
+    said = len(keyboard_says())
+    shell(f'input stylus swipe {x} {t + (b - t) // 5} {x + 8} {b - (b - t) // 5} 120')
+    end = time.time() + 8
+    while time.time() < end:
+        now = fields()
+        if now and 'Hello' in now[which][0]:
+            break
+        time.sleep(1)
+    else:
+        fail(f'The pen stroke at {x}, {y} did not become text. The keyboard says {keyboard_says()[said:]}')
+    time.sleep(1.5)
+    after = fields()[which]
+    print(f'    pen: field at {t} before and {after[3]} after, reads {after[0]!r}')
+
+
+def type_and_write(name):
+    pen = int(shell('getprop ro.build.version.sdk')) >= 34  # older Androids cannot do it
+    shell(f'am force-stop {APP}')
+    open_app()
+    tap(r'^Add( activity)?$')
+    expect('New activity')
+    above_keyboard(0)
+    if pen:
+        write(0)
+    hide_keyboard()
+    time.sleep(1)
+    scroll_to('^Note$')
+    w, h = size()
+    for _ in range(2):
+        shell(f'input swipe {w // 2} {h * 6 // 10} {w // 2} {h * 3 // 10} 400')
+        time.sleep(1)
+    if pen:
+        write(-1)
+        picture(f'pen-{name}')
+        hide_keyboard()
+    _, _, l, t, r, b = fields()[-1]
+    shell(f'input tap {(l + r) // 2} {(t + b) // 2}')
+    above_keyboard(-1, height=b - t)
+    picture(f'keyboard-{name}')
+    for word in ('two', 'three', 'four'):
+        shell(f'input keyevent KEYCODE_ENTER; input text {word}')
+    field = above_keyboard(-1, height=(b - t) * 1.3)
+    if 'four' not in field[0]:
+        fail(f'The note reads {field[0]!r}')
+    picture(f'keyboard-lines-{name}')
+    hide_keyboard()
+    tap('^Close$')
+    expect('Settings')
+
+
+def type_on_phone():
+    adb('install', '-r', KEYBOARD, timeout=300)
+    shell('settings put secure show_ime_with_hard_keyboard 1; settings put secure stylus_handwriting_enabled 1')
+    shell('ime enable com.dearday.penkeyboard/.PenKeyboard; ime set com.dearday.penkeyboard/.PenKeyboard')
+    time.sleep(2)
+    type_and_write('phone')
+
+
+def type_on_tablet():
+    shell('wm size 2560x1600; wm density 320')
+    time.sleep(4)
+    try:
+        type_and_write('tablet')
+    finally:
+        shell('wm size reset; wm density reset')
+
+
 def no_crash():
     log = adb('logcat', '-d', check=False)
     (PICTURES / 'log.txt').write_text(log)
@@ -401,6 +503,8 @@ step('Save a backup, remove something, and bring it back', backup_and_back)
 step('A reminder survives a restart of the device, without opening the app', restarted_by_a_person)
 step('A sudden power cut minutes after installing', power_cut)
 step('Tablet size', tablet_size)
+step('Type and write with a pen on a phone', type_on_phone)
+step('Type and write with a pen on a tablet held sideways', type_on_tablet)
 step('No crash was logged', no_crash)
 if problems:
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems))

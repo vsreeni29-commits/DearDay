@@ -91,7 +91,8 @@ jobs:
       - name: Use the app
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
-          python3 tool/device_check.py dear-day-test.apk pictures
+          tool/pen_keyboard/build.sh pen_keyboard.apk
+          python3 tool/device_check.py dear-day-test.apk pictures pen_keyboard.apk
       - if: always()
         uses: actions/upload-artifact@v7
         with:
