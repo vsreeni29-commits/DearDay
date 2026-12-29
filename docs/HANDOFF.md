@@ -2,16 +2,16 @@
 
 **Date:** 29 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `6494786` plus the Android, Windows and GitHub Actions setup that was pushed after it
+**Inspected source revision:** `a5db095`
 **Latest owner request:** proceed with Step 1, never assume, and say so when context has been lost
-**Last completed action:** all Step 1 screens and their tests are written and pushed. The Android and Windows setup and the GitHub Actions workflow are being tried out.
+**Last completed action:** Step 1 is built and passes on Android 16 and Windows. The Android 10 check is being repeated after a mistake in the test script was fixed. The demo has not been given yet.
 
 ## Where each step stands
 
 | Step | Built | Tested | Demo shown | Owner accepted |
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
-| 1 Activity Tracker | **In progress.** Tick marks in the Step 1 plan show what is done | See the plan | No | No |
+| 1 Activity Tracker | Yes | Automated. Android 10 check still running | No | No |
 | 2 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -47,10 +47,14 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
-| `bf62f3c` | `flutter analyze` and all tests, here and on GitHub | Pass |
+| `a5db095` | `flutter analyze` and all 103 tests, here and on GitHub | Pass |
 | Same | Six screen sizes at normal and double text: no overflow, buttons at least 48 dp, spoken labels, text contrast | Pass |
-| Same, throwaway build with the system database engine | APK permissions: no internet, no cloud backup | Pass |
-| Same | Browser preview opened and used at phone and tablet size, no outside requests | Pass |
+| Same | GitHub: test APK built, no internet permission, no cloud backup | Pass |
+| `f9a00ab` | GitHub, Android 16 emulator, `tool/device_check.py`: starts empty, saving, reminder on time while closed, none for a finished activity, back after a forced stop, backup saved and brought back, reminder after a restart, tablet size, no crash | Pass |
+| `a5db095` | The same on an Android 10 emulator | **Running, result not known** |
+| `f9a00ab` | GitHub, Windows: builds, opens twice, keeps its data, keeps and removes reminders | Pass |
+| `a5db095` | Browser preview opened and used at phone and tablet size, no outside requests | Pass |
+| Same | Real phone, tablet, stylus, battery, Windows reminder on screen | **Not tested. Only the owner can** |
 | Step 0 material, not in Git | Text contrast of every checked colour pair | All at least 4.5 to 1 |
 | Same | 12 artboards for overflow and fonts | Pass |
 | Same | Test page at phone and tablet size with a simulated pen | Pass |
@@ -61,13 +65,15 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
-- The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite, and the real APK and Windows app are only built and tried out by GitHub Actions.
+- The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite. The real APK and Windows app are built and tried out by GitHub Actions.
+- The cloud session's network does not allow the address GitHub serves finished files from, so the pictures taken on the emulators have not been looked at. The written results in the logs have.
+- Each test APK may carry a different test signature. Remove the old "Dear Day Test" before installing a newer one, which deletes its entries.
 - Commits `6ce71c7`, `b22eaeb` and `bfab34a` carry a session link in their messages. Removing it would mean rewriting published history, which is not allowed.
 
 ## Pending questions
 
-None block Step 1. The signing key was deferred by the owner. The handwriting questions are needed before Step 3. All are in `docs/DECISIONS.md` section 6.
+None right now. After the demo: does the owner accept Step 1, including the choices in `docs/DECISIONS.md` section 7 that were made without asking? Later: the signing key (deferred), and the handwriting questions before Step 3, both in section 6.
 
 ## Next permitted action
 
-**Continue the first unticked task in the Step 1 plan. Stop after the Step 1 demo and wait for the owner's acceptance.**
+**Read the result of the Android 10 check, fix what it finds, then give the Step 1 demo. Stop there and wait for the owner's explicit acceptance. Do not start Step 2.**

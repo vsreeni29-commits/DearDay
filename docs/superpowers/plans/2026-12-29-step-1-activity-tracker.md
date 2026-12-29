@@ -37,11 +37,11 @@ All rows have a UUID and edit times. Content is name, emoji, colour, start, leng
 - [x] **2. Occurrence rules** (`lib/activity/rules/`): what appears on a day, takeovers, overlaps, routine conflicts, summaries, reminder planning. Tests: weekdays and end dates, one-day changes, versions, takeover returns afterwards, a taken-over activity already marked done stays visible, no routine cycle can hide everything, sleep past midnight overlaps the next morning, reminder limit.
 - [x] **3. Database and store:** schema, edit and delete with the three scopes, routine schedule changes, marks. Tests: each scope, hand-made changes survive an all-days edit, the past is unchanged by a schedule change, data survives closing and reopening.
 - [x] **4. Backup:** one `.dearday` file. Import checks the file, warns, keeps a safety copy, then replaces everything in one transaction. Tests: B replaces A completely, the safety copy restores A, a broken or newer-version file changes nothing, cancelling changes nothing.
-- [ ] **5. Reminders:** planned by the rules, handed to the operating system, refreshed when the app opens or data changes. Only differences are sent.
+- [x] **5. Reminders:** planned by the rules, handed to the operating system, refreshed when the app opens or data changes. Only differences are sent.
 - [x] **6. Theme and phone screens:** Look A, day, week and month, activity editor, routine editor, settings.
 - [x] **7. Wide screens:** Look B on tablet and Windows, and a two-by-two version for an upright tablet.
 - [x] **8. Screen tests** at phone, tablet and desktop sizes, at normal and 2x text.
-- [ ] **9. GitHub Actions:** tests, test APK, Windows build, and an emulator run that installs the app and checks saving and reminders.
+- [x] **9. GitHub Actions:** tests, test APK, Windows build, and an emulator run that installs the app and checks saving and reminders.
 - [ ] **10. Demo:** screenshots, private preview with sample data, test APK, device checklist. Stop.
 
 ## Cases most likely to hurt a person
