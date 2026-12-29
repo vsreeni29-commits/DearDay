@@ -35,36 +35,46 @@ class Device {
   late final ActivityStore store;
 
   Future<List<String>> names() async => [
-        for (final o in Schedule(await store.read(mon, mon.add(7)), DayParts.standard).between(mon, mon.add(7)))
-          '${o.anchor} ${o.details.name} ${o.mark.name} ${o.details.note}'
-      ];
+    for (final o in Schedule(await store.read(mon, mon.add(7)), DayParts.standard).between(mon, mon.add(7)))
+      '${o.anchor} ${o.details.name} ${o.mark.name} ${o.details.note}',
+  ];
 
   /// Every row of every table except the last backup date.
   Future<String> everything() async => jsonEncode({
-        for (final t in db.allTables)
-          t.actualTableName: [
-            for (final r in await db.customSelect('SELECT * FROM ${t.actualTableName} ORDER BY 1').get())
-              if (r.data['key'] != SettingsStore.lastBackup) r.data,
-          ],
-      });
+    for (final t in db.allTables)
+      t.actualTableName: [
+        for (final r in await db.customSelect('SELECT * FROM ${t.actualTableName} ORDER BY 1').get())
+          if (r.data['key'] != SettingsStore.lastBackup) r.data,
+      ],
+  });
 }
 
 Future<void> fill(Device d, String name) async {
   await d.store.addOneOff(mon, act('$name one-off'));
   final id = await d.store.createRoutine(
-      name: name, emoji: '🔁', repeat: Repeat(from: mon, until: mon.add(2), weekdays: 127), items: [act('$name daily')]);
+    name: name,
+    emoji: '🔁',
+    repeat: Repeat(from: mon, until: mon.add(2), weekdays: 127),
+    items: [act('$name daily')],
+  );
   final day = Schedule(await d.store.read(mon, mon), DayParts.standard).on(mon);
   await d.store.mark(day.firstWhere((o) => o.repeats), Mark.done);
-  final other = await d.store.createRoutine(name: '$name 2', emoji: '', repeat: Repeat(from: mon, weekdays: 1));
+  final other = await d.store.createRoutine(
+    name: '$name 2',
+    emoji: '',
+    repeat: Repeat(from: mon, weekdays: 1),
+  );
   await d.store.setTakeover(winner: id, loser: other, on: true);
 }
 
 Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
   final old = ZipDecoder().decodeBytes(bytes);
   final m = jsonDecode(utf8.decode(old.findFile('manifest.json')!.content)) as Map<String, Object?>;
-  return ZipEncoder().encodeBytes(Archive()
-    ..addFile(ArchiveFile.bytes('manifest.json', utf8.encode(jsonEncode({...m, ...manifest}))))
-    ..addFile(ArchiveFile.bytes('data.sqlite', data ?? old.findFile('data.sqlite')!.content)));
+  return ZipEncoder().encodeBytes(
+    Archive()
+      ..addFile(ArchiveFile.bytes('manifest.json', utf8.encode(jsonEncode({...m, ...manifest}))))
+      ..addFile(ArchiveFile.bytes('data.sqlite', data ?? old.findFile('data.sqlite')!.content)),
+  );
 }
 
 void main() {
@@ -118,8 +128,10 @@ void main() {
     final was = await a.everything();
     final good = await b.backup.export();
     Future<void> refused(List<int> bytes, String reason) async {
-      await expectLater(a.backup.check(Uint8List.fromList(bytes)),
-          throwsA(isA<BackupProblem>().having((e) => e.message, 'message', contains(reason))));
+      await expectLater(
+        a.backup.check(Uint8List.fromList(bytes)),
+        throwsA(isA<BackupProblem>().having((e) => e.message, 'message', contains(reason))),
+      );
       expect(await a.everything(), was);
       expect(a.backup.canUndo, isFalse);
     }
@@ -141,8 +153,7 @@ void main() {
     await fill(b, 'B');
     final was = await a.everything();
     final checked = await a.backup.check(await b.backup.export());
-    await a.db.customStatement(
-        "CREATE TRIGGER stop BEFORE INSERT ON takeovers BEGIN SELECT RAISE(ABORT, 'power cut'); END");
+    await a.db.customStatement("CREATE TRIGGER stop BEFORE INSERT ON takeovers BEGIN SELECT RAISE(ABORT, 'power cut'); END");
     await expectLater(a.backup.replaceWith(checked), throwsA(anything));
     await a.db.customStatement('DROP TRIGGER stop');
     expect(await a.everything(), was);
@@ -167,8 +178,12 @@ void main() {
 
   test('the reminder comes after 7 days, and never for an empty app', () {
     final start = DateTime(2027, 1, 1, 9);
-    bool due(int days, {DateTime? last, bool entries = true}) =>
-        backupDue(now: start.add(Duration(days: days)), firstOpened: start, lastBackup: last, hasEntries: entries);
+    bool due(int days, {DateTime? last, bool entries = true}) => backupDue(
+      now: start.add(Duration(days: days)),
+      firstOpened: start,
+      lastBackup: last,
+      hasEntries: entries,
+    );
     expect([due(6), due(7), due(30, entries: false)], [false, true, false]);
     expect(due(9, last: start.add(const Duration(days: 3))), isFalse);
     expect(due(10, last: start.add(const Duration(days: 3))), isTrue);

@@ -40,9 +40,11 @@ Never commit personal details, raw conversations, real financial or journal reco
 
 Run on 29 December 2026 with Flutter 3.50.4 from the repository root:
 
-- `flutter analyze --no-pub` checks the code.
+- `flutter analyze` checks the code.
+- `flutter test` runs all tests in about 30 seconds.
+- `tool/build_preview.sh <folder>` builds the browser preview with sample entries.
 
-No test, build or run command has been verified on the app yet. Add each one here once it has worked.
+More commands are in the handoff.
 
 ## Keeping the records fresh
 

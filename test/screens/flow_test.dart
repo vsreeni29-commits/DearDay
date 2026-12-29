@@ -130,6 +130,19 @@ void main() {
     expect(names, contains('Yoga'));
   });
 
+  testWidgets('stopping a routine keeps the past', (tester) async {
+    final app = await startApp(tester);
+    Future<Iterable<String>> names(Day day) async => (await on(app, day)).map((o) => o.details.name);
+    await app.tap(find.byTooltip('Routines'));
+    await app.tapText('Office days');
+    final page = find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('Stop from today'), 200, scrollable: page);
+    await app.tapText('Stop from today');
+    await app.tapText('Stop it from today');
+    expect(await names(tue.add(1)), isNot(contains('Deep work')));
+    expect(await names(tue.add(-1)), contains('Deep work'));
+  });
+
   testWidgets('1 am still shows Tuesday night, and the new day starts with Morning', (tester) async {
     final app = await startApp(tester, now: DateTime(2026, 12, 30, 1, 0));
     expect(find.text('Tuesday'), findsOneWidget);

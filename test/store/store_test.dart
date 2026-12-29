@@ -20,17 +20,15 @@ void main() {
   setUp(() => store = ActivityStore(db = AppDatabase(NativeDatabase.memory())));
   tearDown(() => db.close());
 
-  Future<List<Occurrence>> on(Day day) async =>
-      Schedule(await store.read(day, day), DayParts.standard).on(day);
+  Future<List<Occurrence>> on(Day day) async => Schedule(await store.read(day, day), DayParts.standard).on(day);
   Future<Occurrence> one(Day day) async => (await on(day)).single;
-  Future<List<String>> show(Day day) async =>
-      [for (final o in await on(day)) '${o.details.name} ${clock(o.details.start)}'];
+  Future<List<String>> show(Day day) async => [for (final o in await on(day)) '${o.details.name} ${clock(o.details.start)}'];
   Future<String> daily([Details? d]) => store.createRoutine(
-        name: 'Daily',
-        emoji: '🔁',
-        repeat: Repeat(from: mon, weekdays: Repeat.everyDay),
-        items: [d ?? act('Yoga', 360)],
-      );
+    name: 'Daily',
+    emoji: '🔁',
+    repeat: Repeat(from: mon, weekdays: Repeat.everyDay),
+    items: [d ?? act('Yoga', 360)],
+  );
   Details at(Occurrence o, int start) => Changes(start: start).applyTo(o.details);
 
   test('a one-off can be added, moved to another day, marked and removed', () async {
@@ -58,17 +56,43 @@ void main() {
     test('this day only', () async {
       await daily();
       await store.edit(await one(wed), at(await one(wed), 420), Scope.thisDay);
-      expect([await show(mon), await show(wed), await show(fri)], [['Yoga 6:00 am'], ['Yoga 7:00 am'], ['Yoga 6:00 am']]);
+      expect(
+        [await show(mon), await show(wed), await show(fri)],
+        [
+          ['Yoga 6:00 am'],
+          ['Yoga 7:00 am'],
+          ['Yoga 6:00 am'],
+        ],
+      );
     });
 
     test('this day onwards leaves earlier days alone', () async {
       await daily();
       await store.edit(await one(wed), at(await one(wed), 420), Scope.onwards);
-      expect([await show(mon), await show(wed), await show(fri)], [['Yoga 6:00 am'], ['Yoga 7:00 am'], ['Yoga 7:00 am']]);
+      expect(
+        [await show(mon), await show(wed), await show(fri)],
+        [
+          ['Yoga 6:00 am'],
+          ['Yoga 7:00 am'],
+          ['Yoga 7:00 am'],
+        ],
+      );
       await store.edit(await one(wed), at(await one(wed), 480), Scope.onwards);
-      expect([await show(mon.add(1)), await show(wed)], [['Yoga 6:00 am'], ['Yoga 8:00 am']]);
+      expect(
+        [await show(mon.add(1)), await show(wed)],
+        [
+          ['Yoga 6:00 am'],
+          ['Yoga 8:00 am'],
+        ],
+      );
       await store.edit(await one(mon), Changes(name: 'Stretch').applyTo((await one(mon)).details), Scope.onwards);
-      expect([await show(mon), await show(fri)], [['Stretch 6:00 am'], ['Stretch 8:00 am']]);
+      expect(
+        [await show(mon), await show(fri)],
+        [
+          ['Stretch 6:00 am'],
+          ['Stretch 8:00 am'],
+        ],
+      );
     });
 
     test('all days, but a day changed by hand keeps its own change', () async {
@@ -76,15 +100,27 @@ void main() {
       await store.edit(await one(fri), at(await one(fri), 420), Scope.thisDay);
       final m = await one(mon);
       await store.edit(m, Changes(name: 'Stretch', start: 390).applyTo(m.details), Scope.allDays);
-      expect([await show(mon), await show(wed), await show(fri)],
-          [['Stretch 6:30 am'], ['Stretch 6:30 am'], ['Stretch 7:00 am']]);
+      expect(
+        [await show(mon), await show(wed), await show(fri)],
+        [
+          ['Stretch 6:30 am'],
+          ['Stretch 6:30 am'],
+          ['Stretch 7:00 am'],
+        ],
+      );
     });
 
     test('all days, made from the day that was changed by hand, shows on that day too', () async {
       await daily();
       await store.edit(await one(fri), at(await one(fri), 420), Scope.thisDay);
       await store.edit(await one(fri), at(await one(fri), 480), Scope.allDays);
-      expect([await show(mon), await show(fri)], [['Yoga 8:00 am'], ['Yoga 8:00 am']]);
+      expect(
+        [await show(mon), await show(fri)],
+        [
+          ['Yoga 8:00 am'],
+          ['Yoga 8:00 am'],
+        ],
+      );
     });
 
     test('a reminder can be switched off for one day', () async {
@@ -119,10 +155,19 @@ void main() {
 
     test('starts today and keeps the past as it was', () async {
       final id = await store.createRoutine(
-          name: 'Work', emoji: '💼', repeat: Repeat(from: mon, weekdays: Repeat.mondayToFriday), items: [act('Office', 600)]);
+        name: 'Work',
+        emoji: '💼',
+        repeat: Repeat(from: mon, weekdays: Repeat.mondayToFriday),
+        items: [act('Office', 600)],
+      );
       final today = mon.add(9), sat = mon.add(5);
-      await store.updateRoutine(id,
-          name: 'Work', emoji: '💼', repeat: Repeat(from: mon, weekdays: Repeat.mondayToFriday | 1 << 5), today: today);
+      await store.updateRoutine(
+        id,
+        name: 'Work',
+        emoji: '💼',
+        repeat: Repeat(from: mon, weekdays: Repeat.mondayToFriday | 1 << 5),
+        today: today,
+      );
       expect(await on(sat), isEmpty);
       expect((await on(sat.add(7))).length, 1);
       expect((await on(mon)).length, 1);
@@ -131,7 +176,13 @@ void main() {
     test('several changes on one day do not pile up or lose the past', () async {
       final id = await daily();
       for (final w in [1, 2, Repeat.everyDay, Repeat.weekend]) {
-        await store.updateRoutine(id, name: 'Daily', emoji: '🔁', repeat: Repeat(from: mon, weekdays: w), today: wed);
+        await store.updateRoutine(
+          id,
+          name: 'Daily',
+          emoji: '🔁',
+          repeat: Repeat(from: mon, weekdays: w),
+          today: wed,
+        );
       }
       expect((await load()).spans, [
         Repeat(from: mon, until: mon.add(1), weekdays: Repeat.everyDay),
@@ -168,10 +219,26 @@ void main() {
   });
 
   test('a takeover can be chosen, reversed and undone', () async {
-    final a = await store.createRoutine(name: 'A', emoji: '', repeat: Repeat(from: mon, weekdays: 127), items: [act('A', 600)]);
-    final b = await store.createRoutine(name: 'B', emoji: '', repeat: Repeat(from: wed, weekdays: 127), items: [act('B', 600)]);
+    final a = await store.createRoutine(
+      name: 'A',
+      emoji: '',
+      repeat: Repeat(from: mon, weekdays: 127),
+      items: [act('A', 600)],
+    );
+    final b = await store.createRoutine(
+      name: 'B',
+      emoji: '',
+      repeat: Repeat(from: wed, weekdays: 127),
+      items: [act('B', 600)],
+    );
     await store.setTakeover(winner: b, loser: a, on: true);
-    expect([await show(mon), await show(wed)], [['A 10:00 am'], ['B 10:00 am']]);
+    expect(
+      [await show(mon), await show(wed)],
+      [
+        ['A 10:00 am'],
+        ['B 10:00 am'],
+      ],
+    );
     await store.setTakeover(winner: a, loser: b, on: true);
     expect(await show(wed), ['A 10:00 am']);
     await store.setTakeover(winner: a, loser: b, on: false);
@@ -206,8 +273,10 @@ void main() {
   });
 
   test('unusable period times are refused, and bad stored ones fall back', () {
-    expect(() => SettingsStore(db).saveParts(const DayParts(morning: 800, afternoon: 720, evening: 1020, night: 1260)),
-        throwsArgumentError);
+    expect(
+      () => SettingsStore(db).saveParts(const DayParts(morning: 800, afternoon: 720, evening: 1020, night: 1260)),
+      throwsArgumentError,
+    );
     expect(SettingsStore.partsFrom({'start_morning': 'x'}), DayParts.standard);
   });
 }

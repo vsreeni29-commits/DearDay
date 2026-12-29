@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.dearday" "\0"
-            VALUE "FileDescription", "dear_day" "\0"
+            VALUE "CompanyName", "Dear Day" "\0"
+            VALUE "FileDescription", "Dear Day" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "dear_day" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.dearday. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Dear Day" "\0"
             VALUE "OriginalFilename", "dear_day.exe" "\0"
-            VALUE "ProductName", "dear_day" "\0"
+            VALUE "ProductName", "Dear Day" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

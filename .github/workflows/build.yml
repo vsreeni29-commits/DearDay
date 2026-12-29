@@ -1,0 +1,128 @@
+# Checks the app and builds the downloads. It never releases anything.
+name: Build and test
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - run: sudo apt-get update -q && sudo apt-get install -qy libsqlite3-dev fonts-noto-color-emoji
+      - run: flutter analyze
+      - run: flutter test --concurrency=4
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/*.properties', 'pubspec.lock') }}
+      - run: flutter build apk --release
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+      - name: Check what the app may do
+        run: python3 tool/check_apk.py build/app/outputs/flutter-apk/app-release.apk
+      - run: mkdir out && cp build/app/outputs/flutter-apk/app-release.apk out/dear-day-test.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dear-day-test-apk
+          path: out/dear-day-test.apk
+          retention-days: 30
+
+  # Installs the same APK on a clean Android and uses it like a person would.
+  device:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, abi: x86_64, image: google_apis }
+          - { api: 29, abi: x86, image: google_apis }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: dear-day-test-apk }
+      - name: Start Android ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools=$ANDROID_HOME/cmdline-tools/latest/bin
+          package="system-images;android-${{ matrix.api }};${{ matrix.image }};${{ matrix.abi }}"
+          (yes || true) | $tools/sdkmanager --install emulator platform-tools "$package" > /dev/null
+          echo no | $tools/avdmanager create avd -n phone -k "$package" -d pixel_6
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+          timeout 420 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Use the app
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          python3 tool/device_check.py dear-day-test.apk pictures
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-${{ matrix.api }}-pictures
+          path: |
+            pictures
+            emulator.log
+          retention-days: 14
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - run: flutter build windows --release
+      - name: Add the Microsoft runtime files, so nothing else has to be installed
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          foreach ($f in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item "$($crt.FullName)\$f" build\windows\x64\runner\Release }
+      - name: Open it twice and check that it keeps its data
+        shell: pwsh
+        run: tool\windows_check.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dear-day-windows
+          path: build/windows/x64/runner/Release
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-pictures
+          path: pictures
+          if-no-files-found: ignore
+          retention-days: 14

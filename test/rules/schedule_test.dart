@@ -11,11 +11,11 @@ Details act(String name, int start, [int length = 30, int? lead]) =>
     Details(name: name, emoji: '⭐', colour: 0, start: start, length: length, lead: lead);
 
 Routine routine(String id, {Day? from, Day? until, int weekdays = Repeat.everyDay}) => Routine(
-      id: id,
-      name: id,
-      emoji: '🔁',
-      spans: [Repeat(from: from ?? mon, until: until, weekdays: weekdays)],
-    );
+  id: id,
+  name: id,
+  emoji: '🔁',
+  spans: [Repeat(from: from ?? mon, until: until, weekdays: weekdays)],
+);
 
 RoutineItem item(String routineId, String name, int start, {Day? from, Day? until, String? series, int length = 30, int? lead}) =>
     RoutineItem(
@@ -27,8 +27,9 @@ RoutineItem item(String routineId, String name, int start, {Day? from, Day? unti
       details: act(name, start, length, lead),
     );
 
-List<String> names(ActivityData data, Day day, [DayParts parts = DayParts.standard]) =>
-    [for (final o in Schedule(data, parts).on(day)) o.details.name];
+List<String> names(ActivityData data, Day day, [DayParts parts = DayParts.standard]) => [
+  for (final o in Schedule(data, parts).on(day)) o.details.name,
+];
 
 void main() {
   group('what is on a day', () {
@@ -54,14 +55,18 @@ void main() {
     });
 
     test('1 am after Monday night is on Monday, in the Night', () {
-      final data = ActivityData(oneOffs: [OneOff(id: 'a', day: mon, details: act('Late film', 1500))]);
+      final data = ActivityData(
+        oneOffs: [OneOff(id: 'a', day: mon, details: act('Late film', 1500))],
+      );
       expect(names(data, mon), ['Late film']);
       expect(names(data, tue), isEmpty);
       expect(Schedule(data, DayParts.standard).on(mon).single.begins, DateTime(2027, 1, 5, 1));
     });
 
     test('changing the Morning start keeps the real clock time', () {
-      final data = ActivityData(oneOffs: [OneOff(id: 'a', day: tue, details: act('Flight', 330))]);
+      final data = ActivityData(
+        oneOffs: [OneOff(id: 'a', day: tue, details: act('Flight', 330))],
+      );
       const later = DayParts(morning: 360, afternoon: 720, evening: 1020, night: 1260);
       expect(names(data, tue), ['Flight']);
       expect(names(data, tue, later), isEmpty);
@@ -93,16 +98,27 @@ void main() {
           item('Daily', 'Gym', 400, series: 's', from: wed),
         ],
       );
-      expect([names(data, tue), names(data, wed)], [['Yoga'], ['Gym']]);
+      expect(
+        [names(data, tue), names(data, wed)],
+        [
+          ['Yoga'],
+          ['Gym'],
+        ],
+      );
     });
 
     test('each schedule change only covers its own dates', () {
       final data = ActivityData(
         routines: [
-          Routine(id: 'R', name: 'R', emoji: '', spans: [
-            Repeat(from: mon, until: sun, weekdays: Repeat.mondayToFriday),
-            Repeat(from: sun.add(1), weekdays: Repeat.everyDay),
-          ]),
+          Routine(
+            id: 'R',
+            name: 'R',
+            emoji: '',
+            spans: [
+              Repeat(from: mon, until: sun, weekdays: Repeat.mondayToFriday),
+              Repeat(from: sun.add(1), weekdays: Repeat.everyDay),
+            ],
+          ),
         ],
         items: [item('R', 'Walk', 400)],
       );
@@ -139,10 +155,13 @@ void main() {
     });
 
     test('a hidden routine does not hide others, and a loop never empties the day', () {
-      final all = [for (final n in ['A', 'B', 'C']) routine(n)];
-      final some = [for (final n in ['A', 'B', 'C']) item(n, n, 600)];
-      expect(names(ActivityData(routines: all, items: some, takeovers: [over('A', 'B'), over('B', 'C', 1)]), mon),
-          ['A', 'C']);
+      final all = [
+        for (final n in ['A', 'B', 'C']) routine(n),
+      ];
+      final some = [
+        for (final n in ['A', 'B', 'C']) item(n, n, 600),
+      ];
+      expect(names(ActivityData(routines: all, items: some, takeovers: [over('A', 'B'), over('B', 'C', 1)]), mon), ['A', 'C']);
       final loop = [over('A', 'B'), over('B', 'C', 1), over('C', 'A', 2)];
       expect(names(ActivityData(routines: all, items: some, takeovers: loop), mon), isNotEmpty);
     });
@@ -150,10 +169,13 @@ void main() {
     test('clashing days are listed per routine', () {
       final gym = routine('Gym', weekdays: 1 << 5);
       final clashes = findClashes(Repeat(from: mon, until: sun, weekdays: Repeat.everyDay), [work, gym, holiday], self: 'Work');
-      expect({for (final c in clashes) c.routine.id: c.days}, {
-        'Gym': [sat],
-        'Holiday': [tue, wed],
-      });
+      expect(
+        {for (final c in clashes) c.routine.id: c.days},
+        {
+          'Gym': [sat],
+          'Holiday': [tue, wed],
+        },
+      );
       final endless = findClashes(const Repeat(from: Day(20000), weekdays: 1), [routine('X', from: const Day(20000), weekdays: 1)]);
       expect(endless.single.goesOn, isTrue);
       expect(findClashes(const Repeat(from: Day(20000), weekdays: 1), [routine('X', from: const Day(20000), weekdays: 2)]), isEmpty);
@@ -162,36 +184,47 @@ void main() {
 
   group('overlaps', () {
     test('touching is fine, crossing is not, and skipped activities do not count', () {
-      final data = ActivityData(oneOffs: [
-        OneOff(id: 'a', day: mon, details: act('A', 600, 60)),
-        OneOff(id: 'b', day: mon, details: act('B', 660, 60)),
-        OneOff(id: 'c', day: mon, details: act('C', 700, 60)),
-        OneOff(id: 'd', day: mon, details: act('D', 610, 10), mark: Mark.skipped),
-      ]);
+      final data = ActivityData(
+        oneOffs: [
+          OneOff(id: 'a', day: mon, details: act('A', 600, 60)),
+          OneOff(id: 'b', day: mon, details: act('B', 660, 60)),
+          OneOff(id: 'c', day: mon, details: act('C', 700, 60)),
+          OneOff(id: 'd', day: mon, details: act('D', 610, 10), mark: Mark.skipped),
+        ],
+      );
       final found = findOverlaps(Schedule(data, DayParts.standard).on(mon));
-      expect({for (final e in found.entries) e.key: [for (final o in e.value) o.key]}, {
-        'b': ['c'],
-        'c': ['b'],
-      });
+      expect(
+        {
+          for (final e in found.entries) e.key: [for (final o in e.value) o.key],
+        },
+        {
+          'b': ['c'],
+          'c': ['b'],
+        },
+      );
     });
 
     test('sleep past the Morning start overlaps the next day', () {
-      final data = ActivityData(oneOffs: [
-        OneOff(id: 'sleep', day: mon, details: act('Sleep', 1350, 420)),
-        OneOff(id: 'run', day: tue, details: act('Run', 310)),
-      ]);
+      final data = ActivityData(
+        oneOffs: [
+          OneOff(id: 'sleep', day: mon, details: act('Sleep', 1350, 420)),
+          OneOff(id: 'run', day: tue, details: act('Run', 310)),
+        ],
+      );
       final found = findOverlaps(Schedule(data, DayParts.standard).between(mon, tue));
       expect(found.keys, unorderedEquals(['sleep', 'run']));
     });
   });
 
   test('summaries count marks and minutes, using actual time when it was given', () {
-    final data = ActivityData(oneOffs: [
-      OneOff(id: 'a', day: mon, details: act('A', 600, 60), mark: Mark.done),
-      OneOff(id: 'b', day: mon, details: act('B', 700, 60), mark: Mark.done, actualStart: 700, actualLength: 20),
-      OneOff(id: 'c', day: mon, details: act('C', 800, 30), mark: Mark.skipped),
-      OneOff(id: 'd', day: mon, details: act('D', 900, 30)),
-    ]);
+    final data = ActivityData(
+      oneOffs: [
+        OneOff(id: 'a', day: mon, details: act('A', 600, 60), mark: Mark.done),
+        OneOff(id: 'b', day: mon, details: act('B', 700, 60), mark: Mark.done, actualStart: 700, actualLength: 20),
+        OneOff(id: 'c', day: mon, details: act('C', 800, 30), mark: Mark.skipped),
+        OneOff(id: 'd', day: mon, details: act('D', 900, 30)),
+      ],
+    );
     final s = Summary.of(Schedule(data, DayParts.standard).on(mon));
     expect((s.planned, s.done, s.skipped, s.open), (4, 2, 1, 1));
     expect((s.plannedMinutes, s.doneMinutes), (180, 80));
@@ -204,10 +237,12 @@ void main() {
         planReminders(Schedule(data, DayParts.standard).between(mon, mon.add(30)), now, limit: limit);
 
     test('fire at the chosen time before the start', () {
-      final data = ActivityData(oneOffs: [
-        OneOff(id: 'a', day: mon, details: act('Call', 600, 30, 15)),
-        OneOff(id: 'b', day: mon, details: act('Quiet', 600)),
-      ]);
+      final data = ActivityData(
+        oneOffs: [
+          OneOff(id: 'a', day: mon, details: act('Call', 600, 30, 15)),
+          OneOff(id: 'b', day: mon, details: act('Quiet', 600)),
+        ],
+      );
       final r = plan(data, DateTime(2027, 1, 4, 8)).single;
       expect(r.at, DateTime(2027, 1, 4, 9, 45));
       expect(r.title, contains('Call'));
@@ -239,7 +274,10 @@ void main() {
     test('say so when a routine carries on past the days that were handed over', () {
       final end = mon.add(30).date;
       List<Reminder> until(Day? last) {
-        final data = ActivityData(routines: [routine('R', until: last)], items: [item('R', 'D', 700, lead: 0)]);
+        final data = ActivityData(
+          routines: [routine('R', until: last)],
+          items: [item('R', 'D', 700, lead: 0)],
+        );
         return planReminders(Schedule(data, DayParts.standard).between(mon, mon.add(29)), mon.date, windowEnd: end);
       }
 
@@ -249,7 +287,9 @@ void main() {
     });
 
     test('keep the same id while nothing changes, and get a new one when it does', () {
-      ActivityData at(int start) => ActivityData(oneOffs: [OneOff(id: 'a', day: mon, details: act('A', start, 30, 0))]);
+      ActivityData at(int start) => ActivityData(
+        oneOffs: [OneOff(id: 'a', day: mon, details: act('A', start, 30, 0))],
+      );
       final now = DateTime(2027, 1, 4, 8);
       expect(plan(at(600), now).single.id, plan(at(600), now).single.id);
       expect(plan(at(600), now).single.id, isNot(plan(at(630), now).single.id));

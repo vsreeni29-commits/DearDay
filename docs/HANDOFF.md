@@ -2,9 +2,9 @@
 
 **Date:** 29 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `9a996eaa3a29504d5f30fad714b6d481a0fce257`, identical to GitHub when checked
+**Inspected source revision:** `6494786` plus the Android, Windows and GitHub Actions setup that was pushed after it
 **Latest owner request:** proceed with Step 1, never assume, and say so when context has been lost
-**Last completed action:** all Step 1 questions answered and recorded, and the Step 1 plan written in `docs/superpowers/plans/2026-12-29-step-1-activity-tracker.md`.
+**Last completed action:** all Step 1 screens and their tests are written and pushed. The Android and Windows setup and the GitHub Actions workflow are being tried out.
 
 ## Where each step stands
 
@@ -22,27 +22,26 @@ Step 1 is the only authorized scope, including pushing Step 1 work to this branc
 
 ## Local only, not in Git
 
-| What | Purpose | If lost |
-|---|---|---|
-| `.gitignore`, `.metadata`, `analysis_options.yaml`, `pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, `android/`, `web/`, `windows/` | Unmodified output of the Flutter project generator plus dependency entries. `lib/main.dart` only shows "Hello World!" | Recreate with the commands below |
-| Design generator, screenshots and the test page's source, in the session's temporary folder | Step 0 material | Artboards survive in the owner's private artifact, values are in `docs/DECISIONS.md` section 5. The test page's source would be gone, but its working build stays in the private preview |
+Nothing the app needs. Screenshots, the built browser preview and the Step 0 test page's source are in the session's temporary folder and can be made again with the commands below, except the test page's source. Its working build stays in the owner's private preview.
 
-Nothing is staged or stashed, and there are no unpushed commits. GitHub has one open pull request, number 1, opened from the owner's account. It is not to be merged without the owner's word. There are no releases or tags.
+GitHub has one open pull request, number 1, opened from the owner's account. It is not to be merged without the owner's word. There are no releases or tags.
 
 ## Commands
 
-Flutter 3.50.4 stable (Dart 3.14.4) is needed and is not part of the repository.
+Flutter 3.50.4 stable (Dart 3.14.4) is needed and is not part of the repository. Run these from the repository root.
 
-Recreate the starter project, from the repository root:
+| What | Command |
+|---|---|
+| Get packages | `flutter pub get --enforce-lockfile` |
+| Check the code | `flutter analyze` |
+| All tests | `flutter test` |
+| Screenshots | `flutter test -j 2 --dart-define=SHOTS=<folder> tool/shots` |
+| Database code after a table change | `dart run build_runner build` |
+| Browser preview with samples | `tool/build_preview.sh <folder>` |
+| App icon files | `python3 tool/build_icons.py` |
+| Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch |
 
-```bash
-flutter create --org com.dearday --project-name dear_day --platforms=android,windows,web --empty .
-flutter pub add drift drift_flutter sqlite3 flutter_riverpod material_ui flutter_local_notifications timezone flutter_timezone path_provider path file_picker share_plus archive dev:drift_dev dev:build_runner
-```
-
-Versions this resolved: drift 2.36.0, drift_flutter 0.3.1, sqlite3 3.9.4, flutter_riverpod 3.5.0, material_ui 1.14.0, flutter_local_notifications 23.2.0, timezone 0.11.2, flutter_timezone 5.1.1, file_picker 13.6.3, share_plus 13.3.1, archive 4.8.3.
-
-**Browser preview that worked in Step 0:** `flutter build web --release --no-web-resources-cdn`, with text and emoji fonts bundled, the URL strategy switched off and no service worker, saved as a private page. It has not been run on the starter project.
+Without the owner's signing key the APK is a separate app called "Dear Day Test" (`com.dearday.dear_day.test`). With the four `DEAR_DAY_KEY...` settings it becomes "Dear Day" (`com.dearday.dear_day`).
 
 ## Checks and results
 
