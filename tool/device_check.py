@@ -411,13 +411,13 @@ def above_keyboard(which, height=None):
     fail(why)
 
 
-def write(which):
+def write(which, ms=120):
     """One quick pen stroke down inside a field, without choosing it first."""
     field = fields()[which]
     _, _, l, t, r, b = field
     x, y = (l + r) // 2, (t + b) // 2
     said = len(keyboard_says())
-    shell(f'input stylus swipe {x} {t + (b - t) // 5} {x + 8} {b - (b - t) // 5} 120')
+    shell(f'input stylus swipe {x} {t + (b - t) // 5} {x + 8} {b - (b - t) // 5} {ms}')
     end = time.time() + 8
     while time.time() < end:
         now = fields()
@@ -430,7 +430,8 @@ def write(which):
         fail(f'The pen stroke at {x}, {y} did not become text. The keyboard says {keyboard_says()[said:]}')
     time.sleep(1.5)
     after = fields()[which]
-    print(f'    pen: field at {t} before and {after[3]} after, reads {after[0]!r}')
+    waited = [line for line in keyboard_says()[said:] if 'was down for' in line]
+    print(f'    pen, {ms} ms: field at {t} before and {after[3]} after, reads {after[0]!r},', *waited, flush=True)
 
 
 def type_and_write(name):
@@ -511,6 +512,33 @@ def type_on_real_tablet(turn):
     type_and_write(f'tablet-turned-{turn}')
 
 
+def short_strokes():
+    """Each in a note that was not chosen. A stroke that ends before Android is ready is lost."""
+    shell('settings put system user_rotation 0')
+    time.sleep(4)
+    lost = []
+    for ms in (400, 250, 180, 120, 120, 120, 80, 80):
+        shell(f'am force-stop {APP}')
+        open_app()
+        tap(r'^Add( activity)?$')
+        expect('New activity')
+        above_keyboard(0)
+        hide_keyboard()
+        time.sleep(1)
+        scroll_to('^Note$')
+        w, h = size()
+        for _ in range(2):
+            shell(f'input swipe {w // 2} {h * 6 // 10} {w // 2} {h * 3 // 10} 400')
+            time.sleep(1)
+        try:
+            write(-1, ms)
+        except Problem as e:
+            print(f'    pen, {ms} ms: LOST')
+            lost.append(ms)
+    if [ms for ms in lost if ms >= 120]:
+        fail(f'These strokes were lost, in ms: {lost}')
+
+
 step('Install on a clean device', install)
 if problems:
     raise SystemExit(1)
@@ -518,6 +546,7 @@ if sys.argv[4:] == ['tablet']:
     use_test_keyboard()
     step('Type and write with a pen on a tablet', lambda: type_on_real_tablet(0))
     step('The same with the tablet turned', lambda: type_on_real_tablet(1))
+    step('Eight strokes from long to very short', short_strokes)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)

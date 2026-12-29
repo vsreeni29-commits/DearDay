@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.InputType;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -22,6 +23,7 @@ public class PenKeyboard extends InputMethodService {
     private final Handler later = new Handler(Looper.getMainLooper());
     private final Runnable finish = () -> finishStylusHandwriting();
     private boolean writing;
+    private long asked;
 
     @Override
     public View onCreateInputView() {
@@ -74,11 +76,14 @@ public class PenKeyboard extends InputMethodService {
         boolean known = field != null && field.inputType != InputType.TYPE_NULL && getCurrentInputConnection() != null;
         Log.i(TAG, "pen starts, field known " + known);
         writing = known;
+        asked = SystemClock.uptimeMillis();
         return known;
     }
 
     @Override
     public void onStylusHandwritingMotionEvent(MotionEvent e) {
+        if (asked > 0) Log.i(TAG, "pen was down for " + (asked - e.getDownTime()) + " ms before the keyboard was asked");
+        asked = 0;
         if (e.getActionMasked() != MotionEvent.ACTION_UP) return;
         InputConnection field = getCurrentInputConnection();
         boolean number = (getCurrentInputEditorInfo().inputType & InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER;
