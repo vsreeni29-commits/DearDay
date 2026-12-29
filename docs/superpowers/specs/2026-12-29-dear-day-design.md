@@ -14,7 +14,7 @@ One app that holds a person's day: what they plan and do, what they feel, what t
 | Audience | Owner, family and friends. Not on the Play Store |
 | Repository | Public on GitHub |
 | Cost | Every service and library must be free |
-| Look | "Sky through the day": colours follow the sun |
+| Look | "Sky through the day". Phone uses Look A (Horizon: the app wears the current time of day). Tablet and Windows use Look B (One long sky: all four parts side by side) |
 | Lock | None |
 | Build order | Activity, Time (PERT), Reflections, Expense, Goals, Food |
 
@@ -51,7 +51,7 @@ iPhone, iPad and Mac versions; cloud sync; app lock; several banks or cards; sep
                        Backup file (export / import)
 ```
 
-- **Flutter** (current stable 3.50) for the app, **Riverpod** for state, **Drift/SQLite** for storage.
+- **Flutter** (current stable 3.50) for the app, with the `material_ui` package, **Riverpod** for state, **Drift/SQLite** for storage.
 - Rules are kept apart from screens so every formula can be tested on its own.
 - Modules never read each other's tables directly. Each exposes a small interface, and the final integration step connects those interfaces.
 - Every record has a permanent unique ID and a last-edited time.
@@ -102,10 +102,10 @@ Phone: tabs along the bottom. Tablet and Windows: tabs down the side, with more 
 
 - Full-screen ruled parchment. Tools stay hidden until needed.
 - Time range: 15 min, 30 min, 1 hour, 2 hours, or any custom from and to.
-- Write with stylus or finger, or type. Pen pressure changes line thickness. Once a stylus is in use, a resting palm or finger does not leave marks.
+- Write with stylus or finger, or type. Pen pressure changes line thickness. **Once a stylus is in use, only the stylus writes.** Wrist and finger touches leave no marks, including a wrist that lands just before the nib. Confirmed as a must-have by the owner after trying the test page on their tablet.
 - Colours, line widths, eraser, undo and redo. Saves automatically.
 - Emoji and mood reactions from a palette, editable at any time.
-- After the basic page is approved: convert handwriting to searchable text on the device. It is free. The language file is downloaded once, then works offline. **Android only**, because Google's library has no Windows version. The original handwriting is always kept.
+- Handwriting is converted into real text shown in the app's own font (owner's request), on the device. When it converts, and what happens to the original ink, is settled with the owner before this module starts. It is free. The language file is downloaded once, then works offline. **Android only**, because Google's library has no Windows version.
 
 ### Module 4: Expense tracker
 
@@ -179,14 +179,14 @@ Facts checked on 29 December 2026 by opening the actual data:
 - Every change runs the tests.
 - Each module produces a test APK, and approved versions become a GitHub Release with the APK and a Windows download.
 - Android only installs an update over the old version, keeping its data, if both are signed with the same key. The key is stored in the repository's secrets by the owner, never in the public code, with step-by-step instructions.
-- Live preview: a private page if the app runs well there, otherwise GitHub Pages. This is proven in Step 0. Preview data is sample data and stays in that browser.
+- Live preview: a private page, proven in Step 0. Preview data is sample data and stays in that browser.
 - Android will warn about installing from outside the Play Store. Windows may show a similar warning, because removing it needs a paid certificate.
 
 ## 7. Order of work
 
 | Step | Result | Gate |
 |---|---|---|
-| 0 | Design samples of "Sky through the day" at all four times of day, on phone, tablet and desktop. Preview method proven | Owner picks the look |
+| 0 | Done. Owner picked Look A for phone and Look B for tablet and desktop. Live preview works on the owner's tablet, with stylus pressure | Approved |
 | 1 | Activity tracker, app shell, backup, first APK | Owner approval |
 | 2 | Time tracker (PERT) | Owner approval |
 | 3 | Reflections, then handwriting to text | Owner approval |
