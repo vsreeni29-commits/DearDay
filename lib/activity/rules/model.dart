@@ -62,14 +62,14 @@ class Changes {
   const Changes({this.name, this.emoji, this.note, this.colour, this.start, this.length, this.lead});
 
   factory Changes.between(Details from, Details to) => Changes(
-        name: from.name == to.name ? null : to.name,
-        emoji: from.emoji == to.emoji ? null : to.emoji,
-        note: from.note == to.note ? null : to.note,
-        colour: from.colour == to.colour ? null : to.colour,
-        start: from.start == to.start ? null : to.start,
-        length: from.length == to.length ? null : to.length,
-        lead: from.lead == to.lead ? null : to.lead ?? noReminder,
-      );
+    name: from.name == to.name ? null : to.name,
+    emoji: from.emoji == to.emoji ? null : to.emoji,
+    note: from.note == to.note ? null : to.note,
+    colour: from.colour == to.colour ? null : to.colour,
+    start: from.start == to.start ? null : to.start,
+    length: from.length == to.length ? null : to.length,
+    lead: from.lead == to.lead ? null : to.lead ?? noReminder,
+  );
 
   /// Stored as [lead] when a reminder was switched off.
   static const noReminder = -1;
@@ -80,36 +80,36 @@ class Changes {
   bool get isEmpty => [name, emoji, note, colour, start, length, lead].every((f) => f == null);
 
   Details applyTo(Details d) => Details(
-        name: name ?? d.name,
-        emoji: emoji ?? d.emoji,
-        note: note ?? d.note,
-        colour: colour ?? d.colour,
-        start: start ?? d.start,
-        length: length ?? d.length,
-        lead: lead == null ? d.lead : (lead == noReminder ? null : lead),
-      );
+    name: name ?? d.name,
+    emoji: emoji ?? d.emoji,
+    note: note ?? d.note,
+    colour: colour ?? d.colour,
+    start: start ?? d.start,
+    length: length ?? d.length,
+    lead: lead == null ? d.lead : (lead == noReminder ? null : lead),
+  );
 
   /// These changes with [later] on top.
   Changes plus(Changes later) => Changes(
-        name: later.name ?? name,
-        emoji: later.emoji ?? emoji,
-        note: later.note ?? note,
-        colour: later.colour ?? colour,
-        start: later.start ?? start,
-        length: later.length ?? length,
-        lead: later.lead ?? lead,
-      );
+    name: later.name ?? name,
+    emoji: later.emoji ?? emoji,
+    note: later.note ?? note,
+    colour: later.colour ?? colour,
+    start: later.start ?? start,
+    length: later.length ?? length,
+    lead: later.lead ?? lead,
+  );
 
   /// These changes, except for the fields that [other] sets.
   Changes without(Changes other) => Changes(
-        name: other.name == null ? name : null,
-        emoji: other.emoji == null ? emoji : null,
-        note: other.note == null ? note : null,
-        colour: other.colour == null ? colour : null,
-        start: other.start == null ? start : null,
-        length: other.length == null ? length : null,
-        lead: other.lead == null ? lead : null,
-      );
+    name: other.name == null ? name : null,
+    emoji: other.emoji == null ? emoji : null,
+    note: other.note == null ? note : null,
+    colour: other.colour == null ? colour : null,
+    start: other.start == null ? start : null,
+    length: other.length == null ? length : null,
+    lead: other.lead == null ? lead : null,
+  );
 }
 
 /// Which weekdays, from when, and until when. Bit 0 of [weekdays] is Monday.
@@ -127,22 +127,14 @@ class Repeat {
   bool covers(Day day) => day >= from && (until == null || day <= until!) && hasWeekday(day.weekday);
 
   @override
-  bool operator ==(Object other) =>
-      other is Repeat && other.from == from && other.until == until && other.weekdays == weekdays;
+  bool operator ==(Object other) => other is Repeat && other.from == from && other.until == until && other.weekdays == weekdays;
   @override
   int get hashCode => Object.hash(from, until, weekdays);
 }
 
 @immutable
 class OneOff {
-  const OneOff({
-    required this.id,
-    required this.day,
-    required this.details,
-    this.mark = Mark.open,
-    this.actualStart,
-    this.actualLength,
-  });
+  const OneOff({required this.id, required this.day, required this.details, this.mark = Mark.open, this.actualStart, this.actualLength});
   final String id;
   final Day day;
   final Details details;
@@ -165,14 +157,7 @@ class Routine {
 /// One version of a repeated activity. Versions share a [seriesId].
 @immutable
 class RoutineItem {
-  const RoutineItem({
-    required this.id,
-    required this.seriesId,
-    required this.routineId,
-    this.from,
-    this.until,
-    required this.details,
-  });
+  const RoutineItem({required this.id, required this.seriesId, required this.routineId, this.from, this.until, required this.details});
   final String id, seriesId, routineId;
   final Day? from, until;
   final Details details;

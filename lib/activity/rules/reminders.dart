@@ -1,14 +1,6 @@
 import '../../core/day_time.dart';
+import '../../core/reminders.dart';
 import 'model.dart';
-
-class Reminder {
-  const Reminder({required this.id, required this.at, required this.title, required this.body});
-
-  /// The same for the same reminder, so unchanged ones need not be sent again.
-  final int id;
-  final DateTime at;
-  final String title, body;
-}
 
 /// Some phones refuse more than 500 waiting alarms for one app.
 const reminderLimit = 400;
@@ -31,7 +23,7 @@ List<Reminder> planReminders(List<Occurrence> all, DateTime now, {int limit = re
     final when = lead == 0 ? 'Starts now' : 'Starts at ${clock(o.details.start)}';
     final body = [when, if (o.details.note.isNotEmpty) o.details.note].join('. ');
     if (o.repeats && windowEnd != null && windowEnd.difference(at).inDays < 7) goesOn = true;
-    result.add(Reminder(id: _id('${o.key}|$at|$title|$body'), at: at, title: title, body: body));
+    result.add(Reminder(id: _id('${o.key}|${at.millisecondsSinceEpoch}|$title|$body'), at: at, title: title, body: body));
   }
   result.sort((a, b) => a.at.compareTo(b.at));
   if (result.length <= limit - 1 && !goesOn) return result;

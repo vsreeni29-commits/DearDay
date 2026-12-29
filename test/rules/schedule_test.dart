@@ -2,6 +2,7 @@ import 'package:dear_day/activity/rules/model.dart';
 import 'package:dear_day/activity/rules/reminders.dart';
 import 'package:dear_day/activity/rules/schedule.dart';
 import 'package:dear_day/core/day_time.dart';
+import 'package:dear_day/core/reminders.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final mon = Day.ymd(2027, 1, 4), tue = mon.add(1), wed = mon.add(2), sat = mon.add(5), sun = mon.add(6);

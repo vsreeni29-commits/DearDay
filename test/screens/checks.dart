@@ -1,0 +1,152 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart' show OffsetLayer, RenderBox, RenderObject;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'harness.dart';
+
+/// Every button is at least 48 by 48, counted after anything that scales it down.
+void expectBigTargets(WidgetTester tester) {
+  final small = <String>[];
+  final buttons = find.byWidgetPredicate((w) => (w is InkResponse && w.onTap != null) || (w is ButtonStyleButton && w.enabled));
+  for (final e in buttons.evaluate()) {
+    if (e.widget is InkResponse && e.findAncestorWidgetOfExactType<IconButton>() != null) continue;
+    var inButton = false;
+    e.visitAncestorElements((a) => !(inButton = a.widget is ButtonStyleButton));
+    if (e.widget is InkResponse && inButton) continue;
+    final box = e.renderObject! as RenderBox;
+    final size = MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size).size;
+    if (size.width < 47.99 || size.height < 47.99) small.add('${e.widget.runtimeType} ${e.widget.key ?? ''} is $size');
+  }
+  expect(small, isEmpty, reason: 'Buttons smaller than 48 by 48');
+}
+
+double _light(Color c) {
+  double f(double v) => v <= .04045 ? v / 12.92 : math.pow((v + .055) / 1.055, 2.4).toDouble();
+  return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b);
+}
+
+double contrast(Color a, Color b) {
+  final x = _light(a), y = _light(b);
+  return (math.max(x, y) + .05) / (math.min(x, y) + .05);
+}
+
+/// The part of [box] that can be seen, or null when it is scrolled away.
+Rect? _seen(RenderBox box) {
+  var rect = Offset.zero & box.size;
+  RenderObject child = box;
+  while (child.parent != null) {
+    final parent = child.parent!;
+    final clip = parent.describeApproximatePaintClip(child);
+    rect = MatrixUtils.transformRect(child.getTransformTo(parent), rect);
+    if (clip != null) rect = rect.intersect(clip);
+    if (rect.width <= 2 || rect.height <= 2) return null;
+    child = parent;
+  }
+  return rect;
+}
+
+/// Compares the colour of every visible text with every colour that is really behind it,
+/// also where a title lies across the rings of the sun. Small text needs 4.5 to 1, large
+/// or bold text and icons need 3 to 1.
+Future<void> expectReadable(WidgetTester tester) async {
+  const ratio = 2.0;
+  final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+  final size = tester.view.physicalSize;
+  late ui.Image image;
+  final bytes = (await tester.runAsync(() async {
+    image = await layer.toImage(Offset.zero & size, pixelRatio: ratio);
+    return image.toByteData();
+  }))!;
+  final bad = <String>[];
+  for (final e in find.byType(RichText).hitTestable().evaluate()) {
+    final text = (e.widget as RichText).text, style = text.style, words = text.toPlainText();
+    final icon = style?.fontFamily == 'MaterialIcons';
+    if (style?.color == null || (!icon && !words.contains(RegExp('[A-Za-z0-9]')))) continue;
+    // A greyed out button is allowed to be faint.
+    final button = e.findAncestorWidgetOfExactType<FilledButton>();
+    if (button != null && !button.enabled) continue;
+    final rect = _seen(e.renderObject! as RenderBox);
+    if (rect == null) continue;
+    final counts = <int, int>{};
+    var all = 0;
+    final right = math.min(image.width, (rect.right * ratio).floor()), bottom = math.min(image.height, (rect.bottom * ratio).floor());
+    for (var y = math.max(0, (rect.top * ratio).ceil()); y < bottom; y++) {
+      for (var x = math.max(0, (rect.left * ratio).ceil()); x < right; x++) {
+        final at = (y * image.width + x) * 4, p = bytes.getUint32(at);
+        // Only plain areas count. The soft edges of letters are never the same on all four sides.
+        if (y > 0 && y < image.height - 1 && x > 0 && x < image.width - 1) {
+          final below = image.width * 4;
+          if ([at - 4, at + 4, at - below, at + below].any((o) => bytes.getUint32(o) != p)) continue;
+        }
+        counts[p] = (counts[p] ?? 0) + 1;
+        all++;
+      }
+    }
+    final weight = style!.fontVariations?.where((v) => v.axis == 'wght').firstOrNull?.value ?? (style.fontWeight?.value ?? 400).toDouble();
+    final points = MediaQuery.textScalerOf(e).scale(style.fontSize ?? 14);
+    final needed = icon || points >= 24 || (points >= 18.6 && weight >= 700) ? 3.0 : 4.5;
+    for (final MapEntry(key: p, value: n) in counts.entries) {
+      final behind = Color.fromARGB(255, p >> 24 & 255, p >> 16 & 255, p >> 8 & 255);
+      final ink = Color.alphaBlend(style.color!, behind);
+      final apart = (behind.r - ink.r).abs() + (behind.g - ink.g).abs() + (behind.b - ink.b).abs();
+      if (n < all * .02 || apart < .06) continue;
+      final c = contrast(ink, behind);
+      if (c < needed) {
+        bad.add(
+          '"${icon ? 'icon ${words.runes.first.toRadixString(16)}' : words}" ${c.toStringAsFixed(2)} to 1, needs $needed, on $behind over ${(100 * n / all).round()}%',
+        );
+      }
+    }
+  }
+  image.dispose();
+  expect(bad, isEmpty, reason: 'Text that is hard to read');
+}
+
+/// Opens every main screen and form. An overflow fails the test by itself.
+void layoutTests(Map<String, Size> sizes) {
+  Future<void> check(WidgetTester tester) async {
+    expectBigTargets(tester);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectReadable(tester);
+  }
+
+  for (final MapEntry(key: name, value: size) in sizes.entries) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('$name, text x$scale: day, week and month', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await startApp(tester, size: size, textScale: scale, now: tuesday(14, 40));
+        for (final view in ['day', 'week', 'month']) {
+          await app.tap('view-$view');
+          await check(tester);
+        }
+        handle.dispose();
+      });
+
+      testWidgets('$name, text x$scale: forms and settings', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await startApp(tester, size: size, textScale: scale, now: tuesday(19, 10));
+        final wide = size.width >= 600;
+        await app.tap('add');
+        await check(tester);
+        await app.tap(find.byTooltip('Close'));
+        await app.tapText('Call home');
+        await check(tester);
+        await tester.tapAt(const Offset(4, 30));
+        await app.settle();
+        await app.tap(wide ? 'routines' : find.byTooltip('Routines'));
+        await check(tester);
+        await tester.scrollUntilVisible(find.text('Office days'), 100, scrollable: find.byType(Scrollable).last);
+        await app.tapText('Office days');
+        await check(tester);
+        await app.tap(find.byTooltip('Close').last);
+        await app.tap(find.byTooltip('Close').last);
+        await app.tap(wide ? 'rail-Settings' : find.byTooltip('Settings'));
+        await check(tester);
+        handle.dispose();
+      });
+    }
+  }
+}

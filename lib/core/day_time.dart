@@ -84,20 +84,16 @@ class DayParts {
   final int morning, afternoon, evening, night;
 
   int startOf(DayPart part) => switch (part) {
-        DayPart.morning => morning,
-        DayPart.afternoon => afternoon,
-        DayPart.evening => evening,
-        DayPart.night => night,
-      };
+    DayPart.morning => morning,
+    DayPart.afternoon => afternoon,
+    DayPart.evening => evening,
+    DayPart.night => night,
+  };
 
   /// Why these times cannot be used, or null when they are fine.
   String? get problem {
     if (morning < 0 || night >= minutesInDay) return 'Every start time must be between 12:00 am and 11:59 pm.';
-    for (final (a, b) in [
-      (DayPart.morning, DayPart.afternoon),
-      (DayPart.afternoon, DayPart.evening),
-      (DayPart.evening, DayPart.night),
-    ]) {
+    for (final (a, b) in [(DayPart.morning, DayPart.afternoon), (DayPart.afternoon, DayPart.evening), (DayPart.evening, DayPart.night)]) {
       if (startOf(a) >= startOf(b)) return '${b.label} must start after ${a.label}.';
     }
     return null;
@@ -125,19 +121,15 @@ class DayParts {
   }
 
   DayParts withStart(DayPart part, int minute) => DayParts(
-        morning: part == DayPart.morning ? minute : morning,
-        afternoon: part == DayPart.afternoon ? minute : afternoon,
-        evening: part == DayPart.evening ? minute : evening,
-        night: part == DayPart.night ? minute : night,
-      );
+    morning: part == DayPart.morning ? minute : morning,
+    afternoon: part == DayPart.afternoon ? minute : afternoon,
+    evening: part == DayPart.evening ? minute : evening,
+    night: part == DayPart.night ? minute : night,
+  );
 
   @override
   bool operator ==(Object other) =>
-      other is DayParts &&
-      other.morning == morning &&
-      other.afternoon == afternoon &&
-      other.evening == evening &&
-      other.night == night;
+      other is DayParts && other.morning == morning && other.afternoon == afternoon && other.evening == evening && other.night == night;
   @override
   int get hashCode => Object.hash(morning, afternoon, evening, night);
 }

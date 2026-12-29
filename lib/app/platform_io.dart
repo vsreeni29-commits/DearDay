@@ -1,0 +1,17 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../core/backup.dart';
+import '../core/db/database.dart';
+import '../core/reminders_device.dart';
+import 'platform.dart';
+
+Future<AppPlatform> openPlatform() async {
+  // The app's private folder. On Windows this is under the user's AppData.
+  final folder = await getApplicationSupportDirectory();
+  final db = AppDatabase(NativeDatabase.createInBackground(File(p.join(folder.path, 'dear_day.sqlite'))));
+  return AppPlatform(db: db, backups: BackupService(db, folder), reminders: await LocalReminders.start());
+}

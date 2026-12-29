@@ -6,18 +6,17 @@ class SettingsStore {
   SettingsStore(this.db);
   final AppDatabase db;
 
-  static const lastBackup = 'last_backup', firstOpened = 'first_opened';
+  static const lastBackup = 'last_backup', firstOpened = 'first_opened', backupLater = 'backup_later';
 
-  Stream<Map<String, String>> watch() =>
-      db.select(db.settings).watch().map((rows) => {for (final r in rows) r.key: r.value});
+  Stream<Map<String, String>> watch() => db.select(db.settings).watch().map((rows) => {for (final r in rows) r.key: r.value});
 
   Future<Map<String, String>> read() async => {for (final r in await db.select(db.settings).get()) r.key: r.value};
 
   Future<void> write(Map<String, String> values) => db.transaction(() async {
-        for (final MapEntry(:key, :value) in values.entries) {
-          await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
-        }
-      });
+    for (final MapEntry(:key, :value) in values.entries) {
+      await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));
+    }
+  });
 
   Future<void> saveParts(DayParts parts) {
     if (parts.problem case final problem?) throw ArgumentError(problem);

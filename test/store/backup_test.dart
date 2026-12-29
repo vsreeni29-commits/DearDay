@@ -7,6 +7,7 @@ import 'package:dear_day/activity/rules/model.dart';
 import 'package:dear_day/activity/rules/schedule.dart';
 import 'package:dear_day/activity/store.dart';
 import 'package:dear_day/core/backup.dart';
+import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/settings.dart';

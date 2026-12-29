@@ -1,0 +1,147 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:dear_day/app/app.dart';
+import 'package:dear_day/app/demo.dart';
+import 'package:dear_day/app/platform.dart';
+import 'package:dear_day/app/state.dart';
+import 'package:dear_day/core/backup_rules.dart';
+import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/core/reminders.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/rendering.dart' show OffsetLayer;
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+const phone = Size(390, 844),
+    smallPhone = Size(360, 640),
+    tablet = Size(1180, 820),
+    uprightTablet = Size(820, 1180),
+    desktop = Size(1440, 900);
+
+/// Tuesday 29 December 2026, the day in the approved samples.
+DateTime tuesday(int hour, int minute) => DateTime(2026, 12, 29, hour, minute);
+
+/// Remembers what it was asked to do instead of showing anything.
+class FakeReminders implements ReminderDevice {
+  List<Reminder> waiting = [];
+  bool allow = true;
+  int asked = 0;
+  @override
+  bool get available => true;
+  @override
+  Future<bool> allowed() async => allow;
+  @override
+  Future<bool> ask() async {
+    asked++;
+    return allow;
+  }
+
+  @override
+  Future<void> sync(List<Reminder> wanted) async => waiting = wanted;
+}
+
+class App {
+  App(this.tester, this.db, this.reminders);
+  final WidgetTester tester;
+  final AppDatabase db;
+  final FakeReminders reminders;
+  late DateTime now;
+
+  ProviderContainer get container => ProviderScope.containerOf(tester.element(find.byType(DearDayApp)));
+
+  Future<void> settle() async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  Future<void> tap(Object what) async {
+    final f = what is Finder ? what : (what is String ? find.byKey(ValueKey(what)) : find.byWidget(what as Widget));
+    await tester.ensureVisible(f);
+    await tester.pump();
+    await tester.tap(f);
+    await settle();
+  }
+
+  Future<void> tapText(String text) => tap(find.text(text).last);
+
+  Future<void> type(String key, String text) async {
+    await tester.enterText(find.byKey(ValueKey(key)), text);
+    await settle();
+  }
+}
+
+bool _fontsLoaded = false;
+
+/// The app's real fonts, so sizes and pictures match the device.
+Future<void> loadFonts() async {
+  if (_fontsLoaded) return;
+  _fontsLoaded = true;
+  Future<ByteData> read(String path) async => ByteData.sublistView(await File(path).readAsBytes());
+  await (FontLoader('Anek')..addFont(read('assets/fonts/AnekLatin.ttf'))).load();
+  final icons = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf';
+  if (File(icons).existsSync()) await (FontLoader('MaterialIcons')..addFont(read(icons))).load();
+  const emoji = '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf';
+  if (File(emoji).existsSync()) await (FontLoader('Emoji')..addFont(read(emoji))).load();
+}
+
+/// Starts the app at a made-up time and size, filled with samples unless [samples] is false.
+Future<App> startApp(
+  WidgetTester tester, {
+  Size size = phone,
+  DateTime? now,
+  double textScale = 1,
+  bool samples = true,
+  double pixelRatio = 1,
+  Backups? backups,
+  EdgeInsets padding = const EdgeInsets.only(top: 24),
+  Future<void> Function(AppDatabase db)? prepare,
+}) async {
+  await tester.runAsync(loadFonts);
+  final view = tester.view;
+  view.devicePixelRatio = pixelRatio;
+  view.physicalSize = size * pixelRatio;
+  view.padding = FakeViewPadding(top: padding.top * pixelRatio, bottom: padding.bottom * pixelRatio);
+  view.viewPadding = view.padding;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  final db = AppDatabase(NativeDatabase.memory());
+  final app = App(tester, db, FakeReminders())..now = now ?? tuesday(8, 10);
+  await tester.runAsync(() async {
+    if (samples) await fillWithSamples(db, app.now);
+    await prepare?.call(db);
+  });
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        platformProvider.overrideWithValue(AppPlatform(db: db, backups: backups, reminders: app.reminders)),
+        nowSource.overrideWithValue(() => app.now),
+      ],
+      child: const DearDayApp(),
+    ),
+  );
+  await app.settle();
+  addTearDown(() async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(db.close);
+  });
+  return app;
+}
+
+Future<void> savePicture(WidgetTester tester, String path) => tester.runAsync(() async {
+  final layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+  final view = tester.view;
+  final image = await layer.toImage(Offset.zero & view.physicalSize, pixelRatio: 1);
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  File(path)
+    ..parent.createSync(recursive: true)
+    ..writeAsBytesSync(data!.buffer.asUint8List());
+});

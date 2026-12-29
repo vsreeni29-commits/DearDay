@@ -1,0 +1,488 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/day_time.dart';
+import '../theme/sky.dart';
+import 'state.dart';
+
+/// Day, Week and Month.
+class ViewSwitch extends ConsumerWidget {
+  const ViewSwitch({super.key, required this.sky, this.background});
+  final Sky sky;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(placeProvider.select((p) => p.view));
+    return MediaQuery.withClampedTextScaling(
+      // Larger would not fit beside the two round buttons on a phone.
+      maxScaleFactor: MediaQuery.sizeOf(context).width >= 900 ? 1.4 : 1.1,
+      child: Material(
+        color: background ?? sky.deep,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final v in HomeView.values)
+              Semantics(
+                selected: v == view,
+                button: true,
+                child: InkWell(
+                  key: ValueKey('view-${v.name}'),
+                  onTap: () => ref.read(placeProvider.notifier).show(v),
+                  borderRadius: BorderRadius.circular(24),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(color: v == view ? sky.gold : null, borderRadius: BorderRadius.circular(24)),
+                    alignment: Alignment.center,
+                    child: Text(
+                      v.label,
+                      style: anek(17, weight: v == view ? 700 : 550, color: v == view ? sky.goldInk : Colors.white),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A round button that stays readable on any sky.
+class RoundButton extends StatelessWidget {
+  const RoundButton({super.key, required this.icon, required this.label, required this.onTap, required this.sky, this.background});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Sky sky;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onTap,
+    tooltip: label,
+    icon: Icon(icon, size: 24),
+    style: IconButton.styleFrom(backgroundColor: background ?? sky.deep, foregroundColor: Colors.white, minimumSize: const Size(48, 48)),
+  );
+}
+
+/// A pill with an icon, such as "Add".
+class PillButton extends StatelessWidget {
+  const PillButton({super.key, required this.label, required this.icon, required this.onTap, required this.fill, required this.ink});
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color fill, ink;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    onPressed: onTap,
+    icon: Icon(icon, size: 24),
+    label: Text(label, softWrap: false),
+    style: FilledButton.styleFrom(
+      backgroundColor: fill,
+      foregroundColor: ink,
+      minimumSize: const Size(48, 48),
+      padding: const EdgeInsets.fromLTRB(14, 8, 20, 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    ),
+  );
+}
+
+/// Monday to Sunday, sitting on the front hill. Swipe for other weeks.
+class WeekStrip extends ConsumerWidget {
+  const WeekStrip({super.key, required this.sky});
+  final Sky sky;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final day = ref.watch(shownDay), today = ref.watch(todayProvider);
+    void move(int days) => ref.read(placeProvider.notifier).goTo(day.add(days));
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() > 200) move(v < 0 ? 7 : -7);
+      },
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Row(children: [for (var i = 0; i < 7; i++) Expanded(child: _day(context, ref, day.monday.add(i), day, today))]),
+      ),
+    );
+  }
+
+  Widget _day(BuildContext context, WidgetRef ref, Day d, Day shown, Day today) {
+    final on = d == shown;
+    final ink = on ? sky.goldInk : Colors.white;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: '${d.weekdayName} ${d.label}${d == today ? ', today' : ''}',
+      excludeSemantics: true,
+      onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),
+      child: InkWell(
+        key: ValueKey('strip-${d.number}'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 58),
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          decoration: BoxDecoration(
+            color: on ? sky.gold : null,
+            borderRadius: BorderRadius.circular(16),
+            border: d == today && !on ? Border.all(color: sky.gold, width: 2) : null,
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(d.weekdayName[0], style: anek(15, weight: 600, color: ink)),
+                const SizedBox(height: 2),
+                Text('${d.dayOfMonth}', style: anek(19, weight: 700, color: ink)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The round tick beside an activity. Ticking it sends out a small burst of sun rays.
+class TickButton extends StatefulWidget {
+  const TickButton({
+    super.key,
+    required this.name,
+    required this.done,
+    required this.ring,
+    required this.fill,
+    required this.ink,
+    required this.onTap,
+  });
+  final String name;
+  final bool done;
+  final Color ring, fill, ink;
+  final VoidCallback onTap;
+
+  @override
+  State<TickButton> createState() => _TickButtonState();
+}
+
+class _TickButtonState extends State<TickButton> with SingleTickerProviderStateMixin {
+  late final _burst = AnimationController(vsync: this, duration: const Duration(milliseconds: 420), value: 1);
+
+  @override
+  void didUpdateWidget(TickButton old) {
+    super.didUpdateWidget(old);
+    if (widget.done && !old.done && old.name == widget.name && !MediaQuery.disableAnimationsOf(context)) _burst.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _burst.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    checked: widget.done,
+    label: widget.done ? '${widget.name}, done' : 'Mark ${widget.name} done',
+    excludeSemantics: true,
+    onTap: widget.onTap,
+    child: InkResponse(
+      onTap: widget.onTap,
+      radius: 28,
+      child: SizedBox.square(
+        dimension: 48,
+        child: AnimatedBuilder(
+          animation: _burst,
+          builder: (_, _) => CustomPaint(painter: _TickPainter(widget, _burst.value)),
+        ),
+      ),
+    ),
+  );
+}
+
+class _TickPainter extends CustomPainter {
+  _TickPainter(this.w, this.t);
+  final TickButton w;
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (!w.done) {
+      canvas.drawCircle(
+        c,
+        20.75,
+        line
+          ..color = w.ring
+          ..strokeWidth = 2.5,
+      );
+      return;
+    }
+    if (t < 1) {
+      line
+        ..color = w.fill.withValues(alpha: 1 - t)
+        ..strokeWidth = 3;
+      for (var i = 0; i < 10; i++) {
+        final d = Offset.fromDirection(i * math.pi / 5);
+        canvas.drawLine(c + d * (24 + 8 * t), c + d * (24 + 16 * t), line);
+      }
+    }
+    canvas.drawCircle(c, 22 * (.7 + .3 * Curves.easeOutBack.transform(t)), Paint()..color = w.fill);
+    canvas.drawPath(
+      Path()
+        ..moveTo(c.dx - 7, c.dy + .5)
+        ..lineTo(c.dx - 2.5, c.dy + 5)
+        ..lineTo(c.dx + 7, c.dy - 4.5),
+      line
+        ..color = w.ink
+        ..strokeWidth = 3,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_TickPainter old) => old.t != t || old.w.done != w.done || old.w.fill != w.fill || old.w.ring != w.ring;
+}
+
+/// Opens [page] over the whole phone, or as a window in the middle of a wide screen.
+Future<T?> openPanel<T>(BuildContext context, Widget page) => isWide(context)
+    ? showDialog<T>(
+        context: context,
+        builder: (_) => Dialog(
+          clipBehavior: Clip.antiAlias,
+          insetPadding: const EdgeInsets.all(24),
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580, maxHeight: 780), child: page),
+        ),
+      )
+    : Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => page));
+
+/// The frame for everything opened with [openPanel].
+class Panel extends StatelessWidget {
+  const Panel({super.key, required this.title, required this.children, this.action, this.onAction, this.trailing});
+  final String title;
+  final List<Widget> children;
+
+  /// The main button at the bottom. It is greyed out without [onAction].
+  final String? action;
+  final VoidCallback? onAction;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    // On narrow phones seven day buttons only fit side by side with a thinner margin.
+    final side = MediaQuery.sizeOf(context).width < 380 ? 12.0 : 20.0;
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.close_rounded, size: 28),
+                    tooltip: 'Close',
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.headlineSmall)),
+                  ),
+                  ?trailing,
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(side, 8, side, 28),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                children: children,
+              ),
+            ),
+            if (action != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(side, 8, side, 16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(onPressed: onAction, child: Text(action!)),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A heading above a group of fields.
+class FieldLabel extends StatelessWidget {
+  const FieldLabel(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 22, bottom: 10),
+    child: Semantics(header: true, child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
+  );
+}
+
+/// One choice out of several, as pills that wrap.
+class Pills<T> extends StatelessWidget {
+  const Pills({super.key, required this.options, required this.value, required this.onChanged});
+  final Map<T, String> options;
+  final T? value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final MapEntry(key: option, value: label) in options.entries)
+        PillChoice(label: label, selected: option == value, onTap: () => onChanged(option)),
+    ],
+  );
+}
+
+class PillChoice extends StatelessWidget {
+  const PillChoice({super.key, required this.label, required this.selected, required this.onTap, this.semanticLabel});
+  final String label;
+  final String? semanticLabel;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SkyScope.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      onTap: semanticLabel == null ? null : onTap,
+      child: Material(
+        color: selected ? s.gold : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: selected ? s.gold : s.soft, width: 2),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  label,
+                  style: anek(17, weight: selected ? 700 : 550, color: selected ? s.goldInk : s.ink),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A field that opens something when pressed, such as a date.
+class FieldButton extends StatelessWidget {
+  const FieldButton({super.key, required this.label, required this.value, required this.onTap, this.icon});
+  final String label, value;
+  final IconData? icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SkyScope.of(context);
+    return Material(
+      color: Theme.of(context).inputDecorationTheme.fillColor,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: anek(15, color: s.soft)),
+                    Text(value, style: anek(20, weight: 650, color: s.ink)),
+                  ],
+                ),
+              ),
+              if (icon != null) Icon(icon, color: s.soft),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A question with clear answers. Returns null when it is closed without one.
+Future<T?> askChoice<T>(BuildContext context, {required String title, required String body, required Map<T, String> answers}) =>
+    showDialog<T>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        scrollable: true,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(body),
+            const SizedBox(height: 18),
+            for (final MapEntry(:key, :value) in answers.entries)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: FilledButton(
+                  onPressed: () => Navigator.pop(context, key),
+                  child: Text(value, textAlign: TextAlign.center),
+                ),
+              ),
+            OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          ],
+        ),
+      ),
+    );
+
+void say(BuildContext context, String message) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(message)));
+
+Future<int?> pickTime(BuildContext context, int minute, {String? help}) async {
+  final m = minute % minutesInDay;
+  final t = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay(hour: m ~/ 60, minute: m % 60),
+    helpText: help,
+  );
+  return t == null ? null : t.hour * 60 + t.minute;
+}
+
+Future<Day?> pickDay(BuildContext context, Day day, {Day? first}) async {
+  final from = (first ?? day.add(-3650)).date, to = day.add(3650).date;
+  final d = await showDatePicker(context: context, initialDate: day.date.isBefore(from) ? from : day.date, firstDate: from, lastDate: to);
+  return d == null ? null : Day.of(d);
+}

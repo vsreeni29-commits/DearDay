@@ -14,7 +14,8 @@ dependencies:
     sdk: flutter
   flutter_local_notifications: ^23.2.0
   flutter_riverpod: ^3.5.0
-  flutter_timezone: ^5.1.1
+  flutter_web_plugins:
+    sdk: flutter
   material_ui: ^1.14.0
   path: ^1.9.1
   path_provider: ^2.1.7
@@ -31,6 +32,13 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/emoji.json
+    - assets/licences/
+  fonts:
+    - family: Anek
+      fonts:
+        - asset: assets/fonts/AnekLatin.ttf
 
 # Android and Windows ship the engine that the sqlite3 package provides. Linux is only used to run tests.
 hooks:

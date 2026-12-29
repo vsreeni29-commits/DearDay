@@ -89,8 +89,8 @@ class ItemDays extends Table with Record, Marked {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {seriesId, day},
-      ];
+    {seriesId, day},
+  ];
 }
 
 @DataClassName('TakeoverRow')
@@ -100,8 +100,8 @@ class Takeovers extends Table with Record {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {winner, loser},
-      ];
+    {winner, loser},
+  ];
 }
 
 @DataClassName('SettingRow')
@@ -125,8 +125,6 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => version;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
-      );
+  MigrationStrategy get migration =>
+      MigrationStrategy(onCreate: (m) => m.createAll(), beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'));
 }

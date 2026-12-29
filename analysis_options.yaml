@@ -6,3 +6,6 @@ analyzer:
     - android/**
     - web/**
     - windows/**
+
+formatter:
+  page_width: 140

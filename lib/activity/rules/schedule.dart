@@ -39,10 +39,10 @@ class Schedule {
 
   /// Everything on [day], earliest first.
   List<Occurrence> on(Day day) => [
-        for (var i = -before; i <= after; i++)
-          for (final o in _anchoredOn(day.add(i)))
-            if (dayOf(o) == day) o,
-      ]..sort(_byTime);
+    for (var i = -before; i <= after; i++)
+      for (final o in _anchoredOn(day.add(i)))
+        if (dayOf(o) == day) o,
+  ]..sort(_byTime);
 
   List<Occurrence> between(Day first, Day last) => [for (var d = first; d <= last; d = d.add(1)) ...on(d)];
 
@@ -61,14 +61,7 @@ class Schedule {
     final shown = visibleRoutines(data.routines.where((r) => r.covers(day)), data.takeovers);
     final result = [
       for (final o in _oneOffs[day] ?? const <OneOff>[])
-        Occurrence(
-          oneOffId: o.id,
-          anchor: day,
-          details: o.details,
-          mark: o.mark,
-          actualStart: o.actualStart,
-          actualLength: o.actualLength,
-        ),
+        Occurrence(oneOffId: o.id, anchor: day, details: o.details, mark: o.mark, actualStart: o.actualStart, actualLength: o.actualLength),
       for (final i in data.items)
         if (i.validOn(day) && shown.contains(i.routineId) && !(special[i.seriesId]?.cancelled ?? false))
           _occurrence(i, day, special[i.seriesId]),
@@ -84,14 +77,14 @@ class Schedule {
   }
 
   static Occurrence _occurrence(RoutineItem i, Day day, ItemDay? special) => Occurrence(
-        seriesId: i.seriesId,
-        routineId: i.routineId,
-        anchor: day,
-        details: special == null ? i.details : special.changes.applyTo(i.details),
-        mark: special?.mark ?? Mark.open,
-        actualStart: special?.actualStart,
-        actualLength: special?.actualLength,
-      );
+    seriesId: i.seriesId,
+    routineId: i.routineId,
+    anchor: day,
+    details: special == null ? i.details : special.changes.applyTo(i.details),
+    mark: special?.mark ?? Mark.open,
+    actualStart: special?.actualStart,
+    actualLength: special?.actualLength,
+  );
 }
 
 /// The routines left after takeovers. A routine that is itself hidden does not
@@ -112,7 +105,10 @@ Set<String> visibleRoutines(Iterable<Routine> active, List<Takeover> takeovers) 
       continue;
     }
     shown.addAll(free);
-    left.removeAll({for (final t in rules) if (free.contains(t.winner)) t.loser});
+    left.removeAll({
+      for (final t in rules)
+        if (free.contains(t.winner)) t.loser,
+    });
     left.removeAll(free);
   }
   return shown;
@@ -149,7 +145,10 @@ List<Clash> findClashes(Repeat repeat, List<Routine> others, {String? self}) {
 
 /// For each activity that overlaps another, the ones it overlaps.
 Map<String, List<Occurrence>> findOverlaps(List<Occurrence> all) {
-  final sorted = [for (final o in all) if (o.mark != Mark.skipped) o]..sort((a, b) => a.from.compareTo(b.from));
+  final sorted = [
+    for (final o in all)
+      if (o.mark != Mark.skipped) o,
+  ]..sort((a, b) => a.from.compareTo(b.from));
   final result = <String, List<Occurrence>>{};
   for (var i = 0; i < sorted.length; i++) {
     for (var j = i + 1; j < sorted.length && sorted[j].from < sorted[i].to; j++) {
@@ -161,7 +160,13 @@ Map<String, List<Occurrence>> findOverlaps(List<Occurrence> all) {
 }
 
 class Summary {
-  const Summary({required this.planned, required this.done, required this.skipped, required this.plannedMinutes, required this.doneMinutes});
+  const Summary({
+    required this.planned,
+    required this.done,
+    required this.skipped,
+    required this.plannedMinutes,
+    required this.doneMinutes,
+  });
 
   factory Summary.of(Iterable<Occurrence> all) {
     var planned = 0, done = 0, skipped = 0, plannedMinutes = 0, doneMinutes = 0;
