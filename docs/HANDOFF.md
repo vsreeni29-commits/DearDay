@@ -3,8 +3,8 @@
 **Date:** 30 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `f42e640`
-**Latest owner request:** correct Step 2 as listed in `docs/DECISIONS.md` section 4c. Tablet first, and keep the phone and Windows versions working.
-**Last completed action:** the corrections of section 4c are built and pass every check here and on GitHub (full run of `f42e640`). The demo with them was given on 30 Dec 2026 and the owner was asked for their acceptance. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
+**Latest owner request:** accepted Step 2 on 30 Dec 2026 and asked to go on to Step 3, Reflections. Their first answers are in `docs/DECISIONS.md` section 4d.
+**Last completed action:** the details of Step 3 are settled with the owner. Nothing of Step 3 is built yet. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`, the accepted Step 2 the ones from the full run of `f42e640`.
 
 ## Where each step stands
 
@@ -12,14 +12,15 @@
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
-| 2 Time (PERT) | Yes, with the corrections | Automated, all pass. The corrected version is not yet tried on the owner's tablet | Yes, twice, last with the corrections on 30 Dec 2026 | **Not yet, asked on 30 Dec 2026** |
-| 3 to 7 | No | No | No | No |
+| 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
+| 3 Reflections | Not started, details settled | No | No | No |
+| 4 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
 ## Approval boundary
 
-Step 2 is the only authorized scope, including pushing Step 2 work to this branch. Not authorized: Step 3 or later, a public release, merging or force-pushing.
+Step 3 is the only authorized scope, planning and building. Not authorized: Step 4 or later, a public release, merging or force-pushing. Step 3 work may be committed and pushed to this branch without asking each time. That permission ends with Step 3.
 
 ## Local only, not in Git
 
@@ -93,9 +94,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 2 with the corrections?
-2. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6. All details of the corrections to Step 2 are answered (section 4c).
+1. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Wait for the owner's answer on Step 2. If they ask for corrections, build those with a test for each. Do not start Step 3 before the owner accepts Step 2.**
+**Write the build plan for Step 3 in `docs/superpowers/plans/`, then build it with rule tests first. Do not start Step 4 before the owner accepts Step 3.**

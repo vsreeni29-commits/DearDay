@@ -14,10 +14,12 @@ Evidence labels: **commit** means it is recorded in the plan at that commit. **o
 | 2026-12-29 | Building Step 1, and committing and pushing Step 1 work to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Accepting Step 1, merging, force-pushing, releasing, or pushing after Step 1 ends |
 | 2026-12-30 | **Step 1, Activity Tracker, accepted.** "I approve. The step one, the activity tracker. Yeah, you have fixed everything as I asked" | owner answer | Accepting Step 2 or later, merging, or a release |
 | 2026-12-30 | Building Step 2, and committing and pushing Step 2 work to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Accepting Step 2, merging, force-pushing, releasing, or pushing after Step 2 ends |
+| 2026-12-30 | **Step 2, Time (PERT), accepted** with the corrections of section 4c. "Sure, I accept. Let's proceed to the step 3." This also opens Step 3 for planning and building | owner answer | Accepting Step 3 or later, merging, or a release |
+| 2026-12-30 | Step 3 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 3 ends |
 
 **Working agreement (2026-12-29, owner answer):** never assume. Ask when something is unclear or forgotten. When earlier context has been lost or a new session starts, tell the owner, say what is missing, and give them text to paste.
 
-Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
+Steps 3 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
 
 **The owner's device (2026-12-30, owner answer):** a OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16, which is Android 16. "We are purely developing it for" this tablet. The owner asked for this to be recorded here. **Tablet first, keep the others:** everything is designed, shown and checked for this tablet. The phone and Windows versions keep working through automatic tests and need no review by the owner.
 
@@ -43,8 +45,8 @@ Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general 
 
 - **Look:** "Sky through the day". Phone uses Look A (Horizon), with navigation at the bottom. Tablet and Windows use Look B (One long sky, all four periods side by side), with navigation at the side.
 - **Stylus only:** once a stylus is in use, only the stylus writes. A wrist or finger leaves no mark, even when the wrist lands just before the nib. Reason: on the first test page the owner's wrist left marks while writing.
-- **Handwriting to text:** handwriting becomes real text in the app's own font, on the device. Timing and the fate of the original ink are open (section 6).
-- **The stylus writes everywhere:** wherever something can be typed, in every module, it can be written with the stylus and becomes ordinary text, as in the tablet's other apps. Owner's request after testing Step 1, 2026-12-29. This settles short fields. Open questions 2 and 3 in section 6 are only about the larger writing pages of Reflections.
+- **Handwriting to text:** handwriting becomes real text in the app's own font, on the device. Timing and the fate of the original ink are settled in section 4d.
+- **The stylus writes everywhere:** wherever something can be typed, in every module, it can be written with the stylus and becomes ordinary text, as in the tablet's other apps. Owner's request after testing Step 1, 2026-12-29. This settles short fields. The larger writing pages of Reflections are settled in section 4d.
 
 ## 4. Step 1 choices, Activity Tracker (2026-12-29, owner answers)
 
@@ -80,7 +82,7 @@ Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general 
 
 ## 4c. Corrections to Step 2 after the owner's test (2026-12-30)
 
-The owner tried Time and did not accept it yet. What they asked for:
+The owner tried Time and asked for these corrections. They accepted the corrected version on 2026-12-30:
 
 | Topic | Decision |
 |---|---|
@@ -92,6 +94,17 @@ The owner tried Time and did not accept it yet. What they asked for:
 | A task no longer fits into its day | It is listed on that day under "Does not fit today", with a button that moves it to the next day. Nothing moves without a tap |
 | Where a day ends in Time | When the next Morning starts, as in the Activity tab. 12:30 at night still belongs to the day before |
 | Free time between tasks, after a push or a slide | A later task keeps its time unless something now overlaps it. Free time does not close up |
+
+## 4d. Step 3 choices, Reflections (2026-12-30, owner answers)
+
+| Question | Decision |
+|---|---|
+| How stylus writing becomes text on the parchment | **Two pens.** A text pen turns writing into text at once, as in the other fields, and the handwriting disappears. An ink pen keeps handwriting and drawings as they are, with colours and pressure. Ink cannot become text later |
+| Internet access | None. The plan's Google handwriting library is not used, because it downloads its language file and sends Google usage and device details. This replaces that part of the plan |
+| A reflection longer than the screen | One page that grows. A finger scrolls it, the stylus only writes |
+| Emojis | One mood for each reflection, also shown in the day's list. Several reactions under the reflection. Emojis inside the text from the palette. Movable stickers were offered and not chosen |
+| The parchment's look | Like the old parchment of a wizard school in films: the owner named Hogwarts from Harry Potter. Drawn by us, nothing copied from the films. From three samples they chose **A, old parchment**: aged beige with brown torn edges |
+| A page with both text and ink | Like real paper: a drawing stays where it was drawn, and text can be written over, under or beside it. If the text above grows long enough, it can run into the drawing |
 
 ## 5. Reproducing the chosen design
 
@@ -123,10 +136,7 @@ Sources, best first:
 
 1. How should the Android signing key be created and handed over? Deferred by the owner on 2026-12-29. The plan says the owner stores it in the repository's secrets.
 
-**Before Step 3 is built** (writing pages in Reflections. Ordinary fields already turn handwriting into text)
-
-2. When should handwriting convert to text?
-3. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
+Questions 2 and 3, about handwriting on the writing pages, are answered in section 4d.
 
 **Later steps:** salary and due-date timing cases (Step 4), and the choice of on-device food photo model from measured results (Step 6).
 
