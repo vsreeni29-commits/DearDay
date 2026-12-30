@@ -46,7 +46,7 @@ class _Offer extends StatelessWidget {
                     onPressed: onTap,
                     style: const ButtonStyle(
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
+                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
                     ),
                     child: Text(
                       label,

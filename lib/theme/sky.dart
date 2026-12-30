@@ -185,7 +185,7 @@ ThemeData themeFor(Sky s) {
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(24));
   final button = ButtonStyle(
     minimumSize: const WidgetStatePropertyAll(Size(64, 52)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20, vertical: 8)),
     textStyle: WidgetStatePropertyAll(anek(18, weight: 700)),
     shape: WidgetStatePropertyAll(shape),
   );

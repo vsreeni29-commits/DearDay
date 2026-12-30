@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
 
-/// Every button is at least 48 by 48, counted after anything that scales it down.
+/// Every button is at least 48 by 48, counted after anything that scales it down, and its words do not touch its edges.
 void expectBigTargets(WidgetTester tester) {
-  final small = <String>[];
+  final small = <String>[], cramped = <String>[];
   final buttons = find.byWidgetPredicate((w) => (w is InkResponse && w.onTap != null) || (w is ButtonStyleButton && w.enabled));
   for (final e in buttons.evaluate()) {
     if (e.widget is InkResponse && e.findAncestorWidgetOfExactType<IconButton>() != null) continue;
@@ -19,8 +19,17 @@ void expectBigTargets(WidgetTester tester) {
     final box = e.renderObject! as RenderBox;
     final size = MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size).size;
     if (size.width < 47.99 || size.height < 47.99) small.add('${e.widget.runtimeType} ${e.widget.key ?? ''} is $size');
+    if (e.widget is! ButtonStyleButton) continue;
+    for (final words in find.descendant(of: find.byElementPredicate((o) => o == e), matching: find.byType(RichText)).evaluate()) {
+      final said = (words.widget as RichText).text.toPlainText(), text = words.renderObject! as RenderBox;
+      if (!said.contains(RegExp('[A-Za-z0-9]'))) continue;
+      final at = MatrixUtils.transformRect(text.getTransformTo(box), Offset.zero & text.size);
+      final room = math.min(at.top, box.size.height - at.bottom);
+      if (room < 5) cramped.add('"$said" has ${room.toStringAsFixed(1)} above or below it');
+    }
   }
   expect(small, isEmpty, reason: 'Buttons smaller than 48 by 48');
+  expect(cramped, isEmpty, reason: 'Buttons whose words touch the edge');
 }
 
 /// No word is cut in two because its place is too narrow.
