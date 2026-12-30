@@ -13,12 +13,13 @@ Evidence labels: **commit** means it is recorded in the plan at that commit. **o
 | 2026-12-29 | Step 0: design choice and the private preview, including stylus pressure on the owner's tablet | commit `bfab34a` | Step 1 or later |
 | 2026-12-29 | Building Step 1, and committing and pushing Step 1 work to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Accepting Step 1, merging, force-pushing, releasing, or pushing after Step 1 ends |
 | 2026-12-30 | **Step 1, Activity Tracker, accepted.** "I approve. The step one, the activity tracker. Yeah, you have fixed everything as I asked" | owner answer | Accepting Step 2 or later, merging, or a release |
+| 2026-12-30 | Building Step 2, and committing and pushing Step 2 work to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Accepting Step 2, merging, force-pushing, releasing, or pushing after Step 2 ends |
 
 **Working agreement (2026-12-29, owner answer):** never assume. Ask when something is unclear or forgotten. When earlier context has been lost or a new session starts, tell the owner, say what is missing, and give them text to paste.
 
 Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
 
-**The owner's device (2026-12-30, owner answer):** a OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16, which is Android 16. "We are purely developing it for" this tablet. The owner asked for this to be recorded here. Whether the phone and Windows versions continue is open question 2 in section 6.
+**The owner's device (2026-12-30, owner answer):** a OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16, which is Android 16. "We are purely developing it for" this tablet. The owner asked for this to be recorded here. **Tablet first, keep the others:** everything is designed, shown and checked for this tablet. The phone and Windows versions keep working through automatic tests and need no review by the owner.
 
 ## 2. The eight confirmed answers (2026-12-29, commit `b22eaeb`, clarified by the owner the same day)
 
@@ -43,7 +44,7 @@ Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general 
 - **Look:** "Sky through the day". Phone uses Look A (Horizon), with navigation at the bottom. Tablet and Windows use Look B (One long sky, all four periods side by side), with navigation at the side.
 - **Stylus only:** once a stylus is in use, only the stylus writes. A wrist or finger leaves no mark, even when the wrist lands just before the nib. Reason: on the first test page the owner's wrist left marks while writing.
 - **Handwriting to text:** handwriting becomes real text in the app's own font, on the device. Timing and the fate of the original ink are open (section 6).
-- **The stylus writes everywhere:** wherever something can be typed, in every module, it can be written with the stylus and becomes ordinary text, as in the tablet's other apps. Owner's request after testing Step 1, 2026-12-29. This settles short fields. Open questions 3 and 4 in section 6 are only about the larger writing pages of Reflections.
+- **The stylus writes everywhere:** wherever something can be typed, in every module, it can be written with the stylus and becomes ordinary text, as in the tablet's other apps. Owner's request after testing Step 1, 2026-12-29. This settles short fields. Open questions 2 and 3 in section 6 are only about the larger writing pages of Reflections.
 
 ## 4. Step 1 choices, Activity Tracker (2026-12-29, owner answers)
 
@@ -64,6 +65,18 @@ Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general 
 | A day was changed by hand, then the activity is changed for all days | The hand-made change on that day stays |
 | Phone rotation | Upright only. The tablet works both ways |
 | Android signing key | Decide later. Until then an APK is for testing only: a later version may need the app removed first, which deletes its entries, so no real entries should go into it |
+
+## 4b. Step 2 choices, Time (2026-12-30, owner answers)
+
+| Question | Decision |
+|---|---|
+| How a task gets its priority | Drag into order. The task at the top comes first. No labels or numbers |
+| A task does not fit the next free gap, but a less important one does | A switch on the plan, chosen each time: fill the gap with the smaller task, or keep the strict order |
+| How task lists are kept | One list per day with its own start time. The app offers to bring unfinished tasks to today. Nothing moves without a yes |
+| What is recorded for a task | A tick. The real time can be entered and is shown beside the estimate |
+| A task ends earlier or later than planned | A button, "Plan the rest from now". Times change only when it is tapped |
+| Break between tasks | Chosen for each day beside the start time: none, 5, 10 or 15 minutes. None at first |
+| Activities already in the day (2026-12-29) | Chosen each time: work around them, or run straight through |
 
 ## 5. Reproducing the chosen design
 
@@ -95,14 +108,10 @@ Sources, best first:
 
 1. How should the Android signing key be created and handed over? Deferred by the owner on 2026-12-29. The plan says the owner stores it in the repository's secrets.
 
-**Before Step 2 is built**
-
-2. The plan names an Android phone, an Android tablet and Windows. On 2026-12-30 the owner said the app is purely for the tablet. Do the phone and Windows versions continue?
-
 **Before Step 3 is built** (writing pages in Reflections. Ordinary fields already turn handwriting into text)
 
-3. When should handwriting convert to text?
-4. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
+2. When should handwriting convert to text?
+3. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
 
 **Later steps:** salary and due-date timing cases (Step 4), and the choice of on-device food photo model from measured results (Step 6).
 
@@ -137,4 +146,4 @@ The owner was not asked about these one by one. They were part of the version th
 | Backup import merges devices | D7, replace only |
 | Card bill payment described only as a transfer | D2 |
 | One single look for all devices | Look A on phone, Look B on tablet and Windows |
-| "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 4 |
+| "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 3 |

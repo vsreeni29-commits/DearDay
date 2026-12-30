@@ -2,7 +2,7 @@
 
 A bright, private, on-device app for planning the day, reflecting, tracking money and goals, and logging food. Android phone, Android tablet with stylus, and Windows. Built with Flutter, Riverpod and Drift/SQLite.
 
-**Main device:** the owner's OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16 (Android 16). Build and check every step for it first: 12.1 inch, 2800 by 1980 pixels, 7:5, held both ways. Do not ask for the model or version again.
+**Main device:** the owner's OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16 (Android 16). Build and check every step for it first: 12.1 inch, 2800 by 1980 pixels, 7:5, held both ways. Do not ask for the model or version again. The phone and Windows versions keep working through automatic tests, and the owner does not need to review them.
 
 Current state, imported on every start:
 
@@ -11,7 +11,7 @@ Current state, imported on every start:
 ## Reading order
 
 1. The handoff above.
-2. `docs/DECISIONS.md`: approvals, the eight confirmed answers, Step 0 and Step 1 choices, open questions.
+2. `docs/DECISIONS.md`: approvals, the eight confirmed answers, the choices for each step, open questions.
 3. `docs/superpowers/specs/2026-12-29-dear-day-design.md`: the approved specification. Read the section for the active step.
 
 Records can be out of date. Compare them with Git and the files before acting. A newer explicit decision by the owner wins, in its own scope only.
@@ -27,7 +27,7 @@ Records can be out of date. Compare them with Git and the files before acting. A
 ## Building rules
 
 - Write rule tests first. Run the relevant checks and every earlier step's tests. Add a test for each reported bug.
-- For each step show phone, tablet and Windows screenshots, a private preview with sample data, a test APK and a device checklist. Say what was tested automatically and what only the owner can test: stylus feel, speech, reminders, installing, battery.
+- For each step show tablet screenshots held both ways, a private preview with sample data, a test APK and a device checklist. Say what was tested automatically and what only the owner can test: stylus feel, speech, reminders, installing, battery.
 - Keep calculation rules free of screens and database code. Modules use small interfaces and never read each other's tables. Records have permanent IDs and edit times. Database migrations are versioned and tested.
 - Money is in whole paise. Text is English.
 - System text scaling, touch targets of at least 48 dp, WCAG AA contrast in every theme.

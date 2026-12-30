@@ -3,8 +3,8 @@
 **Date:** 30 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `1a46952`
-**Latest owner request:** Step 1 is accepted. Record that the app is built for their tablet, a OnePlus Pad Go 2 on OxygenOS 16 (Android 16), so no session asks again.
-**Last completed action:** the acceptance of Step 1 and the device were recorded. The accepted version is the test APK and Windows app from the full run of `23963ae` (same app code as `1a46952`).
+**Latest owner request:** Step 1 is accepted. Go on for the tablet first, and keep the phone and Windows versions working. The details of Step 2 are settled in `docs/DECISIONS.md` section 4b.
+**Last completed action:** the answers for Step 2 were recorded. No Step 2 code exists yet. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae` (same app code as `1a46952`).
 
 ## Where each step stands
 
@@ -12,14 +12,14 @@
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
-| 2 Time (PERT) | No. Its open details are being settled with the owner | No | No | No |
+| 2 Time (PERT) | No. All details are settled, building starts | No | No | No |
 | 3 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
 ## Approval boundary
 
-Step 2 is open since the acceptance of Step 1 on 30 December 2026: settle its details with the owner, then build it. The permission to push without asking was for Step 1 only and has to be asked again for Step 2. Not authorized: Step 3 or later, a public release, merging or force-pushing.
+Step 2 is the only authorized scope, including pushing Step 2 work to this branch. Not authorized: Step 3 or later, a public release, merging or force-pushing.
 
 ## Local only, not in Git
 
@@ -84,10 +84,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Do the phone and Windows versions continue, now that the owner said the app is purely for the tablet?
-2. The open details of Step 2, and whether Step 2 work may be pushed without asking each time.
-3. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6.
+1. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Settle the open details of Step 2 with the owner, record the answers, write the Step 2 plan, then build it with rule tests first. Stop after its demo. Do not start Step 3.**
+**Write the Step 2 plan in `docs/superpowers/plans/`, then build it with rule tests first. Stop after its demo. Do not start Step 3.**
