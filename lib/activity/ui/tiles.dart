@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/emoji.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -128,28 +129,6 @@ class ActivityRow extends ConsumerWidget {
       ),
     );
   }
-}
-
-class EmojiTile extends StatelessWidget {
-  const EmojiTile({super.key, required this.emoji, required this.colour, this.size = 52, this.faded = false});
-  final String emoji;
-  final int colour;
-  final double size;
-  final bool faded;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Opacity(
-      opacity: faded ? .45 : 1,
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: cardColours[colour % cardColours.length], borderRadius: BorderRadius.circular(size * .35)),
-        child: Text(emoji, style: emojiStyle(size * .54), textScaler: TextScaler.noScaling),
-      ),
-    ),
-  );
 }
 
 /// One activity on a wide screen: a coloured card on the sky.

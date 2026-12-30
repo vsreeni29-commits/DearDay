@@ -20,15 +20,17 @@ TextStyle wholeWords(BuildContext context, String text, TextStyle style, double 
   return longest <= room ? style : style.copyWith(fontSize: style.fontSize! * math.max(room / longest * .98, .5));
 }
 
-/// Day, Week and Month.
-class ViewSwitch extends ConsumerWidget {
-  const ViewSwitch({super.key, required this.sky, this.background});
+/// A few views to choose from, such as Day, Week and Month.
+class ViewSwitch<T extends Enum> extends StatelessWidget {
+  const ViewSwitch({super.key, required this.sky, required this.views, required this.view, required this.onChanged, this.background});
   final Sky sky;
+  final Map<T, String> views;
+  final T view;
+  final ValueChanged<T> onChanged;
   final Color? background;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final view = ref.watch(placeProvider.select((p) => p.view));
+  Widget build(BuildContext context) {
     return MediaQuery.withClampedTextScaling(
       // Larger would not fit beside the two round buttons on a phone.
       maxScaleFactor: MediaQuery.sizeOf(context).width >= 900 ? 1.4 : 1.1,
@@ -39,13 +41,13 @@ class ViewSwitch extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final v in HomeView.values)
+            for (final MapEntry(key: v, value: label) in views.entries)
               Semantics(
                 selected: v == view,
                 button: true,
                 child: InkWell(
                   key: ValueKey('view-${v.name}'),
-                  onTap: () => ref.read(placeProvider.notifier).show(v),
+                  onTap: () => onChanged(v),
                   borderRadius: BorderRadius.circular(24),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -53,7 +55,7 @@ class ViewSwitch extends ConsumerWidget {
                     decoration: BoxDecoration(color: v == view ? sky.gold : null, borderRadius: BorderRadius.circular(24)),
                     alignment: Alignment.center,
                     child: Text(
-                      v.label,
+                      label,
                       style: anek(17, weight: v == view ? 700 : 550, color: v == view ? sky.goldInk : Colors.white),
                     ),
                   ),
@@ -137,11 +139,11 @@ class WeekStrip extends ConsumerWidget {
       selected: on,
       label: '${d.weekdayName} ${d.label}${d == today ? ', today' : ''}',
       excludeSemantics: true,
-      onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),
+      onTap: () => ref.read(placeProvider.notifier).goTo(d),
       child: InkWell(
         key: ValueKey('strip-${d.number}'),
         borderRadius: BorderRadius.circular(16),
-        onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),
+        onTap: () => ref.read(placeProvider.notifier).goTo(d),
         child: Container(
           constraints: const BoxConstraints(minHeight: 58),
           margin: const EdgeInsets.symmetric(horizontal: 2),
@@ -501,4 +503,20 @@ Future<Day?> pickDay(BuildContext context, Day day, {Day? first}) async {
   final from = (first ?? day.add(-3650)).date, to = day.add(3650).date;
   final d = await showDatePicker(context: context, initialDate: day.date.isBefore(from) ? from : day.date, firstDate: from, lastDate: to);
   return d == null ? null : Day.of(d);
+}
+
+/// Two fields beside each other, or below each other when the text is large.
+class Pair extends StatelessWidget {
+  const Pair(this.a, this.b, {super.key});
+  final Widget a, b;
+  @override
+  Widget build(BuildContext context) => MediaQuery.textScalerOf(context).scale(16) > 22
+      ? Column(children: [a, const SizedBox(height: 10), b])
+      : Row(
+          children: [
+            Expanded(child: a),
+            const SizedBox(width: 10),
+            Expanded(child: b),
+          ],
+        );
 }

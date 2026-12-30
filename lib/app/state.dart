@@ -56,6 +56,24 @@ final scheduleProvider = StreamProvider.autoDispose.family<Schedule, (Day, Day)>
   return ref.watch(activityStore).watch(range.$1, range.$2).map((data) => Schedule(data, parts));
 });
 
+/// The parts of the app that are built so far.
+enum Module {
+  activity('Activity', Icons.calendar_today_rounded),
+  time('Time', Icons.hourglass_top_rounded);
+
+  const Module(this.label, this.icon);
+  final String label;
+  final IconData icon;
+}
+
+class ModuleNotifier extends Notifier<Module> {
+  @override
+  Module build() => Module.activity;
+  void open(Module module) => state = module;
+}
+
+final moduleProvider = NotifierProvider<ModuleNotifier, Module>(ModuleNotifier.new);
+
 enum HomeView {
   day('Day'),
   week('Week'),
@@ -103,6 +121,7 @@ final shownSchedule = Provider.autoDispose<Schedule?>((ref) => ref.watch(schedul
 final shownPart = Provider.autoDispose<DayPart>((ref) {
   final place = ref.watch(placeProvider);
   final now = ref.watch(currentPart);
+  if (ref.watch(moduleProvider) != Module.activity) return now;
   if (place.part case final part?) return part;
   if (place.day == null || place.view != HomeView.day) return now;
   final schedule = ref.watch(shownSchedule);

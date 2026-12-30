@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/controls.dart';
-import '../../theme/sky.dart';
+import '../theme/sky.dart';
+import 'controls.dart';
+
+const defaultEmoji = '⭐';
 
 typedef EmojiEntry = ({String emoji, String words});
 
@@ -150,4 +152,159 @@ class _EmojiPickerState extends ConsumerState<_EmojiPicker> {
       ),
     ),
   );
+}
+
+class EmojiTile extends StatelessWidget {
+  const EmojiTile({super.key, required this.emoji, required this.colour, this.size = 52, this.faded = false});
+  final String emoji;
+  final int colour;
+  final double size;
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Opacity(
+      opacity: faded ? .45 : 1,
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: cardColours[colour % cardColours.length], borderRadius: BorderRadius.circular(size * .35)),
+        child: Text(emoji, style: emojiStyle(size * .54), textScaler: TextScaler.noScaling),
+      ),
+    ),
+  );
+}
+
+/// Emoji, name and colour, for everything that has them.
+class NameFields extends ConsumerStatefulWidget {
+  const NameFields({super.key, required this.name, required this.emoji, required this.colour, required this.hint, required this.onChanged});
+  final String name, emoji, hint;
+  final int colour;
+  final void Function(String name, String emoji, int colour) onChanged;
+
+  @override
+  ConsumerState<NameFields> createState() => _NameFieldsState();
+}
+
+class _NameFieldsState extends ConsumerState<NameFields> {
+  late final _name = TextEditingController(text: widget.name);
+  late bool _ownEmoji = widget.name.isNotEmpty;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _set({String? name, String? emoji, int? colour}) =>
+      widget.onChanged(name ?? widget.name, emoji ?? widget.emoji, colour ?? widget.colour);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SkyScope.of(context);
+    final suggestions = ref.watch(emojiIndex).value?.suggest(widget.name) ?? const <String>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Semantics(
+              button: true,
+              label: 'Emoji. Press to change',
+              child: InkWell(
+                key: const ValueKey('emoji'),
+                borderRadius: BorderRadius.circular(23),
+                onTap: () async {
+                  final e = await pickEmoji(context);
+                  if (e == null) return;
+                  _ownEmoji = true;
+                  _set(emoji: e);
+                },
+                child: EmojiTile(emoji: widget.emoji, colour: widget.colour, size: 66),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TextField(
+                stylusHandwritingEnabled: false, // PenWriting does this
+                key: const ValueKey('name'),
+                controller: _name,
+                autofocus: widget.name.isEmpty,
+                textCapitalization: TextCapitalization.sentences,
+                maxLength: 60,
+                buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
+                style: anek(21, weight: 650, color: s.ink),
+                decoration: InputDecoration(hintText: widget.hint),
+                onChanged: (t) {
+                  final best = _ownEmoji ? null : (ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? defaultEmoji);
+                  _set(name: t, emoji: best);
+                },
+              ),
+            ),
+          ],
+        ),
+        if (suggestions.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(
+              children: [
+                for (final e in suggestions)
+                  Semantics(
+                    button: true,
+                    selected: e == widget.emoji,
+                    label: 'Use $e',
+                    excludeSemantics: true,
+                    onTap: () => _set(emoji: e),
+                    child: InkResponse(
+                      onTap: () {
+                        _ownEmoji = true;
+                        _set(emoji: e);
+                      },
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: e == widget.emoji ? s.action : Colors.transparent, width: 2.5),
+                        ),
+                        child: Text(e, style: emojiStyle(28), textScaler: TextScaler.noScaling),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 12),
+        Wrap(
+          children: [
+            for (var i = 0; i < cardColours.length; i++)
+              Semantics(
+                button: true,
+                selected: i == widget.colour,
+                label: cardColourNames[i],
+                excludeSemantics: true,
+                onTap: () => _set(colour: i),
+                child: InkResponse(
+                  onTap: () => _set(colour: i),
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: i == widget.colour ? s.ink : Colors.transparent, width: 2.5),
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: cardColours[i]),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }

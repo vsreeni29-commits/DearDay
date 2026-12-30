@@ -2,14 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/emoji.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
 import '../rules/model.dart';
-import 'emoji.dart';
-import 'tiles.dart';
-
-const defaultEmoji = '⭐';
 
 const _leads = {
   null: 'Off',
@@ -40,13 +37,10 @@ class DetailsForm extends ConsumerStatefulWidget {
 }
 
 class _DetailsFormState extends ConsumerState<DetailsForm> {
-  late final _name = TextEditingController(text: widget.value.name);
   late final _note = TextEditingController(text: widget.value.note);
-  late bool _ownEmoji = widget.value.name.isNotEmpty;
 
   @override
   void dispose() {
-    _name.dispose();
     _note.dispose();
     super.dispose();
   }
@@ -81,110 +75,19 @@ class _DetailsFormState extends ConsumerState<DetailsForm> {
   @override
   Widget build(BuildContext context) {
     final s = SkyScope.of(context);
-    final suggestions = ref.watch(emojiIndex).value?.suggest(d.name) ?? const <String>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Semantics(
-              button: true,
-              label: 'Emoji. Press to change',
-              child: InkWell(
-                key: const ValueKey('emoji'),
-                borderRadius: BorderRadius.circular(23),
-                onTap: () async {
-                  final e = await pickEmoji(context);
-                  if (e == null) return;
-                  _ownEmoji = true;
-                  _set(emoji: e);
-                },
-                child: EmojiTile(emoji: d.emoji, colour: d.colour, size: 66),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                stylusHandwritingEnabled: false, // PenWriting does this
-                key: const ValueKey('name'),
-                controller: _name,
-                autofocus: d.name.isEmpty,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: 60,
-                buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
-                style: anek(21, weight: 650, color: s.ink),
-                decoration: const InputDecoration(hintText: 'What will you do?'),
-                onChanged: (t) {
-                  final best = _ownEmoji ? null : (ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? defaultEmoji);
-                  _set(name: t, emoji: best);
-                },
-              ),
-            ),
-          ],
-        ),
-        if (suggestions.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Wrap(
-              children: [
-                for (final e in suggestions)
-                  Semantics(
-                    button: true,
-                    selected: e == d.emoji,
-                    label: 'Use $e',
-                    excludeSemantics: true,
-                    onTap: () => _set(emoji: e),
-                    child: InkResponse(
-                      onTap: () {
-                        _ownEmoji = true;
-                        _set(emoji: e);
-                      },
-                      child: Container(
-                        width: 50,
-                        height: 50,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: e == d.emoji ? s.action : Colors.transparent, width: 2.5),
-                        ),
-                        child: Text(e, style: emojiStyle(28), textScaler: TextScaler.noScaling),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        const SizedBox(height: 12),
-        Wrap(
-          children: [
-            for (var i = 0; i < cardColours.length; i++)
-              Semantics(
-                button: true,
-                selected: i == d.colour,
-                label: cardColourNames[i],
-                excludeSemantics: true,
-                onTap: () => _set(colour: i),
-                child: InkResponse(
-                  onTap: () => _set(colour: i),
-                  child: Container(
-                    width: 50,
-                    height: 50,
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: i == d.colour ? s.ink : Colors.transparent, width: 2.5),
-                    ),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(shape: BoxShape.circle, color: cardColours[i]),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        NameFields(
+          name: d.name,
+          emoji: d.emoji,
+          colour: d.colour,
+          hint: 'What will you do?',
+          onChanged: (name, emoji, colour) => _set(name: name, emoji: emoji, colour: colour),
         ),
         ?widget.afterName,
         const FieldLabel('Time'),
-        _Pair(
+        Pair(
           FieldButton(key: const ValueKey('start'), label: 'Starts', value: clock(d.start), onTap: _pickStart),
           FieldButton(key: const ValueKey('end'), label: 'Ends', value: clock(d.end), onTap: _pickEnd),
         ),
@@ -233,20 +136,4 @@ class _DetailsFormState extends ConsumerState<DetailsForm> {
       ],
     );
   }
-}
-
-/// Two fields beside each other, or below each other when the text is large.
-class _Pair extends StatelessWidget {
-  const _Pair(this.a, this.b);
-  final Widget a, b;
-  @override
-  Widget build(BuildContext context) => MediaQuery.textScalerOf(context).scale(16) > 22
-      ? Column(children: [a, const SizedBox(height: 10), b])
-      : Row(
-          children: [
-            Expanded(child: a),
-            const SizedBox(width: 10),
-            Expanded(child: b),
-          ],
-        );
 }

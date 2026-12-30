@@ -84,6 +84,8 @@ Future<void> _guard(BuildContext context, Future<void> Function() work) async {
   }
 }
 
+Future<void> openSettings(BuildContext context) => openPanel<void>(context, const SettingsPage());
+
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
