@@ -2,9 +2,9 @@
 
 **Date:** 30 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `9322914`
+**Inspected source revision:** `f42e640`
 **Latest owner request:** correct Step 2 as listed in `docs/DECISIONS.md` section 4c. Tablet first, and keep the phone and Windows versions working.
-**Last completed action:** the corrections of section 4c are built, pass every check here, and are in the private preview. The full GitHub run of `9322914` was started and its device results are not in yet. The demo has not been given again. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
+**Last completed action:** the corrections of section 4c are built, pass every check here, and are in the private preview. The full GitHub run of `181a7fa` passed. The run of `f42e640`, which only changes button sizes, was started and its results are not in yet. The demo has not been given again. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
 
 ## Where each step stands
 
@@ -48,8 +48,10 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
-| `9322914` | `flutter analyze` and all 436 tests here. New: the owner's example in minutes, 4,000 random days where nothing is lost, split or overlapping (120,000 more were tried once), starting now, all three answers when something is there, activities asked about and moved for one day, sliding with finger, pen and mouse, the page following at its edge, a touch that is broken off, nothing of the next day on a page, the update from database versions 1 and 2 | Pass. Tablet pictures held both ways looked at |
+| `f42e640` | `flutter analyze` and all 440 tests here. New for the corrections: the owner's example in minutes, 4,000 random days where nothing is lost, split or overlapping (120,000 more were tried once), starting now, all three answers when something is there, activities asked about and moved for one day, sliding with finger, pen and mouse, a press of 0.4 seconds, the page following at its edge, a touch that is broken off, nothing of the next day on a page, the update from database versions 1 and 2, room around the words of every button, and the window sizes tested as Windows | Pass. Tablet pictures held both ways looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a task slid above another, the question about an activity, a new task while something is on, no outside requests | Pass |
+| `181a7fa` | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: the question when now is taken, "Next free slot", and a real long press and slide, with a finger on both phones and with the pen on the Android 16 tablet | Pass |
+| `9322914`, before the quicker lift | Same | Failed on the Android 16 phone: the slide did nothing, because the app waited 0.5 seconds and Android calls 0.4 a long press. The tablet's failure was the check itself, which had left a form open |
 | `9b6ce3d` | `flutter analyze` and all 325 tests here: Step 1's own, the planning rules, the update of Step 1 data, every Time page at 10 screen sizes with normal and double text, dragging, ticking, midnight, leftovers, keyboard and pen in the minutes boxes, stars clear of the date | Pass. Pictures looked at |
 | Same | Browser preview used at phone and tablet size: a task added, ticked and planned again, no outside requests | Pass |
 | Same | GitHub, full run of `884c815` (same app code): tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: two tasks get times one after the other and keep them after the app was closed, the pen writes in the minutes boxes, a finger gets number keys there. The run of `3374a73` before it passed too | Pass |
@@ -80,6 +82,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 ## Known problems
 
 - Found and corrected in Step 2: Activity and Time listened to the database with the same words, and the database library then gave both one shared signal, so an open page could miss its own changes. Each now names its tables (`AppDatabase.onChange`). Use that for every new module.
+- Found and corrected in the corrections to Step 2: on Windows, Flutter made buttons 40 to 44 high, below the 48 the project requires, also in Step 1. The tests missed it because the app keeps its look between the tests of one file. Windows sizes now have files of their own.
 - The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite. The real APK and Windows app are built and tried out by GitHub Actions.
 - The cloud session's network does not allow the address GitHub serves finished files from, so the pictures taken on the emulators have not been looked at. The written results in the logs have.
 - By its published source, Android 10 saves which apps are used about every 20 minutes and at a normal shutdown. In one emulator run the power was cut before the first save after installing, and it held a reminder back. After a normal restart it did not. Android 16 never did. Opening the app should release the reminder, which was not tried.
@@ -94,4 +97,4 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Read the GitHub run of `9322914`. Correct what fails. Then show the demo of Step 2 again and ask for its acceptance. Do not start Step 3 before the owner accepts Step 2.**
+**Read the GitHub run of `f42e640`. Correct what fails. Then show the demo of Step 2 again and ask for its acceptance. Do not start Step 3 before the owner accepts Step 2.**

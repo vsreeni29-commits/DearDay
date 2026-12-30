@@ -179,7 +179,7 @@ Choices made while building the corrections of section 4c, also not asked one by
 | A new task on another day | Suggests the first free time after the first tasks of that day |
 | Now is a break between two tasks | The new task starts after the break, without a question |
 | "Pick a time" onto something | The same question comes again for that time |
-| Sliding | Works with a finger, the pen and a mouse, in the plan and in the list. The lifted task shows the time it would get. The page follows at its upper and lower edge. Letting go outside the plan changes nothing |
+| Sliding | Works with a finger, the pen and a mouse, in the plan and in the list. A press of 0.4 seconds lifts a task, as in the rest of Android. The lifted task shows the time it would get. The page follows at its upper and lower edge. Letting go outside the plan changes nothing |
 | Slid above another task | Takes exactly that start, also when it has already passed |
 | Slid onto free time | Starts where the free time starts, or now if that is later |
 | Slid to just above an activity | Goes into the free time before the activity |
