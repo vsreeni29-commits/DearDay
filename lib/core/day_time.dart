@@ -162,3 +162,12 @@ String lengthLabel(int minutes) {
   final h = minutes ~/ 60, m = minutes % 60;
   return [if (h > 0) '$h hr', if (m > 0 || h == 0) '$m min'].join(' ');
 }
+
+/// Reads "45", "1:30", "1 hr 30 min" or "1.5 h" as minutes. Null when it is not a length of time.
+int? parseLength(String text) {
+  final t = text.trim().toLowerCase().replaceAll(',', '.').replaceFirst(RegExp(r'[.\s]+$'), '');
+  if (RegExp(r'^(\d{1,2}):([0-5]?\d)$').firstMatch(t) case final m?) return int.parse(m[1]!) * 60 + int.parse(m[2]!);
+  final m = RegExp(r'^(?:(\d{1,2}(?:\.\d+)?)\s*h(?:(?:ou)?rs?)?)?\s*(?:(\d{1,4})\s*(?:m(?:in(?:ute)?s?)?)?)?$').firstMatch(t);
+  if (m == null || (m[1] == null && m[2] == null)) return null;
+  return (double.parse(m[1] ?? '0') * 60).round() + int.parse(m[2] ?? '0');
+}

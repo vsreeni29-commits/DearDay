@@ -25,6 +25,18 @@ class PenBinding extends WidgetsFlutterBinding {
   BinaryMessenger createBinaryMessenger() => _Messenger(super.createBinaryMessenger());
 }
 
+/// The keyboard for a field that takes a number. A finger gets number keys. A pen gets an ordinary
+/// text field, because Android does not say that handwriting works in number fields.
+class NumberOrPen extends TextInputType {
+  const NumberOrPen() : super.numberWithOptions();
+
+  /// What Android was told last.
+  static bool _asText = false;
+
+  @override
+  Map<String, dynamic> toJson() => (_asText = PenBinding._penOnField) ? TextInputType.text.toJson() : super.toJson();
+}
+
 class _Messenger implements BinaryMessenger {
   _Messenger(this._inner);
   final BinaryMessenger _inner;
@@ -84,7 +96,13 @@ class _PenWritingState extends State<PenWriting> {
       if (field == null || field.widget.readOnly || !under.contains(_boxOf(field))) continue;
       // Both a tap and a stroke choose the field. Doing it now gives Android the most time to get ready.
       PenBinding._penOnField = true;
-      field.requestKeyboard();
+      if (field.widget.keyboardType is NumberOrPen && field.widget.focusNode.hasFocus && !NumberOrPen._asText) {
+        // Android only hears about the kind of field when it is chosen, so choose it again.
+        field.widget.focusNode.unfocus();
+        Timer.run(() => field.mounted ? field.requestKeyboard() : null);
+      } else {
+        field.requestKeyboard();
+      }
       return field;
     }
     return null;
@@ -101,7 +119,12 @@ class _PenWritingState extends State<PenWriting> {
   }
 
   Future<void> _write(EditableTextState field, Offset from) async {
-    field.renderEditable.selectPositionAt(from: from, cause: SelectionChangedCause.stylusHandwriting);
+    if (field.widget.keyboardType is NumberOrPen) {
+      // A new number takes the place of the old one.
+      field.selectAll(SelectionChangedCause.stylusHandwriting);
+    } else {
+      field.renderEditable.selectPositionAt(from: from, cause: SelectionChangedCause.stylusHandwriting);
+    }
     field.requestKeyboard();
     // Choosing a field tells Android about it a moment later. Writing can only start after that.
     await Future<void>.delayed(Duration.zero);

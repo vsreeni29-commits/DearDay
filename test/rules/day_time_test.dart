@@ -98,5 +98,21 @@ void main() {
       expect(lengthLabel(60), '1 hr');
       expect(lengthLabel(150), '2 hr 30 min');
     });
+
+    test('a length can be typed or written in several ways', () {
+      for (final (text, minutes) in [
+        ('45', 45), (' 45. ', 45), ('45 min', 45), ('45m', 45), ('90 minutes', 90), //
+        ('1:30', 90), ('0:05', 5), ('1h', 60), ('1 hr', 60), ('2 hours', 120), ('1h30', 90),
+        ('1 hr 30 min', 90), ('2 Hours 5 Minutes', 125), ('1.5 h', 90), ('1,5 hr', 90), ('0', 0),
+      ]) {
+        expect(parseLength(text), minutes, reason: '"$text"');
+      }
+      for (final text in ['', ' ', 'min', 'h', 'soon', '1:75', '1.5', '3 0', '-5', '12345', '1:3:0']) {
+        expect(parseLength(text), isNull, reason: '"$text"');
+      }
+      for (var m = 1; m <= minutesInDay; m++) {
+        expect(parseLength(lengthLabel(m)), m);
+      }
+    });
   });
 }

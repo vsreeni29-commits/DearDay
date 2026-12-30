@@ -288,6 +288,28 @@ Future<T?> openPanel<T>(BuildContext context, Widget page) => isWide(context)
       )
     : Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => page));
 
+/// Shows details that fit in a small window, or on a sheet that slides up on a phone.
+Future<void> openSheet(BuildContext context, Widget page) => isWide(context)
+    ? showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          clipBehavior: Clip.antiAlias,
+          insetPadding: EdgeInsets.symmetric(horizontal: 24, vertical: MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 24),
+          insetAnimationDuration: Duration.zero,
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: page),
+        ),
+      )
+    : showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (context) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: page,
+        ),
+      );
+
 /// The frame for everything opened with [openPanel].
 class Panel extends StatelessWidget {
   const Panel({super.key, required this.title, required this.children, this.action, this.onAction, this.trailing});

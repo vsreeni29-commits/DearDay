@@ -15,16 +15,7 @@ import 'tiles.dart';
 /// Shows one activity with everything that can be done to it.
 Future<void> openActivity(BuildContext context, WidgetRef ref, Occurrence o) {
   final day = ref.read(shownSchedule)?.dayOf(o) ?? o.anchor;
-  final sheet = _ActivitySheet(day: day, first: o);
-  return isWide(context)
-      ? showDialog(
-          context: context,
-          builder: (_) => Dialog(
-            clipBehavior: Clip.antiAlias,
-            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: sheet),
-          ),
-        )
-      : showModalBottomSheet(context: context, isScrollControlled: true, useSafeArea: true, showDragHandle: true, builder: (_) => sheet);
+  return openSheet(context, _ActivitySheet(day: day, first: o));
 }
 
 class _ActivitySheet extends ConsumerWidget {

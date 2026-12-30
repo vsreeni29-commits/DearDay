@@ -1,8 +1,11 @@
+import '../activity/busy.dart';
 import '../activity/rules/model.dart';
 import '../activity/rules/schedule.dart';
 import '../activity/store.dart';
 import '../core/day_time.dart';
 import '../core/db/database.dart';
+import '../time/rules/plan.dart';
+import '../time/store.dart';
 
 /// Made-up entries for the preview and the screenshots. Never used in the installed app.
 Future<void> fillWithSamples(AppDatabase db, DateTime now) async {
@@ -73,5 +76,45 @@ Future<void> fillWithSamples(AppDatabase db, DateTime now) async {
     } else {
       await store.mark(o, Mark.done);
     }
+  }
+  await _tasks(TimeStore(db), Schedule(await store.read(today.add(-1), today.add(2)), parts), today, now);
+}
+
+/// Today's tasks start at 8:30. The one that should be finished by now is still open,
+/// and two of yesterday's are left.
+Future<void> _tasks(TimeStore store, Schedule schedule, Day today, DateTime now) async {
+  TaskDetails t(String emoji, String name, int colour, int a, int b, int c) =>
+      (name: name, emoji: emoji, colour: colour, guess: Guess(a, b, c));
+  for (final (days, d) in [
+    (-1, t('🧾', 'Pay the electricity bill', 3, 5, 10, 20)),
+    (-1, t('📚', 'Return the library books', 5, 15, 20, 45)),
+    (-1, t('🪴', 'Water the plants', 1, 5, 10, 15)),
+    (0, t('🎫', 'Book the train tickets', 2, 10, 15, 30)),
+    (0, t('📝', 'Write the project summary', 4, 30, 45, 100)),
+    (0, t('🖼️', 'Sort old photos', 5, 20, 30, 70)),
+    (0, t('🔧', 'Fix the kitchen shelf', 0, 15, 25, 35)),
+    (0, t('☎️', 'Call the bank', 3, 5, 10, 15)),
+    (1, t('🧹', 'Clean the desk', 1, 10, 20, 30)),
+    (1, t('✈️', 'Plan the summer trip', 2, 40, 60, 110)),
+  ]) {
+    await store.add(today.add(days), d, start: 510);
+  }
+  await store.tick((await store.read(today.add(-1))).tasks.last, done: true, minute: 1000);
+  await store.setUp(today, const PlanDay(start: 510, pause: 5));
+
+  final day = await store.read(today), minute = minuteOn(today, now);
+  final plan = layOut(
+    tasks: day.tasks,
+    setup: day.setup!,
+    busy: busyFrom(schedule, today),
+    limit: 2 * minutesInDay + schedule.parts.morning,
+  );
+  final over = [
+    for (final s in plan.slots)
+      if (s.to <= minute) s,
+  ];
+  for (final s in over.length > 1 ? over.take(over.length - 1) : over) {
+    await store.tick(s.task, done: true, minute: s.to);
+    if (s == over.first) await store.setReal(s.task, s.task.length + 8);
   }
 }
