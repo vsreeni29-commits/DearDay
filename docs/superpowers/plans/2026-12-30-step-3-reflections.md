@@ -59,8 +59,8 @@ Points are stored in tenths of a unit as differences, with the pressure in one b
 - [x] **4. The page** (`lib/reflect/ui/`): text, ink, tools, mood, reactions, time.
 - [x] **5. The Reflect tab:** the four parts of the day with small parchments on the tablet, two by two when upright, a list on the phone.
 - [x] **6. Screen tests** at every size of Steps 1 and 2, at normal and 2x text, plus flow, stylus, wrist, keyboard and turning the tablet.
-- [ ] **7. GitHub Actions:** the emulator check writes on the page with the keyboard and with the pen in both ways, closes the app by force, and finds everything again.
-- [ ] **8. Demo:** tablet pictures held both ways, private preview, test APK, checklist. Stop.
+- [x] **7. GitHub Actions:** the emulator check writes on the page with the keyboard and with the pen in both ways, closes the app by force, and finds everything again.
+- [x] **8. Demo:** tablet pictures held both ways, private preview, test APK, checklist. Stop.
 
 ## Cases most likely to hurt a person
 
