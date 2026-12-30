@@ -533,6 +533,11 @@ def above_keyboard(which=None, height=None):
     fail(why)
 
 
+def what_android_says():
+    android = shell('logcat -d -v brief -s InputMethodManagerService HandwritingModeController InputMethodManager InputMethodService flutter', check=False)
+    print('\n'.join('      ' + line[:220] for line in android.splitlines()[-14:]), flush=True)
+
+
 def write(which, ms=120):
     """One quick pen stroke down inside a field, without choosing it first."""
     field = fields()[which]
@@ -547,8 +552,7 @@ def write(which, ms=120):
             break
         time.sleep(1)
     else:
-        android = shell('logcat -d -v brief -s InputMethodManagerService HandwritingModeController InputMethodManager InputMethodService flutter', check=False)
-        print('\n'.join('      ' + line[:220] for line in android.splitlines()[-14:]), flush=True)
+        what_android_says()
         fail(f'The pen stroke at {x}, {y} did not become text. The keyboard says {keyboard_says()[said:]}')
     time.sleep(1.5)
     after = fields()[which]
@@ -621,7 +625,8 @@ def type_and_write_minutes(name, pen):
 
 
 def reflect(name):
-    """Writes on a lower line, draws, picks a mood, stops the app without leaving the page, and finds it all again."""
+    """Writes on a lower line, draws, picks a mood, stops the app without leaving the page, and finds it all again.
+    The keyboard was never up since the app was opened, so this is also the first that Android hears of a field."""
     pen = int(shell('getprop ro.build.version.sdk')) >= 34
     shell(f'am force-stop {APP}')
     open_app()
@@ -641,6 +646,7 @@ def reflect(name):
     end = time.time() + 10
     while 'Hello' not in fields()[0][0]:
         if time.time() > end:
+            what_android_says()
             fail(f'The page reads {fields()[0][0]!r}. The keyboard says {keyboard_says()[-6:]}')
         time.sleep(1)
     lines = fields()[0][0].split('Hello')[0].count('\n')

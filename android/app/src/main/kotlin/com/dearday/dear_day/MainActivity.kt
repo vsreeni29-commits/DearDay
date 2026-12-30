@@ -1,6 +1,7 @@
 package com.dearday.dear_day
 
 import android.content.Intent
+import android.view.View
 import com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -21,5 +22,14 @@ class MainActivity : FlutterActivity() {
                 result.notImplemented()
             }
         }
+    }
+
+    /**
+     * Android lets a pen write only in the view that has its attention. Flutter asks for that only when
+     * it raises the keyboard. Until then every stroke of the pen on an open page would be lost.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) findViewById<View>(FLUTTER_VIEW_ID)?.requestFocus()
     }
 }
