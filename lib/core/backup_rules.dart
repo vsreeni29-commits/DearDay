@@ -22,6 +22,7 @@ abstract interface class CheckedBackup {
   DateTime get created;
   int get activities;
   int get routines;
+  int get tasks;
 }
 
 abstract interface class Backups {

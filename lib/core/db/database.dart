@@ -104,6 +104,42 @@ class Takeovers extends Table with Record {
   ];
 }
 
+/// Something to do on a day, with three guesses of how long it takes, in minutes.
+@DataClassName('TaskRow')
+@TableIndex(name: 'tasks_day', columns: {#day})
+class Tasks extends Table with Record {
+  IntColumn get day => integer()();
+
+  /// Its place in the day's list. The first is the most important.
+  IntColumn get position => integer()();
+  TextColumn get name => text()();
+  TextColumn get emoji => text()();
+  IntColumn get colour => integer()();
+  IntColumn get optimistic => integer()();
+  IntColumn get likely => integer()();
+  IntColumn get pessimistic => integer()();
+  BoolColumn get done => boolean().withDefault(const Constant(false))();
+  IntColumn get doneAt => integer().nullable()();
+  IntColumn get realLength => integer().nullable()();
+
+  /// Where a finished task stays after the rest of the day was planned again.
+  IntColumn get heldFrom => integer().nullable()();
+  IntColumn get heldLength => integer().nullable()();
+
+  /// Unfinished, and left on its day on purpose.
+  BoolColumn get left => boolean().withDefault(const Constant(false))();
+}
+
+/// How one day's tasks are planned.
+@DataClassName('PlanDayRow')
+class PlanDays extends Table with Record {
+  IntColumn get day => integer().unique()();
+  IntColumn get start => integer()();
+  IntColumn get pause => integer().withDefault(const Constant(0))();
+  BoolColumn get around => boolean().withDefault(const Constant(true))();
+  BoolColumn get fill => boolean().withDefault(const Constant(false))();
+}
+
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();
@@ -114,17 +150,29 @@ class Settings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings])
+@DriftDatabase(tables: [Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 1;
+  static const version = 2;
 
   @override
   int get schemaVersion => version;
 
   @override
-  MigrationStrategy get migration =>
-      MigrationStrategy(onCreate: (m) => m.createAll(), beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'));
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    // Each step can run again, in case the device lost power in the middle of one.
+    onUpgrade: (m, from, to) async {
+      // Version 2, Step 2: only new tables. Everything from Step 1 stays as it is.
+      if (from < 2) {
+        await m.createTable(tasks);
+        await customStatement('DROP INDEX IF EXISTS tasks_day');
+        await m.create(tasksDay);
+        await m.createTable(planDays);
+      }
+    },
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
 }

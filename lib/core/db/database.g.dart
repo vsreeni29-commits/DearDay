@@ -3890,6 +3890,1439 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TasksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _emojiMeta = const VerificationMeta('emoji');
+  @override
+  late final GeneratedColumn<String> emoji = GeneratedColumn<String>(
+    'emoji',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colourMeta = const VerificationMeta('colour');
+  @override
+  late final GeneratedColumn<int> colour = GeneratedColumn<int>(
+    'colour',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _optimisticMeta = const VerificationMeta(
+    'optimistic',
+  );
+  @override
+  late final GeneratedColumn<int> optimistic = GeneratedColumn<int>(
+    'optimistic',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _likelyMeta = const VerificationMeta('likely');
+  @override
+  late final GeneratedColumn<int> likely = GeneratedColumn<int>(
+    'likely',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pessimisticMeta = const VerificationMeta(
+    'pessimistic',
+  );
+  @override
+  late final GeneratedColumn<int> pessimistic = GeneratedColumn<int>(
+    'pessimistic',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _doneMeta = const VerificationMeta('done');
+  @override
+  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
+    'done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _doneAtMeta = const VerificationMeta('doneAt');
+  @override
+  late final GeneratedColumn<int> doneAt = GeneratedColumn<int>(
+    'done_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _realLengthMeta = const VerificationMeta(
+    'realLength',
+  );
+  @override
+  late final GeneratedColumn<int> realLength = GeneratedColumn<int>(
+    'real_length',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heldFromMeta = const VerificationMeta(
+    'heldFrom',
+  );
+  @override
+  late final GeneratedColumn<int> heldFrom = GeneratedColumn<int>(
+    'held_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heldLengthMeta = const VerificationMeta(
+    'heldLength',
+  );
+  @override
+  late final GeneratedColumn<int> heldLength = GeneratedColumn<int>(
+    'held_length',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leftMeta = const VerificationMeta('left');
+  @override
+  late final GeneratedColumn<bool> left = GeneratedColumn<bool>(
+    'left',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("left" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    day,
+    position,
+    name,
+    emoji,
+    colour,
+    optimistic,
+    likely,
+    pessimistic,
+    done,
+    doneAt,
+    realLength,
+    heldFrom,
+    heldLength,
+    left,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('emoji')) {
+      context.handle(
+        _emojiMeta,
+        emoji.isAcceptableOrUnknown(data['emoji']!, _emojiMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_emojiMeta);
+    }
+    if (data.containsKey('colour')) {
+      context.handle(
+        _colourMeta,
+        colour.isAcceptableOrUnknown(data['colour']!, _colourMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colourMeta);
+    }
+    if (data.containsKey('optimistic')) {
+      context.handle(
+        _optimisticMeta,
+        optimistic.isAcceptableOrUnknown(data['optimistic']!, _optimisticMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_optimisticMeta);
+    }
+    if (data.containsKey('likely')) {
+      context.handle(
+        _likelyMeta,
+        likely.isAcceptableOrUnknown(data['likely']!, _likelyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_likelyMeta);
+    }
+    if (data.containsKey('pessimistic')) {
+      context.handle(
+        _pessimisticMeta,
+        pessimistic.isAcceptableOrUnknown(
+          data['pessimistic']!,
+          _pessimisticMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pessimisticMeta);
+    }
+    if (data.containsKey('done')) {
+      context.handle(
+        _doneMeta,
+        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
+      );
+    }
+    if (data.containsKey('done_at')) {
+      context.handle(
+        _doneAtMeta,
+        doneAt.isAcceptableOrUnknown(data['done_at']!, _doneAtMeta),
+      );
+    }
+    if (data.containsKey('real_length')) {
+      context.handle(
+        _realLengthMeta,
+        realLength.isAcceptableOrUnknown(data['real_length']!, _realLengthMeta),
+      );
+    }
+    if (data.containsKey('held_from')) {
+      context.handle(
+        _heldFromMeta,
+        heldFrom.isAcceptableOrUnknown(data['held_from']!, _heldFromMeta),
+      );
+    }
+    if (data.containsKey('held_length')) {
+      context.handle(
+        _heldLengthMeta,
+        heldLength.isAcceptableOrUnknown(data['held_length']!, _heldLengthMeta),
+      );
+    }
+    if (data.containsKey('left')) {
+      context.handle(
+        _leftMeta,
+        left.isAcceptableOrUnknown(data['left']!, _leftMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      emoji: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emoji'],
+      )!,
+      colour: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}colour'],
+      )!,
+      optimistic: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}optimistic'],
+      )!,
+      likely: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}likely'],
+      )!,
+      pessimistic: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pessimistic'],
+      )!,
+      done: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}done'],
+      )!,
+      doneAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}done_at'],
+      ),
+      realLength: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}real_length'],
+      ),
+      heldFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}held_from'],
+      ),
+      heldLength: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}held_length'],
+      ),
+      left: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}left'],
+      )!,
+    );
+  }
+
+  @override
+  $TasksTable createAlias(String alias) {
+    return $TasksTable(attachedDatabase, alias);
+  }
+}
+
+class TaskRow extends DataClass implements Insertable<TaskRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int day;
+
+  /// Its place in the day's list. The first is the most important.
+  final int position;
+  final String name;
+  final String emoji;
+  final int colour;
+  final int optimistic;
+  final int likely;
+  final int pessimistic;
+  final bool done;
+  final int? doneAt;
+  final int? realLength;
+
+  /// Where a finished task stays after the rest of the day was planned again.
+  final int? heldFrom;
+  final int? heldLength;
+
+  /// Unfinished, and left on its day on purpose.
+  final bool left;
+  const TaskRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.day,
+    required this.position,
+    required this.name,
+    required this.emoji,
+    required this.colour,
+    required this.optimistic,
+    required this.likely,
+    required this.pessimistic,
+    required this.done,
+    this.doneAt,
+    this.realLength,
+    this.heldFrom,
+    this.heldLength,
+    required this.left,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['day'] = Variable<int>(day);
+    map['position'] = Variable<int>(position);
+    map['name'] = Variable<String>(name);
+    map['emoji'] = Variable<String>(emoji);
+    map['colour'] = Variable<int>(colour);
+    map['optimistic'] = Variable<int>(optimistic);
+    map['likely'] = Variable<int>(likely);
+    map['pessimistic'] = Variable<int>(pessimistic);
+    map['done'] = Variable<bool>(done);
+    if (!nullToAbsent || doneAt != null) {
+      map['done_at'] = Variable<int>(doneAt);
+    }
+    if (!nullToAbsent || realLength != null) {
+      map['real_length'] = Variable<int>(realLength);
+    }
+    if (!nullToAbsent || heldFrom != null) {
+      map['held_from'] = Variable<int>(heldFrom);
+    }
+    if (!nullToAbsent || heldLength != null) {
+      map['held_length'] = Variable<int>(heldLength);
+    }
+    map['left'] = Variable<bool>(left);
+    return map;
+  }
+
+  TasksCompanion toCompanion(bool nullToAbsent) {
+    return TasksCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      day: Value(day),
+      position: Value(position),
+      name: Value(name),
+      emoji: Value(emoji),
+      colour: Value(colour),
+      optimistic: Value(optimistic),
+      likely: Value(likely),
+      pessimistic: Value(pessimistic),
+      done: Value(done),
+      doneAt: doneAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doneAt),
+      realLength: realLength == null && nullToAbsent
+          ? const Value.absent()
+          : Value(realLength),
+      heldFrom: heldFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heldFrom),
+      heldLength: heldLength == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heldLength),
+      left: Value(left),
+    );
+  }
+
+  factory TaskRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      day: serializer.fromJson<int>(json['day']),
+      position: serializer.fromJson<int>(json['position']),
+      name: serializer.fromJson<String>(json['name']),
+      emoji: serializer.fromJson<String>(json['emoji']),
+      colour: serializer.fromJson<int>(json['colour']),
+      optimistic: serializer.fromJson<int>(json['optimistic']),
+      likely: serializer.fromJson<int>(json['likely']),
+      pessimistic: serializer.fromJson<int>(json['pessimistic']),
+      done: serializer.fromJson<bool>(json['done']),
+      doneAt: serializer.fromJson<int?>(json['doneAt']),
+      realLength: serializer.fromJson<int?>(json['realLength']),
+      heldFrom: serializer.fromJson<int?>(json['heldFrom']),
+      heldLength: serializer.fromJson<int?>(json['heldLength']),
+      left: serializer.fromJson<bool>(json['left']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'day': serializer.toJson<int>(day),
+      'position': serializer.toJson<int>(position),
+      'name': serializer.toJson<String>(name),
+      'emoji': serializer.toJson<String>(emoji),
+      'colour': serializer.toJson<int>(colour),
+      'optimistic': serializer.toJson<int>(optimistic),
+      'likely': serializer.toJson<int>(likely),
+      'pessimistic': serializer.toJson<int>(pessimistic),
+      'done': serializer.toJson<bool>(done),
+      'doneAt': serializer.toJson<int?>(doneAt),
+      'realLength': serializer.toJson<int?>(realLength),
+      'heldFrom': serializer.toJson<int?>(heldFrom),
+      'heldLength': serializer.toJson<int?>(heldLength),
+      'left': serializer.toJson<bool>(left),
+    };
+  }
+
+  TaskRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? day,
+    int? position,
+    String? name,
+    String? emoji,
+    int? colour,
+    int? optimistic,
+    int? likely,
+    int? pessimistic,
+    bool? done,
+    Value<int?> doneAt = const Value.absent(),
+    Value<int?> realLength = const Value.absent(),
+    Value<int?> heldFrom = const Value.absent(),
+    Value<int?> heldLength = const Value.absent(),
+    bool? left,
+  }) => TaskRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    day: day ?? this.day,
+    position: position ?? this.position,
+    name: name ?? this.name,
+    emoji: emoji ?? this.emoji,
+    colour: colour ?? this.colour,
+    optimistic: optimistic ?? this.optimistic,
+    likely: likely ?? this.likely,
+    pessimistic: pessimistic ?? this.pessimistic,
+    done: done ?? this.done,
+    doneAt: doneAt.present ? doneAt.value : this.doneAt,
+    realLength: realLength.present ? realLength.value : this.realLength,
+    heldFrom: heldFrom.present ? heldFrom.value : this.heldFrom,
+    heldLength: heldLength.present ? heldLength.value : this.heldLength,
+    left: left ?? this.left,
+  );
+  TaskRow copyWithCompanion(TasksCompanion data) {
+    return TaskRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      day: data.day.present ? data.day.value : this.day,
+      position: data.position.present ? data.position.value : this.position,
+      name: data.name.present ? data.name.value : this.name,
+      emoji: data.emoji.present ? data.emoji.value : this.emoji,
+      colour: data.colour.present ? data.colour.value : this.colour,
+      optimistic: data.optimistic.present
+          ? data.optimistic.value
+          : this.optimistic,
+      likely: data.likely.present ? data.likely.value : this.likely,
+      pessimistic: data.pessimistic.present
+          ? data.pessimistic.value
+          : this.pessimistic,
+      done: data.done.present ? data.done.value : this.done,
+      doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
+      realLength: data.realLength.present
+          ? data.realLength.value
+          : this.realLength,
+      heldFrom: data.heldFrom.present ? data.heldFrom.value : this.heldFrom,
+      heldLength: data.heldLength.present
+          ? data.heldLength.value
+          : this.heldLength,
+      left: data.left.present ? data.left.value : this.left,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('colour: $colour, ')
+          ..write('optimistic: $optimistic, ')
+          ..write('likely: $likely, ')
+          ..write('pessimistic: $pessimistic, ')
+          ..write('done: $done, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('realLength: $realLength, ')
+          ..write('heldFrom: $heldFrom, ')
+          ..write('heldLength: $heldLength, ')
+          ..write('left: $left')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    day,
+    position,
+    name,
+    emoji,
+    colour,
+    optimistic,
+    likely,
+    pessimistic,
+    done,
+    doneAt,
+    realLength,
+    heldFrom,
+    heldLength,
+    left,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.day == this.day &&
+          other.position == this.position &&
+          other.name == this.name &&
+          other.emoji == this.emoji &&
+          other.colour == this.colour &&
+          other.optimistic == this.optimistic &&
+          other.likely == this.likely &&
+          other.pessimistic == this.pessimistic &&
+          other.done == this.done &&
+          other.doneAt == this.doneAt &&
+          other.realLength == this.realLength &&
+          other.heldFrom == this.heldFrom &&
+          other.heldLength == this.heldLength &&
+          other.left == this.left);
+}
+
+class TasksCompanion extends UpdateCompanion<TaskRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> day;
+  final Value<int> position;
+  final Value<String> name;
+  final Value<String> emoji;
+  final Value<int> colour;
+  final Value<int> optimistic;
+  final Value<int> likely;
+  final Value<int> pessimistic;
+  final Value<bool> done;
+  final Value<int?> doneAt;
+  final Value<int?> realLength;
+  final Value<int?> heldFrom;
+  final Value<int?> heldLength;
+  final Value<bool> left;
+  final Value<int> rowid;
+  const TasksCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.day = const Value.absent(),
+    this.position = const Value.absent(),
+    this.name = const Value.absent(),
+    this.emoji = const Value.absent(),
+    this.colour = const Value.absent(),
+    this.optimistic = const Value.absent(),
+    this.likely = const Value.absent(),
+    this.pessimistic = const Value.absent(),
+    this.done = const Value.absent(),
+    this.doneAt = const Value.absent(),
+    this.realLength = const Value.absent(),
+    this.heldFrom = const Value.absent(),
+    this.heldLength = const Value.absent(),
+    this.left = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TasksCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int day,
+    required int position,
+    required String name,
+    required String emoji,
+    required int colour,
+    required int optimistic,
+    required int likely,
+    required int pessimistic,
+    this.done = const Value.absent(),
+    this.doneAt = const Value.absent(),
+    this.realLength = const Value.absent(),
+    this.heldFrom = const Value.absent(),
+    this.heldLength = const Value.absent(),
+    this.left = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       position = Value(position),
+       name = Value(name),
+       emoji = Value(emoji),
+       colour = Value(colour),
+       optimistic = Value(optimistic),
+       likely = Value(likely),
+       pessimistic = Value(pessimistic);
+  static Insertable<TaskRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? day,
+    Expression<int>? position,
+    Expression<String>? name,
+    Expression<String>? emoji,
+    Expression<int>? colour,
+    Expression<int>? optimistic,
+    Expression<int>? likely,
+    Expression<int>? pessimistic,
+    Expression<bool>? done,
+    Expression<int>? doneAt,
+    Expression<int>? realLength,
+    Expression<int>? heldFrom,
+    Expression<int>? heldLength,
+    Expression<bool>? left,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (day != null) 'day': day,
+      if (position != null) 'position': position,
+      if (name != null) 'name': name,
+      if (emoji != null) 'emoji': emoji,
+      if (colour != null) 'colour': colour,
+      if (optimistic != null) 'optimistic': optimistic,
+      if (likely != null) 'likely': likely,
+      if (pessimistic != null) 'pessimistic': pessimistic,
+      if (done != null) 'done': done,
+      if (doneAt != null) 'done_at': doneAt,
+      if (realLength != null) 'real_length': realLength,
+      if (heldFrom != null) 'held_from': heldFrom,
+      if (heldLength != null) 'held_length': heldLength,
+      if (left != null) 'left': left,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TasksCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? day,
+    Value<int>? position,
+    Value<String>? name,
+    Value<String>? emoji,
+    Value<int>? colour,
+    Value<int>? optimistic,
+    Value<int>? likely,
+    Value<int>? pessimistic,
+    Value<bool>? done,
+    Value<int?>? doneAt,
+    Value<int?>? realLength,
+    Value<int?>? heldFrom,
+    Value<int?>? heldLength,
+    Value<bool>? left,
+    Value<int>? rowid,
+  }) {
+    return TasksCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      day: day ?? this.day,
+      position: position ?? this.position,
+      name: name ?? this.name,
+      emoji: emoji ?? this.emoji,
+      colour: colour ?? this.colour,
+      optimistic: optimistic ?? this.optimistic,
+      likely: likely ?? this.likely,
+      pessimistic: pessimistic ?? this.pessimistic,
+      done: done ?? this.done,
+      doneAt: doneAt ?? this.doneAt,
+      realLength: realLength ?? this.realLength,
+      heldFrom: heldFrom ?? this.heldFrom,
+      heldLength: heldLength ?? this.heldLength,
+      left: left ?? this.left,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (emoji.present) {
+      map['emoji'] = Variable<String>(emoji.value);
+    }
+    if (colour.present) {
+      map['colour'] = Variable<int>(colour.value);
+    }
+    if (optimistic.present) {
+      map['optimistic'] = Variable<int>(optimistic.value);
+    }
+    if (likely.present) {
+      map['likely'] = Variable<int>(likely.value);
+    }
+    if (pessimistic.present) {
+      map['pessimistic'] = Variable<int>(pessimistic.value);
+    }
+    if (done.present) {
+      map['done'] = Variable<bool>(done.value);
+    }
+    if (doneAt.present) {
+      map['done_at'] = Variable<int>(doneAt.value);
+    }
+    if (realLength.present) {
+      map['real_length'] = Variable<int>(realLength.value);
+    }
+    if (heldFrom.present) {
+      map['held_from'] = Variable<int>(heldFrom.value);
+    }
+    if (heldLength.present) {
+      map['held_length'] = Variable<int>(heldLength.value);
+    }
+    if (left.present) {
+      map['left'] = Variable<bool>(left.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasksCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('emoji: $emoji, ')
+          ..write('colour: $colour, ')
+          ..write('optimistic: $optimistic, ')
+          ..write('likely: $likely, ')
+          ..write('pessimistic: $pessimistic, ')
+          ..write('done: $done, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('realLength: $realLength, ')
+          ..write('heldFrom: $heldFrom, ')
+          ..write('heldLength: $heldLength, ')
+          ..write('left: $left, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlanDaysTable extends PlanDays
+    with TableInfo<$PlanDaysTable, PlanDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlanDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _startMeta = const VerificationMeta('start');
+  @override
+  late final GeneratedColumn<int> start = GeneratedColumn<int>(
+    'start',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pauseMeta = const VerificationMeta('pause');
+  @override
+  late final GeneratedColumn<int> pause = GeneratedColumn<int>(
+    'pause',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _aroundMeta = const VerificationMeta('around');
+  @override
+  late final GeneratedColumn<bool> around = GeneratedColumn<bool>(
+    'around',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("around" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _fillMeta = const VerificationMeta('fill');
+  @override
+  late final GeneratedColumn<bool> fill = GeneratedColumn<bool>(
+    'fill',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("fill" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    day,
+    start,
+    pause,
+    around,
+    fill,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'plan_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlanDayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('start')) {
+      context.handle(
+        _startMeta,
+        start.isAcceptableOrUnknown(data['start']!, _startMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startMeta);
+    }
+    if (data.containsKey('pause')) {
+      context.handle(
+        _pauseMeta,
+        pause.isAcceptableOrUnknown(data['pause']!, _pauseMeta),
+      );
+    }
+    if (data.containsKey('around')) {
+      context.handle(
+        _aroundMeta,
+        around.isAcceptableOrUnknown(data['around']!, _aroundMeta),
+      );
+    }
+    if (data.containsKey('fill')) {
+      context.handle(
+        _fillMeta,
+        fill.isAcceptableOrUnknown(data['fill']!, _fillMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlanDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlanDayRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      start: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start'],
+      )!,
+      pause: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pause'],
+      )!,
+      around: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}around'],
+      )!,
+      fill: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}fill'],
+      )!,
+    );
+  }
+
+  @override
+  $PlanDaysTable createAlias(String alias) {
+    return $PlanDaysTable(attachedDatabase, alias);
+  }
+}
+
+class PlanDayRow extends DataClass implements Insertable<PlanDayRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int day;
+  final int start;
+  final int pause;
+  final bool around;
+  final bool fill;
+  const PlanDayRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.day,
+    required this.start,
+    required this.pause,
+    required this.around,
+    required this.fill,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['day'] = Variable<int>(day);
+    map['start'] = Variable<int>(start);
+    map['pause'] = Variable<int>(pause);
+    map['around'] = Variable<bool>(around);
+    map['fill'] = Variable<bool>(fill);
+    return map;
+  }
+
+  PlanDaysCompanion toCompanion(bool nullToAbsent) {
+    return PlanDaysCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      day: Value(day),
+      start: Value(start),
+      pause: Value(pause),
+      around: Value(around),
+      fill: Value(fill),
+    );
+  }
+
+  factory PlanDayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlanDayRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      day: serializer.fromJson<int>(json['day']),
+      start: serializer.fromJson<int>(json['start']),
+      pause: serializer.fromJson<int>(json['pause']),
+      around: serializer.fromJson<bool>(json['around']),
+      fill: serializer.fromJson<bool>(json['fill']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'day': serializer.toJson<int>(day),
+      'start': serializer.toJson<int>(start),
+      'pause': serializer.toJson<int>(pause),
+      'around': serializer.toJson<bool>(around),
+      'fill': serializer.toJson<bool>(fill),
+    };
+  }
+
+  PlanDayRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? day,
+    int? start,
+    int? pause,
+    bool? around,
+    bool? fill,
+  }) => PlanDayRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    day: day ?? this.day,
+    start: start ?? this.start,
+    pause: pause ?? this.pause,
+    around: around ?? this.around,
+    fill: fill ?? this.fill,
+  );
+  PlanDayRow copyWithCompanion(PlanDaysCompanion data) {
+    return PlanDayRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      day: data.day.present ? data.day.value : this.day,
+      start: data.start.present ? data.start.value : this.start,
+      pause: data.pause.present ? data.pause.value : this.pause,
+      around: data.around.present ? data.around.value : this.around,
+      fill: data.fill.present ? data.fill.value : this.fill,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanDayRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('start: $start, ')
+          ..write('pause: $pause, ')
+          ..write('around: $around, ')
+          ..write('fill: $fill')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, day, start, pause, around, fill);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlanDayRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.day == this.day &&
+          other.start == this.start &&
+          other.pause == this.pause &&
+          other.around == this.around &&
+          other.fill == this.fill);
+}
+
+class PlanDaysCompanion extends UpdateCompanion<PlanDayRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> day;
+  final Value<int> start;
+  final Value<int> pause;
+  final Value<bool> around;
+  final Value<bool> fill;
+  final Value<int> rowid;
+  const PlanDaysCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.day = const Value.absent(),
+    this.start = const Value.absent(),
+    this.pause = const Value.absent(),
+    this.around = const Value.absent(),
+    this.fill = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PlanDaysCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int day,
+    required int start,
+    this.pause = const Value.absent(),
+    this.around = const Value.absent(),
+    this.fill = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       start = Value(start);
+  static Insertable<PlanDayRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? day,
+    Expression<int>? start,
+    Expression<int>? pause,
+    Expression<bool>? around,
+    Expression<bool>? fill,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (day != null) 'day': day,
+      if (start != null) 'start': start,
+      if (pause != null) 'pause': pause,
+      if (around != null) 'around': around,
+      if (fill != null) 'fill': fill,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PlanDaysCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? day,
+    Value<int>? start,
+    Value<int>? pause,
+    Value<bool>? around,
+    Value<bool>? fill,
+    Value<int>? rowid,
+  }) {
+    return PlanDaysCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      day: day ?? this.day,
+      start: start ?? this.start,
+      pause: pause ?? this.pause,
+      around: around ?? this.around,
+      fill: fill ?? this.fill,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (start.present) {
+      map['start'] = Variable<int>(start.value);
+    }
+    if (pause.present) {
+      map['pause'] = Variable<int>(pause.value);
+    }
+    if (around.present) {
+      map['around'] = Variable<bool>(around.value);
+    }
+    if (fill.present) {
+      map['fill'] = Variable<bool>(fill.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlanDaysCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('start: $start, ')
+          ..write('pause: $pause, ')
+          ..write('around: $around, ')
+          ..write('fill: $fill, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3900,6 +5333,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ItemDaysTable itemDays = $ItemDaysTable(this);
   late final $TakeoversTable takeovers = $TakeoversTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $TasksTable tasks = $TasksTable(this);
+  late final $PlanDaysTable planDays = $PlanDaysTable(this);
   late final Index activitiesDay = Index(
     'activities_day',
     'CREATE INDEX activities_day ON activities (day)',
@@ -3907,6 +5342,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index itemDaysDay = Index(
     'item_days_day',
     'CREATE INDEX item_days_day ON item_days (day)',
+  );
+  late final Index tasksDay = Index(
+    'tasks_day',
+    'CREATE INDEX tasks_day ON tasks (day)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3920,8 +5359,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     itemDays,
     takeovers,
     settings,
+    tasks,
+    planDays,
     activitiesDay,
     itemDaysDay,
+    tasksDay,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6550,6 +7992,703 @@ typedef $$SettingsTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  required int day,
+  required int position,
+  required String name,
+  required String emoji,
+  required int colour,
+  required int optimistic,
+  required int likely,
+  required int pessimistic,
+  Value<bool> done,
+  Value<int?> doneAt,
+  Value<int?> realLength,
+  Value<int?> heldFrom,
+  Value<int?> heldLength,
+  Value<bool> left,
+  Value<int> rowid,
+});
+typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> day,
+  Value<int> position,
+  Value<String> name,
+  Value<String> emoji,
+  Value<int> colour,
+  Value<int> optimistic,
+  Value<int> likely,
+  Value<int> pessimistic,
+  Value<bool> done,
+  Value<int?> doneAt,
+  Value<int?> realLength,
+  Value<int?> heldFrom,
+  Value<int?> heldLength,
+  Value<bool> left,
+  Value<int> rowid,
+});
+
+class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colour => $composableBuilder(
+    column: $table.colour,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get optimistic => $composableBuilder(
+    column: $table.optimistic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get likely => $composableBuilder(
+    column: $table.likely,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pessimistic => $composableBuilder(
+    column: $table.pessimistic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get doneAt => $composableBuilder(
+    column: $table.doneAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get realLength => $composableBuilder(
+    column: $table.realLength,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get heldFrom => $composableBuilder(
+    column: $table.heldFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get heldLength => $composableBuilder(
+    column: $table.heldLength,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get left => $composableBuilder(
+    column: $table.left,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TasksTableOrderingComposer
+    extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emoji => $composableBuilder(
+    column: $table.emoji,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colour => $composableBuilder(
+    column: $table.colour,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get optimistic => $composableBuilder(
+    column: $table.optimistic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get likely => $composableBuilder(
+    column: $table.likely,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pessimistic => $composableBuilder(
+    column: $table.pessimistic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get doneAt => $composableBuilder(
+    column: $table.doneAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get realLength => $composableBuilder(
+    column: $table.realLength,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get heldFrom => $composableBuilder(
+    column: $table.heldFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get heldLength => $composableBuilder(
+    column: $table.heldLength,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get left => $composableBuilder(
+    column: $table.left,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TasksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TasksTable> {
+  $$TasksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get emoji =>
+      $composableBuilder(column: $table.emoji, builder: (column) => column);
+
+  GeneratedColumn<int> get colour =>
+      $composableBuilder(column: $table.colour, builder: (column) => column);
+
+  GeneratedColumn<int> get optimistic => $composableBuilder(
+    column: $table.optimistic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get likely =>
+      $composableBuilder(column: $table.likely, builder: (column) => column);
+
+  GeneratedColumn<int> get pessimistic => $composableBuilder(
+    column: $table.pessimistic,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get done =>
+      $composableBuilder(column: $table.done, builder: (column) => column);
+
+  GeneratedColumn<int> get doneAt =>
+      $composableBuilder(column: $table.doneAt, builder: (column) => column);
+
+  GeneratedColumn<int> get realLength => $composableBuilder(
+    column: $table.realLength,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get heldFrom =>
+      $composableBuilder(column: $table.heldFrom, builder: (column) => column);
+
+  GeneratedColumn<int> get heldLength => $composableBuilder(
+    column: $table.heldLength,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get left =>
+      $composableBuilder(column: $table.left, builder: (column) => column);
+}
+
+class $$TasksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TasksTable,
+          TaskRow,
+          $$TasksTableFilterComposer,
+          $$TasksTableOrderingComposer,
+          $$TasksTableAnnotationComposer,
+          $$TasksTableCreateCompanionBuilder,
+          $$TasksTableUpdateCompanionBuilder,
+          (TaskRow, BaseReferences<_$AppDatabase, $TasksTable, TaskRow>),
+          TaskRow,
+          PrefetchHooks Function()
+        > {
+  $$TasksTableTableManager(_$AppDatabase db, $TasksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TasksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TasksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> emoji = const Value.absent(),
+                Value<int> colour = const Value.absent(),
+                Value<int> optimistic = const Value.absent(),
+                Value<int> likely = const Value.absent(),
+                Value<int> pessimistic = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+                Value<int?> doneAt = const Value.absent(),
+                Value<int?> realLength = const Value.absent(),
+                Value<int?> heldFrom = const Value.absent(),
+                Value<int?> heldLength = const Value.absent(),
+                Value<bool> left = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                position: position,
+                name: name,
+                emoji: emoji,
+                colour: colour,
+                optimistic: optimistic,
+                likely: likely,
+                pessimistic: pessimistic,
+                done: done,
+                doneAt: doneAt,
+                realLength: realLength,
+                heldFrom: heldFrom,
+                heldLength: heldLength,
+                left: left,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required int day,
+                required int position,
+                required String name,
+                required String emoji,
+                required int colour,
+                required int optimistic,
+                required int likely,
+                required int pessimistic,
+                Value<bool> done = const Value.absent(),
+                Value<int?> doneAt = const Value.absent(),
+                Value<int?> realLength = const Value.absent(),
+                Value<int?> heldFrom = const Value.absent(),
+                Value<int?> heldLength = const Value.absent(),
+                Value<bool> left = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TasksCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                position: position,
+                name: name,
+                emoji: emoji,
+                colour: colour,
+                optimistic: optimistic,
+                likely: likely,
+                pessimistic: pessimistic,
+                done: done,
+                doneAt: doneAt,
+                realLength: realLength,
+                heldFrom: heldFrom,
+                heldLength: heldLength,
+                left: left,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$TasksTable, TaskRow>(table),
+                  BaseReferences<_$AppDatabase, $TasksTable, TaskRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TasksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TasksTable,
+      TaskRow,
+      $$TasksTableFilterComposer,
+      $$TasksTableOrderingComposer,
+      $$TasksTableAnnotationComposer,
+      $$TasksTableCreateCompanionBuilder,
+      $$TasksTableUpdateCompanionBuilder,
+      (TaskRow, BaseReferences<_$AppDatabase, $TasksTable, TaskRow>),
+      TaskRow,
+      PrefetchHooks Function()
+    >;
+typedef $$PlanDaysTableCreateCompanionBuilder = PlanDaysCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  required int day,
+  required int start,
+  Value<int> pause,
+  Value<bool> around,
+  Value<bool> fill,
+  Value<int> rowid,
+});
+typedef $$PlanDaysTableUpdateCompanionBuilder = PlanDaysCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> day,
+  Value<int> start,
+  Value<int> pause,
+  Value<bool> around,
+  Value<bool> fill,
+  Value<int> rowid,
+});
+
+class $$PlanDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $PlanDaysTable> {
+  $$PlanDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get start => $composableBuilder(
+    column: $table.start,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pause => $composableBuilder(
+    column: $table.pause,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get around => $composableBuilder(
+    column: $table.around,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get fill => $composableBuilder(
+    column: $table.fill,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlanDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlanDaysTable> {
+  $$PlanDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get start => $composableBuilder(
+    column: $table.start,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pause => $composableBuilder(
+    column: $table.pause,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get around => $composableBuilder(
+    column: $table.around,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get fill => $composableBuilder(
+    column: $table.fill,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlanDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlanDaysTable> {
+  $$PlanDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get start =>
+      $composableBuilder(column: $table.start, builder: (column) => column);
+
+  GeneratedColumn<int> get pause =>
+      $composableBuilder(column: $table.pause, builder: (column) => column);
+
+  GeneratedColumn<bool> get around =>
+      $composableBuilder(column: $table.around, builder: (column) => column);
+
+  GeneratedColumn<bool> get fill =>
+      $composableBuilder(column: $table.fill, builder: (column) => column);
+}
+
+class $$PlanDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlanDaysTable,
+          PlanDayRow,
+          $$PlanDaysTableFilterComposer,
+          $$PlanDaysTableOrderingComposer,
+          $$PlanDaysTableAnnotationComposer,
+          $$PlanDaysTableCreateCompanionBuilder,
+          $$PlanDaysTableUpdateCompanionBuilder,
+          (
+            PlanDayRow,
+            BaseReferences<_$AppDatabase, $PlanDaysTable, PlanDayRow>,
+          ),
+          PlanDayRow,
+          PrefetchHooks Function()
+        > {
+  $$PlanDaysTableTableManager(_$AppDatabase db, $PlanDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlanDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlanDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlanDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<int> start = const Value.absent(),
+                Value<int> pause = const Value.absent(),
+                Value<bool> around = const Value.absent(),
+                Value<bool> fill = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlanDaysCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                start: start,
+                pause: pause,
+                around: around,
+                fill: fill,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required int day,
+                required int start,
+                Value<int> pause = const Value.absent(),
+                Value<bool> around = const Value.absent(),
+                Value<bool> fill = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PlanDaysCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                start: start,
+                pause: pause,
+                around: around,
+                fill: fill,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlanDaysTable, PlanDayRow>(table),
+                  BaseReferences<_$AppDatabase, $PlanDaysTable, PlanDayRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlanDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlanDaysTable,
+      PlanDayRow,
+      $$PlanDaysTableFilterComposer,
+      $$PlanDaysTableOrderingComposer,
+      $$PlanDaysTableAnnotationComposer,
+      $$PlanDaysTableCreateCompanionBuilder,
+      $$PlanDaysTableUpdateCompanionBuilder,
+      (PlanDayRow, BaseReferences<_$AppDatabase, $PlanDaysTable, PlanDayRow>),
+      PlanDayRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6568,4 +8707,8 @@ class $AppDatabaseManager {
       $$TakeoversTableTableManager(_db, _db.takeovers);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$TasksTableTableManager get tasks =>
+      $$TasksTableTableManager(_db, _db.tasks);
+  $$PlanDaysTableTableManager get planDays =>
+      $$PlanDaysTableTableManager(_db, _db.planDays);
 }

@@ -11,6 +11,8 @@ import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/settings.dart';
+import 'package:dear_day/time/rules/plan.dart';
+import 'package:dear_day/time/store.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +67,12 @@ Future<void> fill(Device d, String name) async {
     repeat: Repeat(from: mon, weekdays: 1),
   );
   await d.store.setTakeover(winner: id, loser: other, on: true);
+  final time = TimeStore(d.db);
+  for (final n in ['one', 'two', 'three']) {
+    await time.add(mon, (name: '$name $n', emoji: '📌', colour: 1, guess: const Guess(20, 30, 70)), start: 555);
+  }
+  await time.tick((await time.read(mon)).tasks.first, done: true, minute: 600);
+  await time.setUp(mon, const PlanDay(start: 570, pause: 5, fill: true));
 }
 
 Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
@@ -89,7 +97,7 @@ void main() {
     final (wasA, wasB) = (await a.everything(), await b.everything());
 
     final checked = await a.backup.check(await b.backup.export());
-    expect((checked.activities, checked.routines), (1, 2));
+    expect((checked.activities, checked.routines, checked.tasks), (1, 2, 3));
     expect(await a.everything(), wasA, reason: 'checking, or cancelling after it, changes nothing');
     expect(a.backup.canUndo, isFalse);
 
@@ -165,7 +173,22 @@ void main() {
   // Never change this file. Every future version must still open it.
   test('a backup made by version 1 still opens', () async {
     final fixture = File('test/fixtures/backup_v1.dearday');
-    if (Platform.environment['MAKE_FIXTURE'] == '1') {
+    final a = Device();
+    await fill(a, 'A');
+    final checked = await a.backup.check(fixture.readAsBytesSync());
+    expect(checked.tasks, 0);
+    await a.backup.replaceWith(checked);
+    expect(await a.names(), hasLength(4));
+    expect((await a.names()).join(), contains("Sample daily done It's ₹ and 😀"));
+    expect((await TimeStore(a.db).read(mon)).tasks, isEmpty, reason: 'an import replaces everything');
+    await a.backup.undo();
+    expect((await TimeStore(a.db).read(mon)).tasks, hasLength(3));
+  });
+
+  // Never change this file. Every future version must still open it.
+  test('a backup made by version 2 still opens', () async {
+    final fixture = File('test/fixtures/backup_v2.dearday');
+    if (Platform.environment['MAKE_FIXTURE'] == '2') {
       final d = Device();
       await fill(d, 'Sample');
       fixture.writeAsBytesSync(await d.backup.export());
@@ -173,7 +196,12 @@ void main() {
     final a = Device();
     await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
     expect(await a.names(), hasLength(4));
-    expect((await a.names()).join(), contains("Sample daily done It's ₹ and 😀"));
+    final day = await TimeStore(a.db).read(mon);
+    expect(
+      [for (final t in day.tasks) (t.name, t.done, t.length)],
+      [('Sample one', true, 35), ('Sample two', false, 35), ('Sample three', false, 35)],
+    );
+    expect(day.setup, const PlanDay(start: 570, pause: 5, fill: true));
   });
 
   test('the reminder comes after 7 days, and never for an empty app', () {

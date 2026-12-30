@@ -1,0 +1,85 @@
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:dear_day/core/day_time.dart';
+import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/time/rules/plan.dart';
+import 'package:dear_day/time/store.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+/// The database that Step 1 made, taken from the backup file that is never changed.
+File stepOne(Directory dir) {
+  final zip = ZipDecoder().decodeBytes(File('test/fixtures/backup_v1.dearday').readAsBytesSync());
+  return File('${dir.path}/dear_day.sqlite')..writeAsBytesSync(zip.findFile('data.sqlite')!.content);
+}
+
+T look<T>(File file, T Function(Database db) read) {
+  final db = sqlite3.open(file.path);
+  try {
+    return read(db);
+  } finally {
+    db.close();
+  }
+}
+
+Map<String, List<Map<String, Object?>>> rows(Database db, Iterable<String> tables) => {
+  for (final t in tables)
+    t: [
+      for (final r in db.select('SELECT * FROM "$t" ORDER BY 1')) {...r},
+    ],
+};
+List<String> tables(Database db) => [
+  for (final r in db.select("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")) r['name'] as String,
+];
+
+/// Every table and index, as it was made.
+Set<String> shape(Database db) => {
+  for (final r in db.select('SELECT name, sql FROM sqlite_master WHERE sql IS NOT NULL')) '${r['name']}: ${r['sql']}',
+};
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late Directory dir;
+  setUp(() => dir = Directory.systemTemp.createTempSync('upgrade'));
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  Future<void> open(File file, [Future<void> Function(AppDatabase db)? use]) async {
+    final db = AppDatabase(NativeDatabase(file));
+    await db.customSelect('SELECT 1').get();
+    await use?.call(db);
+    await db.close();
+  }
+
+  test('updating from Step 1 keeps every entry and ends like a new installation', () async {
+    final file = stepOne(dir);
+    final old = look(file, tables), was = look(file, (db) => rows(db, old));
+    expect(look(file, (db) => db.userVersion), 1);
+    expect(was['activities'], isNotEmpty);
+    expect(was['routine_items'], isNotEmpty);
+
+    await open(file);
+    expect(look(file, (db) => db.userVersion), AppDatabase.version);
+    expect(look(file, (db) => rows(db, old)), was);
+    final fresh = File('${dir.path}/fresh.sqlite');
+    await open(fresh);
+    expect(look(file, shape), look(fresh, shape));
+
+    await open(file, (db) => TimeStore(db).add(const Day(1), (name: 'A', emoji: '⭐', colour: 0, guess: const Guess(1, 2, 3)), start: 540));
+    expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(1));
+  });
+
+  test('an update that was cut off in the middle can be finished later', () async {
+    final file = stepOne(dir);
+    await open(file);
+    look(file, (db) => db.userVersion = 1);
+    await open(file);
+    look(file, (db) => db.execute('DROP TABLE plan_days; DROP INDEX tasks_day; PRAGMA user_version = 1'));
+    await open(file);
+    final fresh = File('${dir.path}/fresh.sqlite');
+    await open(fresh);
+    expect(look(file, shape), look(fresh, shape));
+  });
+}
