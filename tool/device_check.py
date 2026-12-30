@@ -3,8 +3,8 @@
     python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet]
 
 It checks saving, reminders while the app is closed, reminders after a restart, that a
-finished activity does not remind, a backup that is saved and brought back, and typing
-and writing with a pen. The test keyboard comes from tool/pen_keyboard/build.sh.
+finished activity does not remind, a backup that is saved and brought back, a plan for the
+day's tasks, and typing and writing with a pen. The test keyboard comes from tool/pen_keyboard/build.sh.
 With "tablet" it only checks typing and writing, on an emulator that is a tablet.
 It changes the clock and restarts the device, so only run it on an emulator.
 """
@@ -64,8 +64,13 @@ def picture(name):
     (PICTURES / f'{name}.png').write_bytes(adb('exec-out', 'screencap', '-p', binary=True))
 
 
+chosen_field = None  # the one that takes the keyboard, when the screen was last read
+
+
 def screen():
     """Everything a screen reader would find: (words, class, left, top, right, bottom)."""
+    global chosen_field
+    chosen_field = None
     for _ in range(5):
         shell('uiautomator dump /sdcard/ui.xml', check=False)
         text = shell('cat /sdcard/ui.xml', check=False)
@@ -78,6 +83,8 @@ def screen():
     for n in ET.fromstring(text).iter('node'):
         words = '\n'.join(w for w in (n.get('text'), n.get('content-desc'), n.get('hint')) if w)
         found.append((words, n.get('class'), *map(int, re.findall(r'\d+', n.get('bounds')))))
+        if n.get('focused') == 'true' and 'EditText' in n.get('class'):
+            chosen_field = found[-1]
     return found
 
 
@@ -371,6 +378,64 @@ def power_cut():
         print(f'    for information only: {e}')
 
 
+def touch(field):
+    _, _, l, t, r, b = field
+    shell(f'input tap {(l + r) // 2} {(t + b) // 2}')
+    time.sleep(1.2)
+
+
+def plan_tasks():
+    """Two tasks get times one after the other, and have them again after the app was closed."""
+    set_clock(11, 46)
+    open_app()
+    tap('^Time$')
+    expect('three guesses')
+    for name, guesses in (('Report', (20, 30, 70)), ('Photos', (10, 10, 10))):
+        tap(r'^Add$')
+        expect('New task')
+        expect('', kind='EditText')
+        shell(f"input text '{name}'")
+        time.sleep(1)
+        hide_keyboard()
+        for i, minutes in enumerate(guesses, 1):
+            touch(fields()[i])
+            shell(f'input text {minutes}')
+            time.sleep(1)
+            hide_keyboard()
+        if name == 'Report':
+            expect('Estimate 35 min')
+            picture('6-task')
+        tap(r'^Add task$')
+        expect(name)
+    # Reading at 12:00 or whatever else is in the day may push them back, so only what must follow is checked.
+    before = plan_times()
+    if before['Report'][1] - before['Report'][0] != 35 or before['Photos'][0] < before['Report'][1]:
+        fail(f'The plan is wrong: {before}')
+    close_app()
+    open_app()
+    tap('^Time$')
+    if plan_times() != before:
+        fail(f'The plan was {before} and is {plan_times()} after the app was closed')
+    picture('6-tasks')
+    tap('^Mark Report done$')
+    expect(r'Done, estimate 35\s+min')
+    tap('^Plan$')
+    expect('Photos')
+    expect('45 min of work')
+    picture('6-plan')
+    tap('^Activity$')
+
+
+def plan_times():
+    """From and to of both tasks, in minutes."""
+    def minutes(name):
+        m = re.search(r'(\d+):(\d+)(?: [ap]m)? to (\d+):(\d+) [ap]m, \d+', expect(name + r'\s+\d+:\d+')[0])
+        a, b, c, d = map(int, m.groups())
+        start, end = a % 12 * 60 + b, c % 12 * 60 + d
+        return start, end if end > start else end + 720
+    return {name: minutes(name) for name in ('Report', 'Photos')}
+
+
 def tablet_size():
     shell('wm size 2560x1600; wm density 320')
     time.sleep(4)
@@ -392,8 +457,8 @@ def fields():
     return sorted((n for n in screen() if 'EditText' in n[1]), key=lambda n: n[3])
 
 
-def above_keyboard(which, height=None):
-    """The field [which], counted as in a list, once it is wholly above the raised keyboard."""
+def above_keyboard(which=None, height=None):
+    """The field [which], counted as in a list, or the chosen one, once it is wholly above the raised keyboard."""
     end, why = time.time() + 12, ''
     while time.time() < end:
         time.sleep(1)
@@ -405,7 +470,10 @@ def above_keyboard(which, height=None):
         if not found:
             why = 'No field can be seen above the keyboard'
             continue
-        field = found[which]
+        field = chosen_field if which is None else found[which]
+        if field is None:
+            why = 'No field is chosen'
+            continue
         if field[5] <= tops[-1] and (height is None or field[5] - field[3] >= height - 2):
             return field
         why = f'The keyboard starts at {tops[-1]}, and the field reaches from {field[3]} to {field[5]}, normal height {height}'
@@ -469,6 +537,34 @@ def type_and_write(name):
     hide_keyboard()
     tap('^Close$')
     expect('Settings')
+    type_and_write_minutes(name, pen)
+
+
+def type_and_write_minutes(name, pen):
+    """A box for minutes shows a finger number keys, and lets the pen write."""
+    tap('^Time$')
+    tap(r'^Add( task)?$')
+    expect('New task')
+    above_keyboard(0)
+    hide_keyboard()
+    time.sleep(1)
+    if pen:
+        write(1)
+        hide_keyboard()
+        time.sleep(1)
+    said = len(keyboard_says())
+    touch(fields()[2])
+    above_keyboard()
+    kinds = [int(line.split()[2]) & 15 for line in keyboard_says()[said:] if line.startswith('field type')]
+    if not kinds or kinds[-1] != 2:
+        fail(f'A finger did not get number keys: {kinds}')
+    shell('input text 45')
+    if '45' not in above_keyboard()[0]:
+        fail(f'The box reads {chosen_field}')
+    picture(f'minutes-{name}')
+    hide_keyboard()
+    tap('^Close$')
+    tap('^Activity$')
 
 
 def use_test_keyboard():
@@ -565,6 +661,7 @@ step('A reminder comes back after the app was force-stopped', forced_stop)
 step('Save a backup, remove something, and bring it back', backup_and_back)
 step('A reminder survives a restart of the device, without opening the app', restarted_by_a_person)
 step('A sudden power cut minutes after installing', power_cut)
+step('Plan two tasks, close the app and find the same plan', plan_tasks)
 step('Tablet size', tablet_size)
 step('Type and write with a pen on a phone', type_on_phone)
 step('Type and write with a pen on a tablet held sideways', type_on_tablet)
