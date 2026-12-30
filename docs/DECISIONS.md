@@ -138,6 +138,25 @@ The owner was not asked about these one by one. They were part of the version th
 | Pen in a field | Android's own keyboard app reads the handwriting, so nothing is added to the APK. It needs Android 14 or later and a keyboard that supports it, such as Gboard. A pen that moves on a field always writes. A pen tap chooses the field and raises the keyboard. Writing leaves the keyboard down. Beside a field the pen moves the page |
 | No key yet | The APK is a separate app called "Dear Day Test", so it can never replace or mix with the real one |
 
+## 7b. Choices made while building Step 2
+
+The owner was not asked about these one by one. They are listed in the Step 2 demo and can change if the owner asks.
+
+| Area | What was built |
+|---|---|
+| Estimate | Rounded up to a whole minute. The form shows the sum it comes from |
+| The three times | Each from 1 minute to 24 hours, in the order optimistic, most likely, pessimistic. Otherwise the task cannot be saved and the form says why. "1:30" is read as 90 minutes |
+| When a new list starts | At the next quarter hour for today, at 9:00 am for another day. It can be changed at any time |
+| Break | Kept between two tasks, not between a task and an activity |
+| Working around activities | Skipped activities leave their time free |
+| Work that does not fit in the day | Tasks may move into the next day, until the Morning two days later. One that fits nowhere is listed with the length it needs |
+| Running straight through | A task that falls together with an activity says which one |
+| Ticking | Moves nothing. Finished tasks go to the bottom of the list and keep their place in the plan |
+| Unfinished tasks | Offered on today's page. "Choose" shows them all. The ones not brought stay on their day and are not offered again |
+| Tablet, both ways | Start time, break, switches and tasks on the left, the plan on the right, opened at the current moment |
+| Phone | Two views, Tasks and Plan. The settings are behind one button. Activity and Time are tabs at the bottom |
+| Boxes for minutes | A finger gets number keys. The pen gets an ordinary text field, because Google does not say that handwriting works in number fields. A newly written number replaces the old one |
+
 ## 8. Superseded
 
 | Old position | Replaced by |

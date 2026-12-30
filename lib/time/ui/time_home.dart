@@ -100,7 +100,9 @@ class TimeWide extends ConsumerWidget {
             if (box.maxHeight > 760)
               Stack(
                 children: [
-                  Positioned.fill(child: SkyScene(sky: sky, ground: 4, gap: 90, spread: 2.4, scale: .8)),
+                  Positioned.fill(
+                    child: SkyScene(sky: sky, ground: 4, gap: 90, spread: 2.4, scale: .8, words: wordsEnd(context)),
+                  ),
                   Padding(padding: const EdgeInsets.only(bottom: 66), child: header),
                 ],
               )

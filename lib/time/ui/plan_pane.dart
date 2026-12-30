@@ -18,7 +18,7 @@ String planLine(DayPlan p) {
   final late = p.plan.late, ends = p.plan.ends;
   if (ends == null) return 'Your tasks with their times';
   final by = '${ends > minutesInDay ? '${p.day.add(ends ~/ minutesInDay).weekdayName} ' : ''}${clock(ends)}';
-  return '${lengthLabel(p.plan.work)} of work, done by $by${late == 0 ? '' : '. ${late == 1 ? '1 task runs' : '$late tasks run'} past midnight'}';
+  return '${lengthLabel(p.plan.work)} of work, done by $by${late == 0 ? '' : '. ${late == 1 ? '1 task ends' : '$late tasks end'} after midnight'}';
 }
 
 /// The tasks at their times, between what is already in the day, under the sky of each part of the day.

@@ -72,7 +72,14 @@ class PhoneHeader extends ConsumerWidget {
     return Stack(
       children: [
         Positioned.fill(
-          child: SkyScene(sky: sky, ground: 76, gap: gap, spread: large ? 1.6 : (oneDay ? 3.3 : 1.9), scale: gap / 135 * .25 + .75),
+          child: SkyScene(
+            sky: sky,
+            ground: 76,
+            gap: gap,
+            spread: large ? 1.6 : (oneDay ? 3.3 : 1.9),
+            scale: gap / 135 * .25 + .75,
+            words: oneDay ? wordsEnd(context) : double.infinity,
+          ),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 10),
@@ -149,6 +156,9 @@ class PhoneHeader extends ConsumerWidget {
     );
   }
 }
+
+/// Where the longest weekday ends, for a sky behind it.
+double wordsEnd(BuildContext context) => 22 + MediaQuery.textScalerOf(context).scale(290);
 
 /// The page's name and its buttons at the top of a wide screen.
 class WideHeader extends ConsumerWidget {

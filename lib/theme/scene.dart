@@ -16,6 +16,7 @@ class SkyScene extends StatelessWidget {
     this.spread = 3.4,
     this.scale = 1,
     this.small = false,
+    this.words = double.infinity,
   });
   final Sky sky;
 
@@ -32,19 +33,39 @@ class SkyScene extends StatelessWidget {
   /// Leaves out the trees, birds and kite.
   final bool small;
 
+  /// How far the words above the open sky reach to the right, so that no star lies on them.
+  final double words;
+
+  /// Where the stars are at night, and how big. One level with the words moves to their right,
+  /// or is left out where that has no room.
+  List<(Offset, double)> stars(Size size) {
+    final w = size.width, below = size.height - ground - gap + 20, room = w - words;
+    return [
+      for (final (x, y, r) in const [
+        (.08, .56, 2.2), (.2, .6, 1.6), (.33, .54, 2.6), (.45, .59, 1.8), (.55, .5, 1.6), //
+        (.95, .28, 2.2), (.62, .3, 1.6), (.04, .3, 1.8),
+      ])
+        if (size.height * y > below || w * x > words + 4)
+          (Offset(w * x, size.height * y), r)
+        else if (room > 50)
+          (Offset(words + 4 + (room - 4) * x, size.height * y), r),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: RepaintBoundary(
-      child: CustomPaint(painter: _ScenePainter(sky, ground, gap, spread, scale, small), size: Size.infinite),
+      child: CustomPaint(painter: _ScenePainter(sky, ground, gap, spread, scale, small, words, stars), size: Size.infinite),
     ),
   );
 }
 
 class _ScenePainter extends CustomPainter {
-  _ScenePainter(this.s, this.ground, this.gap, this.spread, this.scale, this.small);
+  _ScenePainter(this.s, this.ground, this.gap, this.spread, this.scale, this.small, this.words, this.starsIn);
   final Sky s;
-  final double ground, gap, spread, scale;
+  final double ground, gap, spread, scale, words;
   final bool small;
+  final List<(Offset, double)> Function(Size) starsIn;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -61,11 +82,8 @@ class _ScenePainter extends CustomPainter {
     paintSun(canvas, s, Offset(w * fx, f - gap * up), r * scale, spread: spread);
     if (s.part == DayPart.night) {
       final star = _fill(s.sun);
-      for (final (x, y, sr) in const [
-        (.08, .56, 2.2), (.2, .6, 1.6), (.33, .54, 2.6), (.45, .59, 1.8), (.55, .5, 1.6), //
-        (.95, .28, 2.2), (.62, .3, 1.6), (.04, .3, 1.8),
-      ]) {
-        canvas.drawCircle(Offset(w * x, h * y), sr, star);
+      for (final (at, r) in starsIn(size)) {
+        canvas.drawCircle(at, r, star);
       }
     }
     canvas.drawPath(
@@ -162,7 +180,13 @@ class _ScenePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ScenePainter old) =>
-      old.s != s || old.ground != ground || old.gap != gap || old.spread != spread || old.scale != scale || old.small != small;
+      old.s != s ||
+      old.ground != ground ||
+      old.gap != gap ||
+      old.spread != spread ||
+      old.scale != scale ||
+      old.small != small ||
+      old.words != words;
 }
 
 Paint _fill(Color c) => Paint()..color = c;

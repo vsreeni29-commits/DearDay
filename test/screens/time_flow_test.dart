@@ -249,7 +249,7 @@ void main() {
 
   testWidgets('a plan that runs past midnight says so', (tester) async {
     final app = await open(tester, now: tuesday(21, 0), prepare: (db) => addTasks(db, [task('One', 90), task('Two', 60)], start: 1380));
-    expect(find.text('2 hr 30 min of work, done by Wednesday 1:30 am. 2 tasks run past midnight'), findsOneWidget);
+    expect(find.text('2 hr 30 min of work, done by Wednesday 1:30 am. 2 tasks end after midnight'), findsOneWidget);
     expect(find.text('Runs past midnight'), findsOneWidget);
     expect((await lines(app))['Two'], 'Wednesday, 12:30 to 1:30 am, 1 hr');
   });

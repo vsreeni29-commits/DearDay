@@ -180,7 +180,9 @@ class ActivityWide extends ConsumerWidget {
             if (view == HomeView.day && box.maxHeight > 640)
               Stack(
                 children: [
-                  Positioned.fill(child: SkyScene(sky: sky, ground: 4, gap: 96, spread: 2.4, scale: .8)),
+                  Positioned.fill(
+                    child: SkyScene(sky: sky, ground: 4, gap: 96, spread: 2.4, scale: .8, words: wordsEnd(context)),
+                  ),
                   Padding(padding: const EdgeInsets.only(bottom: 74), child: header()),
                 ],
               )
