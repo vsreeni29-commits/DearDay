@@ -219,6 +219,7 @@ The owner was not asked about these one by one. They are listed in the Step 3 de
 | Saving | 0.6 seconds after the last change, and at once on leaving the page or the app. A page with nothing on it is not kept |
 | Turning the tablet | The paper keeps its own width, so lines break at the same words and drawings stay beside them. A page drawn on the tablet can be moved sideways on the phone |
 | Moods | Twelve faces with names, or any other emoji |
+| Leaving | Done and Back both save first. If saving does not work, the page stays open and says so. Only the owner can give the last changes up |
 | Deleting | Asks first, then removes text, ink and emoji for good |
 
 ## 8. Superseded

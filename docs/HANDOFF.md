@@ -2,9 +2,9 @@
 
 **Date:** 30 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `f42e640`
+**Inspected source revision:** `690b8ad`
 **Latest owner request:** accepted Step 2 on 30 Dec 2026 and asked to go on to Step 3, Reflections. Their first answers are in `docs/DECISIONS.md` section 4d.
-**Last completed action:** the details of Step 3 are settled with the owner. Nothing of Step 3 is built yet. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`, the accepted Step 2 the ones from the full run of `f42e640`.
+**Last completed action:** Step 3 is built, tested here and pushed. Its GitHub run, the demo and the owner's answer are listed below. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`, the accepted Step 2 the ones from the full run of `f42e640`.
 
 ## Where each step stands
 
@@ -13,7 +13,7 @@
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
-| 3 Reflections | Not started, details settled | No | No | No |
+| 3 Reflections | Yes | Automated here, GitHub run of `690b8ad` still going | No | No |
 | 4 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -36,11 +36,12 @@ Flutter 3.50.4 stable (Dart 3.14.4) is needed and is not part of the repository.
 |---|---|
 | Get packages | `flutter pub get --enforce-lockfile` |
 | Check the code | `flutter analyze` |
-| All tests | `flutter test` |
+| All tests | `flutter test`, about 3 minutes. Not more than 3 test processes at once here, the compiler runs out of memory |
 | Screenshots | `flutter test -j 2 --dart-define=SHOTS=<folder> tool/shots` |
 | Database code after a table change | `dart run build_runner build` |
 | Browser preview with samples | `tool/build_preview.sh <folder>` |
 | App icon files | `python3 tool/build_icons.py` |
+| The parchment's pictures | `python3 tool/build_parchment.py` |
 | Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch |
 
 Without the owner's signing key the APK is a separate app called "Dear Day Test" (`com.dearday.dear_day.test`). With the four `DEAR_DAY_KEY...` settings it becomes "Dear Day" (`com.dearday.dear_day`).
@@ -49,6 +50,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `690b8ad` | `flutter analyze` and all 625 tests here. New for Step 3: ink, paper, time and undo rules, 400 random rounds with the eraser, the update from database versions 1 to 3, the pictures of the parchment without holes and with enough contrast at every size, writing by keyboard and pen, ink with pressure, the wrist before, during and after the pen, the eraser, undo of everything, saving that fails, leaving twice, turning the tablet, every Reflections page at 10 screen sizes with normal and double text | Pass. Tablet pictures held both ways looked at |
+| Same | Browser preview used by touch and with a simulated pen at 1400 by 990, 990 by 1400 and phone size: a reflection written, drawn on, given a mood and closed, no outside requests | Pass |
 | `f42e640` | `flutter analyze` and all 440 tests here. New for the corrections: the owner's example in minutes, 4,000 random days where nothing is lost, split or overlapping (120,000 more were tried once), starting now, all three answers when something is there, activities asked about and moved for one day, sliding with finger, pen and mouse, a press of 0.4 seconds, the page following at its edge, a touch that is broken off, nothing of the next day on a page, the update from database versions 1 and 2, room around the words of every button, and the window sizes tested as Windows | Pass. Tablet pictures held both ways looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a task slid above another, the question about an activity, a new task while something is on, no outside requests | Pass |
 | `f42e640`, also `b75ad5b` and `181a7fa` before it | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: the question when now is taken, "Next free slot", and a real long press and slide, with a finger on both phones and with the pen on the Android 16 tablet | Pass |
@@ -84,6 +87,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 - Found and corrected in Step 2: Activity and Time listened to the database with the same words, and the database library then gave both one shared signal, so an open page could miss its own changes. Each now names its tables (`AppDatabase.onChange`). Use that for every new module.
 - Found and corrected in the corrections to Step 2: on Windows, Flutter made buttons 40 to 44 high, below the 48 the project requires, also in Step 1. The tests missed it because the app keeps its look between the tests of one file. Windows sizes now have files of their own.
+- Found and corrected in Step 3: pressing a button twice before its page had closed also closed what lay under it and left an empty screen, on the writing page and on Step 2's form for unfinished tasks. Any new button that saves and then closes needs the same guard.
+- Found and corrected in Step 3: the side menu did not fit above the open keyboard on the tablet once it had three entries. It scrolls now.
 - The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite. The real APK and Windows app are built and tried out by GitHub Actions.
 - The cloud session's network does not allow the address GitHub serves finished files from, so the pictures taken on the emulators have not been looked at. The written results in the logs have.
 - By its published source, Android 10 saves which apps are used about every 20 minutes and at a normal shutdown. In one emulator run the power was cut before the first save after installing, and it held a reminder back. After a normal restart it did not. Android 16 never did. Opening the app should release the reminder, which was not tried.
