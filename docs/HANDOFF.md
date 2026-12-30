@@ -4,7 +4,7 @@
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `9b6ce3d`
 **Latest owner request:** Step 1 is accepted. Go on for the tablet first, and keep the phone and Windows versions working. The details of Step 2 are settled in `docs/DECISIONS.md` section 4b.
-**Last completed action:** Step 2 is built and passes all tests here. The private preview shows it. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
+**Last completed action:** Step 2 is built, passes every check here and on GitHub, and its demo was given on 30 Dec 2026. The owner's answer is awaited. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
 
 ## Where each step stands
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
-| 2 Time (PERT) | Yes | Automated here, all pass. GitHub run under way | No | No |
+| 2 Time (PERT) | Yes | Automated, all pass. Not yet on the owner's tablet | Yes, 30 Dec 2026 | No, waiting for the owner |
 | 3 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -50,6 +50,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `9b6ce3d` | `flutter analyze` and all 325 tests here: Step 1's own, the planning rules, the update of Step 1 data, every Time page at 10 screen sizes with normal and double text, dragging, ticking, midnight, leftovers, keyboard and pen in the minutes boxes, stars clear of the date | Pass. Pictures looked at |
 | Same | Browser preview used at phone and tablet size: a task added, ticked and planned again, no outside requests | Pass |
+| Same | GitHub, full run of `884c815` (same app code): tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: two tasks get times one after the other and keep them after the app was closed, the pen writes in the minutes boxes, a finger gets number keys there. The run of `3374a73` before it passed too | Pass |
 | `99e172e` | `flutter analyze` and all 134 tests here, 31 of them for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the changes |
 | `1a46952` | `flutter analyze` and all 165 tests here. New: a 7:5 tablet screen of 2800 by 1980 pixels at two display sizes held both ways, and no word cut in two on any tested screen, at normal and double text size | Pass. Pictures looked at |
 | Same | Everything on GitHub (`23963ae`): 165 tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with 16 pen strokes | Pass |
@@ -87,8 +88,9 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6.
+1. **Does the owner accept Step 2?** Asked with the demo on 30 Dec 2026. Their own tests on the tablet are part of the answer.
+2. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Finish the GitHub run of Step 2 (plan: `docs/superpowers/plans/2026-12-30-step-2-time.md`), show the demo, ask for acceptance of Step 2 and stop. Do not start Step 3.**
+**Wait for the owner's answer on Step 2. Correct what they report, with a test for each reported bug. Do not start Step 3 before they accept Step 2.**
