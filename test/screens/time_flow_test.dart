@@ -53,9 +53,9 @@ void main() {
       t.widgetList<Text>(find.descendant(of: key(field), matching: find.byType(Text))).last.data!.replaceAll('\u00a0', ' ');
 
   /// Presses on a card of the plan for a second, and slides it there in small steps.
-  Future<TestGesture> lift(App app, Finder card, Offset to, {PointerDeviceKind kind = PointerDeviceKind.touch}) async {
+  Future<TestGesture> lift(App app, Finder card, Offset to, {PointerDeviceKind kind = PointerDeviceKind.touch, int hold = 1000}) async {
     final t = app.tester, from = t.getCenter(card), hand = await t.startGesture(from, kind: kind);
-    await t.pump(const Duration(seconds: 1));
+    await t.pump(Duration(milliseconds: hold));
     for (var i = 1; i <= 20; i++) {
       await hand.moveTo(Offset.lerp(from, to, i / 20)!);
       await t.pump(const Duration(milliseconds: 16));
@@ -491,6 +491,34 @@ void main() {
       await app.settle();
       expect(await lines(app), {'B': '12:00 to 12:30 pm, 30 min', 'A': '12:30 to 12:45 pm, 15 min'});
       expect(key('slide-mark'), findsNothing);
+    });
+  }
+
+  // On the Android 16 emulator the system's own drag did nothing, because the app waited longer than the system does.
+  for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.stylus]) {
+    testWidgets('a press of 0.4 seconds is long enough to slide, ${kind.name}', (tester) async {
+      final app = await open(tester, prepare: (db) => addTasks(db, [task('A', 15), task('B', 30)], start: 720));
+      final [a, b] = await on(app, tue);
+      final hand = await lift(app, card(b.id), upper(tester, a.id), kind: kind, hold: 410);
+      await hand.up();
+      await app.settle();
+      expect([for (final t in await on(app, tue)) t.name], ['B', 'A'], reason: 'in the plan');
+      final up = -tester.getSize(key('open-${a.id}')).height * 1.6;
+      final row = find.descendant(of: key('open-${a.id}'), matching: find.text('A'));
+      final again = await lift(app, row, tester.getCenter(row) + Offset(0, up), kind: kind, hold: 410);
+      await again.up();
+      await app.settle();
+      expect([for (final t in await on(app, tue)) t.name], ['A', 'B'], reason: 'in the list');
+    });
+    testWidgets('a quick swipe over the plan scrolls and lifts nothing, ${kind.name}', (tester) async {
+      final app = await open(tester, prepare: (db) => addTasks(db, [for (var i = 0; i < 12; i++) task('T$i', 60)], start: 600));
+      final before = await on(app, tue), at = tester.getCenter(card(before[1].id));
+      final hand = await lift(app, card(before[1].id), at - const Offset(0, 90), kind: kind, hold: 250);
+      expect(key('slide-mark'), findsNothing);
+      expect(tester.getCenter(card(before[1].id)).dy, lessThan(at.dy - 60));
+      await hand.up();
+      await app.settle();
+      expect([for (final t in await on(app, tue)) t.name], [for (final t in before) t.name]);
     });
   }
 

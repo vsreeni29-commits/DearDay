@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show DelayedMultiDragGestureRecognizer, MultiDragGestureRecognizer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -239,7 +240,7 @@ class _TaskRow extends ConsumerWidget {
                 else
                   const SizedBox(width: 12),
                 Expanded(
-                  child: index == null ? words : ReorderableDelayedDragStartListener(index: index!, child: words),
+                  child: index == null ? words : _LongPressToDrag(index: index!, child: words),
                 ),
                 const SizedBox(width: 6),
                 TickButton(
@@ -258,4 +259,11 @@ class _TaskRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Lifts a row of the list after [longPress].
+class _LongPressToDrag extends ReorderableDragStartListener {
+  const _LongPressToDrag({required super.index, required super.child});
+  @override
+  MultiDragGestureRecognizer createRecognizer() => DelayedMultiDragGestureRecognizer(debugOwner: this, delay: longPress);
 }

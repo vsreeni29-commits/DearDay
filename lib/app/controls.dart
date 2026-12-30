@@ -527,6 +527,10 @@ Future<Day?> pickDay(BuildContext context, Day day, {Day? first}) async {
   return d == null ? null : Day.of(d);
 }
 
+/// How long to press before something is lifted. Flutter waits 0.5 seconds, but Android 16 already calls 0.4 a long press.
+/// Someone who then moves on would scroll the page instead.
+const longPress = Duration(milliseconds: 400);
+
 /// Two fields beside each other, or below each other when the text is large.
 class Pair extends StatelessWidget {
   const Pair(this.a, this.b, {super.key});

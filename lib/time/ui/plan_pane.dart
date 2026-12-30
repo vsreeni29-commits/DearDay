@@ -202,6 +202,7 @@ class _PlanPaneState extends ConsumerState<PlanPane> {
           key: ValueKey('slide-${t.id}'),
           data: t.id,
           maxSimultaneousDrags: 1,
+          delay: longPress,
           onDragStarted: () => _started(t.id),
           onDragUpdate: (d) => _slideTo(d.globalPosition, t.id),
           onDragEnd: (_) => _ended(t.id),

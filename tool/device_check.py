@@ -432,8 +432,10 @@ def slide_photos_up(before, how):
     _, _, l, t, r, b = expect(card('Photos'))
     _, _, _, top, _, bottom = expect(card('Report'))
     x = (l + r) // 2
-    # Slowly: Android begins to move after its own idea of a long press, which can be shorter than the app's.
-    shell(f'input {how} draganddrop {x} {(t + b) // 2} {x} {top + (bottom - top) // 6} 3000')
+    # Android presses for as long as it calls a long press, then jumps to where a steady movement would be by then.
+    # In 8 seconds that is less than a wobble. In 3 seconds it is a scroll.
+    print('    long press here:', shell('settings get secure long_press_timeout'), 'ms')
+    shell(f'input {how} draganddrop {x} {(t + b) // 2} {x} {top + (bottom - top) // 6} 8000')
     time.sleep(2)
     start, now = before['Report'][0], plan_times()
     if now != {'Report': (start + 10, start + 45), 'Photos': (start, start + 10)}:
@@ -461,6 +463,7 @@ def plan_tasks():
 
 
 def slide_with_the_pen():
+    shell(f'am force-stop {APP}')  # the strokes before left a form open
     shell('settings put system user_rotation 0')
     time.sleep(4)
     slide_photos_up(plan_two_tasks(), 'stylus')

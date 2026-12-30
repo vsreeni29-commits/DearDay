@@ -110,6 +110,8 @@ Future<App> startApp(
   await tester.runAsync(loadFonts);
   final view = tester.view;
   view.devicePixelRatio = pixelRatio;
+  // How far a finger or pen may wobble before Android takes it for scrolling. Without this the tests allow more than twice as much.
+  view.gestureSettings = ui.GestureSettings(physicalTouchSlop: 8 * pixelRatio);
   view.physicalSize = size * pixelRatio;
   view.padding = FakeViewPadding(top: padding.top * pixelRatio, bottom: padding.bottom * pixelRatio);
   view.viewPadding = view.padding;
