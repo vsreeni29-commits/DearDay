@@ -97,7 +97,7 @@ void timeLayoutTests(Map<String, Size> sizes) {
           if (both > 1) break;
         }
         handle.dispose();
-      });
+      }, variant: platformOf(name));
 
       testWidgets('$name, text x$scale: task form, task sheet, unfinished tasks and settings', (tester) async {
         final handle = tester.ensureSemantics();
@@ -137,7 +137,7 @@ void timeLayoutTests(Map<String, Size> sizes) {
         expect(find.text('Really took'), findsOneWidget);
         await check(tester);
         handle.dispose();
-      });
+      }, variant: platformOf(name));
 
       testWidgets('$name, text x$scale: what is there already, an activity in the way, and a task that does not fit', (tester) async {
         final handle = tester.ensureSemantics();
@@ -167,7 +167,7 @@ void timeLayoutTests(Map<String, Size> sizes) {
         await bring(app, find.text('Does not fit today'));
         await check(tester);
         handle.dispose();
-      });
+      }, variant: platformOf(name));
 
       testWidgets('$name, text x$scale: an empty day, a task that fits nowhere and one past midnight', (tester) async {
         final handle = tester.ensureSemantics();
@@ -193,7 +193,7 @@ void timeLayoutTests(Map<String, Size> sizes) {
           }
         }
         handle.dispose();
-      });
+      }, variant: platformOf(name));
     }
   }
 }

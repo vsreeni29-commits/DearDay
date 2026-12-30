@@ -191,6 +191,9 @@ ThemeData themeFor(Sky s) {
   );
   return ThemeData(
     colorScheme: scheme,
+    // On Windows, Flutter would make buttons smaller than 48 by itself.
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     fontFamily: 'Anek',
     fontFamilyFallback: const ['Emoji'],
     scaffoldBackgroundColor: s.ground,

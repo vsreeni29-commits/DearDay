@@ -150,7 +150,7 @@ void layoutTests(Map<String, Size> sizes) {
           await check(tester);
         }
         handle.dispose();
-      });
+      }, variant: platformOf(name));
 
       testWidgets('$name, text x$scale: forms and settings', (tester) async {
         final handle = tester.ensureSemantics();
@@ -173,7 +173,7 @@ void layoutTests(Map<String, Size> sizes) {
         await app.tap(wide ? 'rail-Settings' : find.byTooltip('Settings'));
         await check(tester);
         handle.dispose();
-      });
+      }, variant: platformOf(name));
     }
   }
 }

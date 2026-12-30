@@ -16,6 +16,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The windows are tested as Windows, where Flutter makes controls smaller by itself unless it is told not to.
+TargetPlatformVariant platformOf(String size) =>
+    TargetPlatformVariant.only(windows.containsKey(size) ? TargetPlatform.windows : TargetPlatform.android);
+
 const phone = Size(390, 844),
     smallPhone = Size(360, 640),
     tablet = Size(1180, 820),
@@ -27,6 +31,7 @@ const phone = Size(390, 844),
     ),
     squareTabletZoomed = Size(1120, 792),
     desktop = Size(1440, 900);
+const windows = {'desktop': desktop, 'small window': Size(900, 600)};
 
 /// Tuesday 29 December 2026, the day in the approved samples.
 DateTime tuesday(int hour, int minute) => DateTime(2026, 12, 29, hour, minute);
