@@ -161,16 +161,35 @@ The owner was not asked about these one by one. They are listed in the Step 2 de
 |---|---|
 | Estimate | Rounded up to a whole minute. The form shows the sum it comes from |
 | The three times | Each from 1 minute to 24 hours, in the order optimistic, most likely, pessimistic. Otherwise the task cannot be saved and the form says why. "1:30" is read as 90 minutes |
-| When a new list starts | At the next quarter hour for today, at 9:00 am for another day. It can be changed at any time |
+| When a new list starts | At the current minute for today, at 9:00 am for another day. It can be changed at any time |
 | Break | Kept between two tasks, not between a task and an activity |
 | Working around activities | Skipped activities leave their time free |
-| Work that does not fit in the day | Tasks may move into the next day, until the Morning two days later. One that fits nowhere is listed with the length it needs |
+| Work that does not fit in the day | Listed above the plan under "Does not fit today" with a button for the next day. The box shows the first two and how many more there are |
 | Running straight through | A task that falls together with an activity says which one |
 | Ticking | Moves nothing. Finished tasks go to the bottom of the list and keep their place in the plan |
 | Unfinished tasks | Offered on today's page. "Choose" shows them all. The ones not brought stay on their day and are not offered again |
 | Tablet, both ways | Start time, break, switches and tasks on the left, the plan on the right, opened at the current moment |
 | Phone | Two views, Tasks and Plan. The settings are behind one button. Activity and Time are tabs at the bottom |
 | Boxes for minutes | A finger gets number keys. The pen gets an ordinary text field, because Google does not say that handwriting works in number fields. A newly written number replaces the old one |
+
+Choices made while building the corrections of section 4c, also not asked one by one:
+
+| Area | What was built |
+|---|---|
+| A new task on another day | Suggests the first free time after the first tasks of that day |
+| Now is a break between two tasks | The new task starts after the break, without a question |
+| "Pick a time" onto something | The same question comes again for that time |
+| Sliding | Works with a finger, the pen and a mouse, in the plan and in the list. The lifted task shows the time it would get. The page follows at its upper and lower edge. Letting go outside the plan changes nothing |
+| Slid above another task | Takes exactly that start, also when it has already passed |
+| Slid onto free time | Starts where the free time starts, or now if that is later |
+| Slid to just above an activity | Goes into the free time before the activity |
+| Slid down within tasks that follow each other without a gap | The group keeps its start and the others move up |
+| Finished tasks | Never move, and cannot be slid |
+| An activity in the way | The question names the time it would get. When it then meets another activity, that one is asked about as well. A note says so when an activity could not move after all |
+| Removing a task | Leaves its time free |
+| Changing a task, and "Plan the rest from now" | Go around activities and do not ask to move them |
+| Where the plan begins | At the first task, so earlier activities are not on it. An activity of the evening before is only there if it runs past this Morning |
+| Without sliding | A screen reader gets "Move up" and "Move down" for each task |
 
 ## 8. Superseded
 

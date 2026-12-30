@@ -2,9 +2,9 @@
 
 **Date:** 30 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `9b6ce3d`
+**Inspected source revision:** `9322914`
 **Latest owner request:** correct Step 2 as listed in `docs/DECISIONS.md` section 4c. Tablet first, and keep the phone and Windows versions working.
-**Last completed action:** Step 2 is built, passes every check here and on GitHub, and its demo was given on 30 Dec 2026. The owner tried it and asked for corrections, which are not built yet. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
+**Last completed action:** the corrections of section 4c are built, pass every check here, and are in the private preview. The full GitHub run of `9322914` was started and its device results are not in yet. The demo has not been given again. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
 
 ## Where each step stands
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
-| 2 Time (PERT) | Yes | Automated, all pass. Not yet on the owner's tablet | Yes, 30 Dec 2026 | No, corrections asked for on 30 Dec 2026 |
+| 2 Time (PERT) | Yes, with the corrections | Automated here, all pass. GitHub run open | Before the corrections, 30 Dec 2026 | No, corrections asked for on 30 Dec 2026 |
 | 3 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -48,6 +48,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `9322914` | `flutter analyze` and all 436 tests here. New: the owner's example in minutes, 4,000 random days where nothing is lost, split or overlapping (120,000 more were tried once), starting now, all three answers when something is there, activities asked about and moved for one day, sliding with finger, pen and mouse, the page following at its edge, a touch that is broken off, nothing of the next day on a page, the update from database versions 1 and 2 | Pass. Tablet pictures held both ways looked at |
+| Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a task slid above another, the question about an activity, a new task while something is on, no outside requests | Pass |
 | `9b6ce3d` | `flutter analyze` and all 325 tests here: Step 1's own, the planning rules, the update of Step 1 data, every Time page at 10 screen sizes with normal and double text, dragging, ticking, midnight, leftovers, keyboard and pen in the minutes boxes, stars clear of the date | Pass. Pictures looked at |
 | Same | Browser preview used at phone and tablet size: a task added, ticked and planned again, no outside requests | Pass |
 | Same | GitHub, full run of `884c815` (same app code): tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: two tasks get times one after the other and keep them after the app was closed, the pen writes in the minutes boxes, a finger gets number keys there. The run of `3374a73` before it passed too | Pass |
@@ -92,4 +94,4 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Build the corrections in `docs/DECISIONS.md` section 4c, with a test for each, then show the demo again. Do not start Step 3 before the owner accepts Step 2.**
+**Read the GitHub run of `9322914`. Correct what fails. Then show the demo of Step 2 again and ask for its acceptance. Do not start Step 3 before the owner accepts Step 2.**
