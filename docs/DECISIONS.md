@@ -12,10 +12,13 @@ Evidence labels: **commit** means it is recorded in the plan at that commit. **o
 | 2026-12-29 | Architecture and the staged plan, with corrections D1 to D8 | commit `b22eaeb` | Accepting any future build, a public release, or a Git push |
 | 2026-12-29 | Step 0: design choice and the private preview, including stylus pressure on the owner's tablet | commit `bfab34a` | Step 1 or later |
 | 2026-12-29 | Building Step 1, and committing and pushing Step 1 work to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Accepting Step 1, merging, force-pushing, releasing, or pushing after Step 1 ends |
+| 2026-12-30 | **Step 1, Activity Tracker, accepted.** "I approve. The step one, the activity tracker. Yeah, you have fixed everything as I asked" | owner answer | Accepting Step 2 or later, merging, or a release |
 
 **Working agreement (2026-12-29, owner answer):** never assume. Ask when something is unclear or forgotten. When earlier context has been lost or a new session starts, tell the owner, say what is missing, and give them text to paste.
 
-Steps 1 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
+Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
+
+**The owner's device (2026-12-30, owner answer):** a OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16, which is Android 16. "We are purely developing it for" this tablet. The owner asked for this to be recorded here. Whether the phone and Windows versions continue is open question 2 in section 6.
 
 ## 2. The eight confirmed answers (2026-12-29, commit `b22eaeb`, clarified by the owner the same day)
 
@@ -40,7 +43,7 @@ Steps 1 to 7: no acceptance has been given. Silence, a session reset, a general 
 - **Look:** "Sky through the day". Phone uses Look A (Horizon), with navigation at the bottom. Tablet and Windows use Look B (One long sky, all four periods side by side), with navigation at the side.
 - **Stylus only:** once a stylus is in use, only the stylus writes. A wrist or finger leaves no mark, even when the wrist lands just before the nib. Reason: on the first test page the owner's wrist left marks while writing.
 - **Handwriting to text:** handwriting becomes real text in the app's own font, on the device. Timing and the fate of the original ink are open (section 6).
-- **The stylus writes everywhere:** wherever something can be typed, in every module, it can be written with the stylus and becomes ordinary text, as in the tablet's other apps. Owner's request after testing Step 1, 2026-12-29. This settles short fields. The two open questions in section 6 are only about the larger writing pages of Reflections.
+- **The stylus writes everywhere:** wherever something can be typed, in every module, it can be written with the stylus and becomes ordinary text, as in the tablet's other apps. Owner's request after testing Step 1, 2026-12-29. This settles short fields. Open questions 3 and 4 in section 6 are only about the larger writing pages of Reflections.
 
 ## 4. Step 1 choices, Activity Tracker (2026-12-29, owner answers)
 
@@ -92,16 +95,20 @@ Sources, best first:
 
 1. How should the Android signing key be created and handed over? Deferred by the owner on 2026-12-29. The plan says the owner stores it in the repository's secrets.
 
+**Before Step 2 is built**
+
+2. The plan names an Android phone, an Android tablet and Windows. On 2026-12-30 the owner said the app is purely for the tablet. Do the phone and Windows versions continue?
+
 **Before Step 3 is built** (writing pages in Reflections. Ordinary fields already turn handwriting into text)
 
-2. When should handwriting convert to text?
-3. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
+3. When should handwriting convert to text?
+4. What should happen to the original ink afterwards? Until this is answered, ink must never be lost irreversibly.
 
 **Later steps:** salary and due-date timing cases (Step 4), and the choice of on-device food photo model from measured results (Step 6).
 
-## 7. Choices made while building Step 1, not yet reviewed by the owner
+## 7. Choices made while building Step 1
 
-The owner was not asked about these. They are listed in the Step 1 demo and can still change.
+The owner was not asked about these one by one. They were part of the version the owner accepted on 2026-12-30, and can still change if the owner asks.
 
 | Area | What was built |
 |---|---|
@@ -130,4 +137,4 @@ The owner was not asked about these. They are listed in the Step 1 demo and can 
 | Backup import merges devices | D7, replace only |
 | Card bill payment described only as a transfer | D2 |
 | One single look for all devices | Look A on phone, Look B on tablet and Windows |
-| "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 3 |
+| "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 4 |

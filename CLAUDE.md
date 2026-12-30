@@ -2,6 +2,8 @@
 
 A bright, private, on-device app for planning the day, reflecting, tracking money and goals, and logging food. Android phone, Android tablet with stylus, and Windows. Built with Flutter, Riverpod and Drift/SQLite.
 
+**Main device:** the owner's OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16 (Android 16). Build and check every step for it first: 12.1 inch, 2800 by 1980 pixels, 7:5, held both ways. Do not ask for the model or version again.
+
 Current state, imported on every start:
 
 @docs/HANDOFF.md
@@ -17,7 +19,7 @@ Records can be out of date. Compare them with Git and the files before acting. A
 ## Approval gates
 
 - One step at a time. Only the owner's explicit acceptance of a step opens the next one. Never infer acceptance from silence, a reset, "continue", a demo or passing checks.
-- The plan, D1 to D8 and Step 0 are approved. Do not ask for them again.
+- The plan, D1 to D8, Step 0 and Step 1 are approved. Do not ask for them again.
 - Ask before committing or pushing, before any release, and before anything destructive. Never force-push, merge, reset, stash or wipe the owner's work.
 - Do not guess. Ask short multiple-choice questions, only for real gaps.
 - When earlier context was summarized or a new session starts, tell the owner, say what is missing or uncertain, and give them the resume text to paste.
