@@ -126,6 +126,10 @@ void reflectLayoutTests(Map<String, Size> sizes) {
         await app.tap('tool-ink');
         await check(tester);
         final tray = tester.getRect(find.byType(ToolTray));
+        final lines = {
+          for (final name in ['undo', 'redo', 'emoji', 'delete']) tester.getTopLeft(find.byKey(ValueKey('tool-$name'))).dy,
+        };
+        expect(lines, hasLength(1), reason: 'undo, redo, emoji and delete stand together');
         expect((Offset.zero & size).contains(tray.topLeft) && (Offset.zero & size).contains(tray.bottomRight), isTrue, reason: '$tray');
         handle.dispose();
       }, variant: platformOf(name));

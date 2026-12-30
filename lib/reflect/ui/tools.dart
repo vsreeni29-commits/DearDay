@@ -175,10 +175,17 @@ class ToolTray extends StatelessWidget {
                   on: finger,
                 ),
             for (final t in Tool.values) named(t),
-            button('undo', 'Undo', Icons.undo_rounded, onUndo),
-            button('redo', 'Redo', Icons.redo_rounded, onRedo),
-            button('emoji', 'Emoji in the text', Icons.emoji_emotions_outlined, onEmoji),
-            button('delete', 'Delete this reflection', Icons.delete_outline_rounded, onDelete),
+            // Together on one line, so none of them is left over alone.
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                button('undo', 'Undo', Icons.undo_rounded, onUndo),
+                button('redo', 'Redo', Icons.redo_rounded, onRedo),
+                button('emoji', 'Emoji in the text', Icons.emoji_emotions_outlined, onEmoji),
+                button('delete', 'Delete this reflection', Icons.delete_outline_rounded, onDelete),
+              ],
+            ),
           ],
         ),
       ),
