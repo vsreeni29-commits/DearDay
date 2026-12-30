@@ -30,7 +30,7 @@ class PageModel extends ChangeNotifier {
   final History<Content> _history;
   Timer? _saveSoon, _typing;
   int _typed = 0;
-  bool _changed = false, _closed = false, _deleted = false;
+  bool _changed = false, _closed = false, _deleted = false, _failed = false;
   Future<void> _saving = Future.value();
 
   /// Lines of ink from a finger that may turn out to be a wrist.
@@ -39,6 +39,9 @@ class PageModel extends ChangeNotifier {
   Content get now => _history.now;
   Span get span => _of.span;
   double get paper => _of.paper;
+
+  /// Whether the last try to save did not work, so leaving would lose something.
+  bool get failed => _failed;
   bool get canUndo => _history.canUndo;
   bool get canRedo => _history.canRedo;
   Reflection get reflection => _of.copyWith(text: now.text, strokes: now.strokes, mood: now.mood, reactions: now.reactions);
@@ -129,11 +132,19 @@ class PageModel extends ChangeNotifier {
     return _saving = _saving.then((_) async {
       try {
         await (r.isEmpty ? remove(r.id) : save(r));
+        _setFailed(false);
       } catch (e) {
         _changed = true;
+        _setFailed(true);
         onProblem?.call(e);
       }
     });
+  }
+
+  void _setFailed(bool failed) {
+    if (failed == _failed) return;
+    _failed = failed;
+    if (!_closed) notifyListeners();
   }
 
   Future<void> delete() {

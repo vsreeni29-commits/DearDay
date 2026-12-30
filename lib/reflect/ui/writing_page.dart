@@ -100,6 +100,7 @@ class _WritingPageState extends ConsumerState<WritingPage> {
         if (away != _away) setState(() => _away = away);
       });
     }
+    _focus.addListener(() => _focus.hasFocus ? null : _fillLater());
     PenFirst.wanted = true;
   }
 
@@ -148,7 +149,8 @@ class _WritingPageState extends ConsumerState<WritingPage> {
     if (!mounted) return;
     final now = _text.value, full = _filled(now.text);
     if (full == now.text || now.selection.end > full.length) return;
-    if (now.composing.isValid && !now.composing.isCollapsed) return _fillLater();
+    // A word that is not finished yet. The next change or the end of typing comes back here.
+    if (_focus.hasFocus && now.composing.isValid && !now.composing.isCollapsed) return;
     _text.value = now.copyWith(text: full);
   }
 
@@ -192,6 +194,22 @@ class _WritingPageState extends ConsumerState<WritingPage> {
       selection: TextSelection.collapsed(offset: from + e.length),
     );
     model.type(_text.text);
+  }
+
+  /// Stays on the page when it cannot be saved, unless the owner gives it up.
+  Future<void> _leave() async {
+    await model.saveNow();
+    if (!mounted) return;
+    if (model.failed) {
+      final yes = await askChoice(
+        context,
+        title: 'This page is not saved',
+        body: 'Saving did not work. Check that the device has free space, then press Done again.',
+        answers: {true: 'Leave and lose the last changes'},
+      );
+      if (yes != true || !mounted) return;
+    }
+    Navigator.of(context).pop();
   }
 
   Future<void> _delete() async {
@@ -279,67 +297,76 @@ class _WritingPageState extends ConsumerState<WritingPage> {
       ),
     );
 
-    return CallbackShortcuts(
-      bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true): model.undo,
-        const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): model.redo,
-        const SingleActivator(LogicalKeyboardKey.keyY, control: true): model.redo,
-      },
-      child: Focus(
-        autofocus: !_typesAtOnce,
-        child: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            systemNavigationBarColor: Colors.transparent,
-            statusBarIconBrightness: sky.onSky == Colors.white ? Brightness.light : Brightness.dark,
-          ),
-          child: Scaffold(
-            backgroundColor: sky.sky,
-            body: Stack(
-              children: [
-                Positioned.fill(child: _Backdrop(sky: sky)),
-                Listener(
-                  onPointerDown: _pen,
-                  onPointerHover: _pen,
-                  child: SafeArea(
-                    bottom: false,
-                    child: LayoutBuilder(
-                      builder: (context, box) => ScrollConfiguration(
-                        // The pen only writes, and a mouse chooses text. Both would move the page otherwise.
-                        behavior: ScrollConfiguration.of(context)
-                            .copyWith(dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.trackpad}),
-                        child: SingleChildScrollView(
-                          key: const ValueKey('page'),
-                          controller: _scroll,
+    return PopScope(
+      canPop: !model.failed,
+      onPopInvokedWithResult: (left, _) => left ? null : _leave(),
+      child: CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyZ, control: true): model.undo,
+          const SingleActivator(LogicalKeyboardKey.keyZ, control: true, shift: true): model.redo,
+          const SingleActivator(LogicalKeyboardKey.keyY, control: true): model.redo,
+        },
+        child: Focus(
+          autofocus: !_typesAtOnce,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              systemNavigationBarColor: Colors.transparent,
+              statusBarIconBrightness: sky.onSky == Colors.white ? Brightness.light : Brightness.dark,
+            ),
+            child: Scaffold(
+              backgroundColor: sky.sky,
+              body: Stack(
+                children: [
+                  Positioned.fill(child: _Backdrop(sky: sky)),
+                  Listener(
+                    onPointerDown: _pen,
+                    onPointerHover: _pen,
+                    child: SafeArea(
+                      bottom: false,
+                      child: LayoutBuilder(
+                        builder: (context, box) => ScrollConfiguration(
+                          // The pen only writes, and a mouse chooses text. Both would move the page otherwise.
+                          behavior: ScrollConfiguration.of(context)
+                              .copyWith(dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.trackpad}),
                           child: SingleChildScrollView(
-                            controller: _sideways,
-                            scrollDirection: Axis.horizontal,
-                            child: Parchment(
-                              scale: wide ? 1 : .55,
-                              child: CustomPaint(
-                                painter: _MarginLine(margin, from: wide ? 34 : head - 6),
-                                child: Container(
-                                  width: sheet,
-                                  constraints: BoxConstraints(minHeight: box.maxHeight),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Container(
-                                        height: head,
-                                        alignment: Alignment.topLeft,
-                                        child: SizedBox(
-                                          width: across,
-                                          child: _head(
-                                            context,
-                                            wide: wide,
-                                            left: math.max(margin, wide ? 84 : 66),
-                                            gap: math.max(6, (textLeft(paper) - marginAt(paper)) * scale),
-                                          ),
+                            key: const ValueKey('page'),
+                            controller: _scroll,
+                            child: SingleChildScrollView(
+                              controller: _sideways,
+                              scrollDirection: Axis.horizontal,
+                              child: Parchment(
+                                scale: wide ? 1 : .55,
+                                child: CustomPaint(
+                                  painter: _MarginLine(margin, from: wide ? 34 : head - 6),
+                                  child: Container(
+                                    width: sheet,
+                                    constraints: BoxConstraints(minHeight: box.maxHeight),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        // What is left over goes above the reactions, so the lines never move.
+                                        Column(
+                                          children: [
+                                            Container(
+                                              height: head,
+                                              alignment: Alignment.topLeft,
+                                              child: SizedBox(
+                                                width: across,
+                                                child: _head(
+                                                  context,
+                                                  wide: wide,
+                                                  left: math.max(margin, wide ? 84 : 66),
+                                                  gap: math.max(6, (textLeft(paper) - marginAt(paper)) * scale),
+                                                ),
+                                              ),
+                                            ),
+                                            Listener(onPointerDown: (_) => _open ? setState(() => _open = false) : null, child: page),
+                                          ],
                                         ),
-                                      ),
-                                      Listener(onPointerDown: (_) => _open ? setState(() => _open = false) : null, child: page),
-                                      _foot(wide: wide, left: margin + (wide ? 22 : 10), height: foot),
-                                    ],
+                                        _foot(wide: wide, left: margin + (wide ? 22 : 10), height: foot),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -349,20 +376,20 @@ class _WritingPageState extends ConsumerState<WritingPage> {
                       ),
                     ),
                   ),
-                ),
-                if (_away)
+                  if (_away)
+                    Positioned(
+                      top: media.padding.top + 10,
+                      right: 12 + media.padding.right,
+                      child: RoundButton(icon: Icons.check_rounded, label: 'Done', sky: sky, onTap: _leave),
+                    ),
                   Positioned(
-                    top: media.padding.top + 10,
+                    left: 12 + media.padding.left,
                     right: 12 + media.padding.right,
-                    child: RoundButton(icon: Icons.check_rounded, label: 'Done', sky: sky, onTap: () => Navigator.of(context).maybePop()),
+                    bottom: 14 + (media.viewInsets.bottom > 0 ? 0 : media.padding.bottom),
+                    child: _toolCorner(sky),
                   ),
-                Positioned(
-                  left: 12 + media.padding.left,
-                  right: 12 + media.padding.right,
-                  bottom: 14 + (media.viewInsets.bottom > 0 ? 0 : media.padding.bottom),
-                  child: _toolCorner(sky),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -487,18 +514,12 @@ class _WritingPageState extends ConsumerState<WritingPage> {
               key: const ValueKey('done'),
               label: 'Done',
               icon: Icons.check_rounded,
-              onTap: () => Navigator.of(context).maybePop(),
+              onTap: _leave,
               fill: sky.deep,
               ink: Colors.white,
             )
           else
-            RoundButton(
-              key: const ValueKey('done'),
-              icon: Icons.check_rounded,
-              label: 'Done',
-              sky: sky,
-              onTap: () => Navigator.of(context).maybePop(),
-            ),
+            RoundButton(key: const ValueKey('done'), icon: Icons.check_rounded, label: 'Done', sky: sky, onTap: _leave),
         ],
       ),
     );

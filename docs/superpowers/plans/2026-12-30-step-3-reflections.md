@@ -53,12 +53,12 @@ Points are stored in tenths of a unit as differences, with the pressure in one b
 
 ## Tasks
 
-- [ ] **1. Rules** (`lib/reflect/rules/`): `ink.dart` (points, packing, thinning, erasing, outline), `paper.dart` (width, lines, filling and trimming the text), `span.dart` (stretches of time), `history.dart` (undo). Tests: packing and unpacking random strokes, erasing keeps everything outside the eraser, every point of a stroke is inked, the same line breaks both ways, early morning, past midnight, undo of mixed changes.
-- [ ] **2. Storage** (`lib/core/db/database.dart`, `lib/reflect/store.dart`, `lib/core/backup.dart`): tables, version 4, update from versions 1 to 3, backups of versions 1 to 3, a kept version 4 file. Tests: only new strokes are written, removed ones go, undo brings the same ones back, removing a reflection removes its ink, an import keeps the ink.
-- [ ] **3. Parchment** (`tool/build_parchment.py`, `assets/parchment/`, `lib/reflect/ui/parchment.dart`): sample A as a paper that fits any size. Tests: contrast of the text and every ink against the darkest spots of the paper.
-- [ ] **4. The page** (`lib/reflect/ui/`): text, ink, tools, mood, reactions, time.
-- [ ] **5. The Reflect tab:** the four parts of the day with small parchments on the tablet, two by two when upright, a list on the phone.
-- [ ] **6. Screen tests** at every size of Steps 1 and 2, at normal and 2x text, plus flow, stylus, wrist, keyboard and turning the tablet.
+- [x] **1. Rules** (`lib/reflect/rules/`): `ink.dart` (points, packing, thinning, erasing, outline), `paper.dart` (width, lines, filling and trimming the text), `span.dart` (stretches of time), `history.dart` (undo). Tests: packing and unpacking random strokes, erasing keeps everything outside the eraser, every point of a stroke is inked, the same line breaks both ways, early morning, past midnight, undo of mixed changes.
+- [x] **2. Storage** (`lib/core/db/database.dart`, `lib/reflect/store.dart`, `lib/core/backup.dart`): tables, version 4, update from versions 1 to 3, backups of versions 1 to 3, a kept version 4 file. Tests: only new strokes are written, removed ones go, undo brings the same ones back, removing a reflection removes its ink, an import keeps the ink.
+- [x] **3. Parchment** (`tool/build_parchment.py`, `assets/parchment/`, `lib/reflect/ui/parchment.dart`): sample A as a paper that fits any size. Tests: contrast of the text and every ink against the darkest spots of the paper.
+- [x] **4. The page** (`lib/reflect/ui/`): text, ink, tools, mood, reactions, time.
+- [x] **5. The Reflect tab:** the four parts of the day with small parchments on the tablet, two by two when upright, a list on the phone.
+- [x] **6. Screen tests** at every size of Steps 1 and 2, at normal and 2x text, plus flow, stylus, wrist, keyboard and turning the tablet.
 - [ ] **7. GitHub Actions:** the emulator check writes on the page with the keyboard and with the pen in both ways, closes the app by force, and finds everything again.
 - [ ] **8. Demo:** tablet pictures held both ways, private preview, test APK, checklist. Stop.
 

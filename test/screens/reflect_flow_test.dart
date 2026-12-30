@@ -250,9 +250,22 @@ void main() {
     await app.settle();
     expect(find.textContaining('could not be saved'), findsOneWidget);
     expect(find.textContaining('Do not lose this'), findsOneWidget);
+    // Neither Done nor Back loses it without asking.
+    await app.tap('done');
+    expect(find.text('This page is not saved'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    expect(find.text('This page is not saved'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    expect(find.byType(WritingPage), findsOneWidget);
     await tester.runAsync(() => app.db.customStatement('ALTER TABLE gone RENAME TO reflections'));
     await tester.enterText(words, 'Do not lose this!');
     await tester.pump(const Duration(milliseconds: 700));
     expect((await saved(app)).single.text, 'Do not lose this!');
+    await done(app);
+    expect(find.byType(WritingPage), findsNothing);
   }, variant: android);
 }

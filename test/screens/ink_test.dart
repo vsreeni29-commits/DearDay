@@ -60,6 +60,22 @@ void main() {
     }, variant: android);
   }
 
+  testWidgets('the paper never moves under the pen while the page grows', (tester) async {
+    for (final size in [squareTablet, squareTablet.flipped, squareTabletZoomed, phone]) {
+      final app = await open(tester, size: size);
+      final top = tester.getTopLeft(ink);
+      await app.type('words', 'One line');
+      expect(tester.getTopLeft(ink), top, reason: '$size, after typing');
+      await app.tap('tools');
+      await app.tap('tool-ink');
+      expect(tester.getTopLeft(ink), top, reason: '$size, with the tools open');
+      await drag(tester, Offset(size.width / 2, size.height * .7), const Offset(60, 0));
+      expect(tester.getTopLeft(ink), top, reason: '$size, after drawing');
+      await penAway(tester);
+      await app.tap('done');
+    }
+  }, variant: android);
+
   testWidgets('after a stylus a finger moves the page and draws nothing, until it is asked to', (tester) async {
     final app = await open(tester, tool: 'ink');
     final middle = tester.getCenter(find.byKey(const ValueKey('page')));

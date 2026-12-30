@@ -4,8 +4,8 @@
 
 It checks saving, reminders while the app is closed, reminders after a restart, that a
 finished activity does not remind, a backup that is saved and brought back, a plan for the
-day's tasks, and typing and writing with a pen. The test keyboard comes from tool/pen_keyboard/build.sh.
-With "tablet" it only checks typing and writing, on an emulator that is a tablet.
+day's tasks, typing and writing with a pen, and a reflection with words and a drawing. The test keyboard comes from tool/pen_keyboard/build.sh.
+With "tablet" it only checks typing, writing, sliding and drawing, on an emulator that is a tablet.
 It changes the clock and restarts the device, so only run it on an emulator.
 """
 import re
@@ -620,6 +620,63 @@ def type_and_write_minutes(name, pen):
     tap('^Activity$')
 
 
+def reflect(name):
+    """Writes on a lower line, draws, picks a mood, stops the app without leaving the page, and finds it all again."""
+    pen = int(shell('getprop ro.build.version.sdk')) >= 34
+    shell(f'am force-stop {APP}')
+    open_app()
+    tap('^Reflect$')
+    tap('^Write$')
+    tap('^1 hour')
+    expect('Add how you felt')
+    _, _, l, t, r, b = fields()[0]
+    w, h = size()
+    x, y = l + (r - l) // 4, t + (min(b, h) - t) * 2 // 5
+    if pen:
+        shell(f'input stylus swipe {x} {y} {x + 60} {y + 40} 120')
+    else:
+        shell(f'input tap {x} {y}')
+        time.sleep(2)
+        shell('input text Hello')
+    end = time.time() + 10
+    while 'Hello' not in fields()[0][0]:
+        if time.time() > end:
+            fail(f'The page reads {fields()[0][0]!r}. The keyboard says {keyboard_says()[-6:]}')
+        time.sleep(1)
+    lines = fields()[0][0].split('Hello')[0].count('\n')
+    print(f'    written on line {lines + 1}')
+    if lines < 2:
+        fail('It was not written on the line that was touched')
+    hide_keyboard()
+    time.sleep(1)
+    tap('Open the tools')
+    tap('^Ink pen$')
+    # Where no stylus was ever used, a finger draws.
+    shell(f"input {'stylus' if pen else 'touchscreen'} swipe {x} {h * 6 // 10} {x + 300} {h * 6 // 10 - 60} 400")
+    time.sleep(1)
+    if find('^Eraser$', wait=0):
+        fail('The tools stayed open, so the page did not notice the stroke')
+    tap('Add how you felt')
+    tap('^Happy$')
+    expect('You felt Happy')
+    picture(f'reflection-{name}')
+    time.sleep(2)
+    shell(f'am force-stop {APP}')
+    open_app()
+    tap('^Reflect$')
+    written = r'(?s)Happy.*Hello.*Drawing'
+    expect(written)
+    picture(f'reflections-{name}')
+    tap(written)
+    tap('Open the tools')
+    tap('^Delete this reflection$')
+    tap('^Delete it$')
+    expect('^Write$')
+    if find('Hello', wait=2):
+        fail('The reflection was not deleted')
+    tap('^Activity$')
+
+
 def use_test_keyboard():
     keyboard = 'com.dearday.penkeyboard/.PenKeyboard'
     if keyboard.split('/')[0] not in shell('pm list packages'):
@@ -668,6 +725,12 @@ def type_on_real_tablet(turn):
     type_and_write(f'tablet-turned-{turn}')
 
 
+def reflect_on_real_tablet(turn):
+    shell(f'settings put system user_rotation {turn}')
+    time.sleep(4)
+    reflect(f'tablet-turned-{turn}')
+
+
 def short_strokes():
     """Each in a note that was not chosen. A stroke that ends before Android is ready is lost."""
     shell('settings put system user_rotation 0')
@@ -702,6 +765,8 @@ if sys.argv[4:] == ['tablet']:
     use_test_keyboard()
     step('Type and write with a pen on a tablet', lambda: type_on_real_tablet(0))
     step('The same with the tablet turned', lambda: type_on_real_tablet(1))
+    step('Write and draw a reflection, stop the app, find it again', lambda: reflect_on_real_tablet(0))
+    step('The same with the tablet turned', lambda: reflect_on_real_tablet(1))
     step('Eight strokes from long to very short', short_strokes)
     step('Plan two tasks and slide one above the other with the pen', slide_with_the_pen)
     step('No crash was logged', no_crash)
@@ -718,6 +783,7 @@ step('A sudden power cut minutes after installing', power_cut)
 step('Plan two tasks, close the app, find the same plan and slide one above the other', plan_tasks)
 step('Tablet size', tablet_size)
 step('Type and write with a pen on a phone', type_on_phone)
+step('Write and draw a reflection, stop the app, find it again', lambda: reflect('phone'))
 step('Type and write with a pen on a tablet held sideways', type_on_tablet)
 step('No crash was logged', no_crash)
 if problems:

@@ -201,6 +201,26 @@ Choices made while building the corrections of section 4c, also not asked one by
 | Where the plan begins | At the first task, so earlier activities are not on it. An activity of the evening before is only there if it runs past this Morning |
 | Without sliding | A screen reader gets "Move up" and "Move down" for each task |
 
+## 7c. Choices made while building Step 3
+
+The owner was not asked about these one by one. They are listed in the Step 3 demo and can change if the owner asks.
+
+| Area | What was built |
+|---|---|
+| Choosing the time | Besides 15 minutes, 30 minutes, 1 hour, 2 hours and own times, the parts of the day that have begun are offered. Reflections may overlap |
+| Another day | An earlier day can be written about, by its parts or own times. A day to come cannot |
+| Where it is shown | In the part of the day its time begins in, oldest first |
+| Pen on opening a page | The text pen. The ink pen's colour and thickness are remembered, the pen itself is not |
+| Ink | Six colours (brown, blue, green, red, violet, copper), three thicknesses. Pressure makes a line half to one and a half times as thick |
+| Eraser | Takes only the ink it touches. A pen with an eraser at its other end can use that at any time |
+| Finger | Once a stylus was used on the device, a finger only moves the page until "Use finger to draw" is pressed. Without a stylus one finger draws and two fingers move the page |
+| Wrist | While the pen is on the page or just above it, and for half a second after, every other touch is ignored, on the page and on its buttons. What a finger drew in the last 0.7 seconds before the pen came is removed |
+| Undo | One line for text, ink, eraser, mood and reactions. The last 300 steps, until the page is closed |
+| Saving | 0.6 seconds after the last change, and at once on leaving the page or the app. A page with nothing on it is not kept |
+| Turning the tablet | The paper keeps its own width, so lines break at the same words and drawings stay beside them. A page drawn on the tablet can be moved sideways on the phone |
+| Moods | Twelve faces with names, or any other emoji |
+| Deleting | Asks first, then removes text, ink and emoji for good |
+
 ## 8. Superseded
 
 | Old position | Replaced by |
