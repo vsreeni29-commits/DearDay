@@ -88,6 +88,10 @@ The owner tried Time and did not accept it yet. What they asked for:
 | Something is already planned at that time | Say what it is, and let the owner choose: pick a time, take the next free slot, or push the others |
 | Changing the order | Long press on a task in the plan and slide it. It takes the place and start time of the one it is slid above, and that one follows after it. Example: A 12:00 to 12:15 and B 12:15 to 12:45. B slid above A gives B 12:00 to 12:30 and A 12:30 to 12:45 |
 | A day's page | Shows only that day. Tasks and activities of the next day never appear in it, whatever the switches say. This replaces "tasks may move into the next day" in section 7b |
+| A push or a slide reaches an activity of the Activity tab | Ask each time: move the activity as well, for that one day only, or keep it and let the task continue after it |
+| A task no longer fits into its day | It is listed on that day under "Does not fit today", with a button that moves it to the next day. Nothing moves without a tap |
+| Where a day ends in Time | When the next Morning starts, as in the Activity tab. 12:30 at night still belongs to the day before |
+| Free time between tasks, after a push or a slide | A later task keeps its time unless something now overlaps it. Free time does not close up |
 
 ## 5. Reproducing the chosen design
 

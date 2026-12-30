@@ -88,8 +88,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Details of the corrections to Step 2: what may be pushed, where a day ends, what happens to a task that does not fit, and whether free time closes up. Being asked on 30 Dec 2026.
-2. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6.
+1. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6. All details of the corrections to Step 2 are answered (section 4c).
 
 ## Next permitted action
 
