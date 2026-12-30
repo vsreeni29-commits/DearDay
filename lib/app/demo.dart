@@ -1,9 +1,15 @@
+import 'dart:math' as math;
+
 import '../activity/busy.dart';
 import '../activity/rules/model.dart';
 import '../activity/rules/schedule.dart';
 import '../activity/store.dart';
 import '../core/day_time.dart';
 import '../core/db/database.dart';
+import '../reflect/rules/ink.dart';
+import '../reflect/rules/reflection.dart';
+import '../reflect/rules/span.dart';
+import '../reflect/store.dart';
 import '../time/rules/plan.dart';
 import '../time/store.dart';
 
@@ -78,6 +84,7 @@ Future<void> fillWithSamples(AppDatabase db, DateTime now) async {
     }
   }
   await _tasks(TimeStore(db), Schedule(await store.read(today.add(-1), today.add(2)), parts), today, now);
+  await _reflections(ReflectionStore(db), today, now);
 }
 
 /// Today's tasks start at 8:30. The one that should be finished by now is still open,
@@ -112,4 +119,96 @@ Future<void> _tasks(TimeStore store, Schedule schedule, Day today, DateTime now)
     await store.tick(s.task, done: true, minute: s.to);
     if (s == over.first) await store.setReal(s.task, s.task.length + 8);
   }
+}
+
+/// What was written about today so far, and about yesterday.
+Future<void> _reflections(ReflectionStore store, Day today, DateTime now) async {
+  final minute = minuteOn(today, now);
+  for (final (days, from, to, mood, text, reactions, strokes) in [
+    (0, 375, 480, '😌', 'Mist over the lake this morning. I walked without headphones and heard three kinds of birds.', ['🌿'], <Stroke>[]),
+    (
+      0,
+      570,
+      720,
+      '😊',
+      'The summary is almost done. Starting with the hardest part worked: by eleven the rest felt light.',
+      ['💪', '☕'],
+      <Stroke>[],
+    ),
+    (
+      0,
+      840,
+      960,
+      '🤩',
+      'The review went better than I feared. I spoke slowly, and the one question I had prepared for came up. 🎉 '
+          'Afterwards I walked twice around the lake and felt my shoulders come down.\n'
+          'I want to remember this: preparing the evening before is worth more than an extra hour of sleep.',
+      ['💪', '🌿', '☕'],
+      _landscape(),
+    ),
+    (0, 1080, 1140, '🥰', 'Badminton again after two weeks. We lost, and laughed all the way home.', ['🏸'], <Stroke>[]),
+    (-1, 1260, 1320, '😴', 'A long day with many small things. Tomorrow I will do one thing at a time.', <String>[], <Stroke>[]),
+  ]) {
+    if (days == 0 && to > minute) continue;
+    await store.save(
+      Reflection(
+        id: newId(),
+        day: today.add(days),
+        span: Span(from, to),
+        text: text,
+        mood: mood,
+        reactions: reactions,
+        paper: strokes.isEmpty ? 0 : 990,
+        strokes: strokes,
+      ),
+    );
+  }
+}
+
+/// Two mountains over water, a sun, a plant and a heart, as if drawn with a pen.
+List<Stroke> _landscape() {
+  final all = <Stroke>[];
+  void draw(int colour, double width, List<(double, double)> corners) {
+    final spots = <Spot>[];
+    for (var i = 1; i < corners.length; i++) {
+      final (ax, ay) = corners[i - 1];
+      final (bx, by) = corners[i];
+      final n = math.max(1, (math.sqrt(math.pow(bx - ax, 2) + math.pow(by - ay, 2)) / 5).round());
+      for (var k = i == 1 ? 0 : 1; k <= n; k++) {
+        final t = k / n, along = (i - 1 + t) / (corners.length - 1);
+        spots.add((
+          x: ax + (bx - ax) * t + math.sin(k * .9 + i) * .5,
+          y: ay + (by - ay) * t + math.cos(k * .7 + i) * .5,
+          p: .25 + .45 * math.sin(math.pi * along),
+        ));
+      }
+    }
+    all.add(Stroke(id: newId(), z: all.length, colour: colour, width: width, spots: spots));
+  }
+
+  List<(double, double)> curve(double Function(double t) x, double Function(double t) y, [int n = 40]) => [
+    for (var i = 0; i <= n; i++) (x(i / n), y(i / n)),
+  ];
+  draw(0, 3.5, const [(170, 420), (236, 302), (262, 268), (296, 330), (318, 352), (352, 306), (374, 292), (410, 352), (448, 418)]);
+  draw(0, 2, const [(240, 300), (252, 312), (262, 300), (274, 314), (284, 304)]);
+  for (final (y, from, to) in const [(440.0, 140.0, 520.0), (458.0, 180.0, 400.0), (474.0, 236.0, 330.0)]) {
+    draw(1, 3.5, curve((t) => from + (to - from) * t, (t) => y + 4 * math.sin(t * (to - from) / 34)));
+  }
+  draw(5, 3.5, curve((t) => 452 + 17 * math.cos(2 * math.pi * t), (t) => 260 + 17 * math.sin(2 * math.pi * t)));
+  for (var i = 0; i < 8; i++) {
+    final c = math.cos(i * math.pi / 4), s = math.sin(i * math.pi / 4);
+    draw(5, 3.5, [(452 + 27 * c, 260 + 27 * s), (452 + 39 * c, 260 + 39 * s)]);
+  }
+  draw(2, 3.5, curve((t) => 620 + 3 * math.sin(t * 3), (t) => 440 - 96 * t));
+  draw(2, 3.5, curve((t) => 621 - 34 * math.sin(math.pi * t) * (1 + .2 * t), (t) => 392 - 30 * t + 14 * math.sin(2 * math.pi * t)));
+  draw(2, 3.5, curve((t) => 622 + 36 * math.sin(math.pi * t) * (1 + .2 * t), (t) => 372 - 34 * t + 14 * math.sin(2 * math.pi * t)));
+  draw(
+    3,
+    3.5,
+    curve((t) => 770 + 2.4 * 16 * math.pow(math.sin(2 * math.pi * t), 3).toDouble(), (t) {
+      final a = 2 * math.pi * t;
+      return 370 - 2.4 * (13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a));
+    }, 60),
+  );
+  return all;
 }

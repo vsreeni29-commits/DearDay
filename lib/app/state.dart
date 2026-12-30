@@ -59,7 +59,8 @@ final scheduleProvider = StreamProvider.autoDispose.family<Schedule, (Day, Day)>
 /// The parts of the app that are built so far.
 enum Module {
   activity('Activity', Icons.calendar_today_rounded),
-  time('Time', Icons.hourglass_top_rounded);
+  time('Time', Icons.hourglass_top_rounded),
+  reflect('Reflect', Icons.auto_stories_rounded);
 
   const Module(this.label, this.icon);
   final String label;

@@ -7,6 +7,11 @@ const lineHeight = 32.0, textSize = 19.3;
 double paperWidth(double screenWidth, double screenHeight, double textScale, {required bool turns}) =>
     ((turns ? math.min(screenWidth, screenHeight) : screenWidth / 1.2) / textScale).clamp(200, 1000).toDouble();
 
+/// Where the red margin line is, where the words start, and how much room they have.
+double marginAt(double paper) => (paper * .107).clamp(16, 106).toDouble();
+double textLeft(double paper) => marginAt(paper) + (paper * .018).clamp(5, 18);
+double textWidth(double paper) => paper - textLeft(paper) - (paper * .065).clamp(12, 64);
+
 /// How large the paper is shown. It fills the screen as long as its text is neither tiny nor huge.
 double paperScale(double paper, double screenWidth, double textScale) =>
     (screenWidth / paper).clamp(.75 * textScale, 1.6 * textScale).toDouble();

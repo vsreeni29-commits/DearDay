@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/state.dart';
-import '../../core/day_time.dart';
-import '../../theme/scene.dart';
-import '../../theme/sky.dart';
-import '../rules/model.dart';
-import '../rules/schedule.dart';
-import 'tiles.dart';
+import '../core/day_time.dart';
+import '../theme/scene.dart';
+import '../theme/sky.dart';
+import 'state.dart';
+
+/// What stands in the column of one part of the day.
+typedef PartBuilder = Widget Function(DayPart part, double width, bool scrolls);
 
 /// How far the day has gone, from 0 at the start of Morning to 1, with each part taking a quarter.
 double dayProgress(DayParts parts, DateTime now) {
@@ -19,13 +19,14 @@ double dayProgress(DayParts parts, DateTime now) {
 
 /// The four parts of the day side by side under one path of the sun.
 class WideDay extends ConsumerWidget {
-  const WideDay({super.key, required this.header, required this.top, required this.ground});
+  const WideDay({super.key, required this.header, required this.top, required this.ground, required this.column});
 
   /// Lies over the sky at the top.
   final Widget header;
 
   /// Height of the sky above the headings, and of the dark ground at the bottom.
   final double top, ground;
+  final PartBuilder column;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,7 +49,7 @@ class WideDay extends ConsumerWidget {
                         Hills(sky: Sky.of(p), ground: ground),
                         Padding(
                           padding: EdgeInsets.only(top: top, bottom: ground),
-                          child: PartColumn(part: p, width: box.maxWidth / 4),
+                          child: column(p, box.maxWidth / 4, true),
                         ),
                       ],
                     ),
@@ -80,7 +81,8 @@ class WideDay extends ConsumerWidget {
 /// An upright tablet has room for two parts beside each other. In a short window
 /// the four parts grow to fit what is in them and scroll as one page.
 class SquareDay extends StatelessWidget {
-  const SquareDay({super.key});
+  const SquareDay({super.key, required this.column});
+  final PartBuilder column;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -93,10 +95,7 @@ class SquareDay extends StatelessWidget {
             Expanded(
               child: ColoredBox(
                 color: Sky.of(p).sky,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 18),
-                  child: PartColumn(part: p, width: box.maxWidth / 2, scrolls: !short),
-                ),
+                child: Padding(padding: const EdgeInsets.only(top: 18), child: column(p, box.maxWidth / 2, !short)),
               ),
             ),
         ],
@@ -111,33 +110,26 @@ class SquareDay extends StatelessWidget {
   );
 }
 
-/// One part of the day: its name, its hours, and its activities as cards.
-class PartColumn extends ConsumerWidget {
-  const PartColumn({super.key, required this.part, required this.width, this.scrolls = true});
+/// One part of the day: its name, its hours, and what belongs to it as cards.
+class PartFrame extends ConsumerWidget {
+  const PartFrame({super.key, required this.part, required this.cards, this.scrolls = true});
   final DayPart part;
-  final double width;
+  final List<Widget> cards;
 
-  /// Whether its activities scroll by themselves.
+  /// Whether its cards scroll by themselves.
   final bool scrolls;
+
+  static const inside = EdgeInsets.fromLTRB(13, 8, 13, 24);
+
+  /// Said instead of cards when there are none.
+  static Widget note(Sky sky, String text) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+    child: Text(text, style: anek(17, weight: 550, color: sky.onSky)),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sky = Sky.of(part), day = ref.watch(shownDay), schedule = ref.watch(shownSchedule);
-    final all = schedule == null ? const <Occurrence>[] : byPart(schedule, schedule.on(day))[part]!;
-    final overlaps = schedule == null ? const <String, List<Occurrence>>{} : findOverlaps(schedule.between(day.add(-1), day.add(1)));
-    const inside = EdgeInsets.fromLTRB(13, 8, 13, 24);
-    final cards = [
-      if (schedule != null && all.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Text('Nothing planned', style: anek(17, weight: 550, color: sky.onSky)),
-        ),
-      for (final o in all)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: ActivityCard(key: ValueKey(o.key), occurrence: o, sky: sky, width: width - inside.horizontal, overlaps: overlaps[o.key]),
-        ),
-    ];
+    final sky = Sky.of(part);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

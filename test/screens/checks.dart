@@ -93,8 +93,15 @@ Future<void> expectReadable(WidgetTester tester) async {
     // A greyed out button is allowed to be faint.
     final button = e.findAncestorWidgetOfExactType<FilledButton>();
     if (button != null && !button.enabled) continue;
+    var off = false;
+    e.visitAncestorElements((a) => !(off = a.widget is Semantics && (a.widget as Semantics).properties.enabled == false));
+    if (off) continue;
     final rect = _seen(e.renderObject! as RenderBox);
     if (rect == null) continue;
+    // Something that lies over a part of it, such as open tools, is not its background.
+    final inner = rect.deflate(1);
+    bool onTop(Offset at) => tester.hitTestOnBinding(at).path.any((h) => h.target == e.renderObject);
+    if (![inner.topLeft, inner.topRight, inner.bottomLeft, inner.bottomRight].every(onTop)) continue;
     final counts = <int, int>{};
     var all = 0;
     final right = math.min(image.width, (rect.right * ratio).floor()), bottom = math.min(image.height, (rect.bottom * ratio).floor());

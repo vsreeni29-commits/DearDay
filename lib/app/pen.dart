@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Flutter raises it whenever a field is chosen. That keeps Android busy just
 /// when the pen starts to move, and a stroke that ends before Android is ready
 /// is lost. Other Android apps do not raise it for a pen either.
-class PenBinding extends WidgetsFlutterBinding {
+class PenBinding extends WidgetsFlutterBinding with PenFirst {
   static bool _penOnField = false;
 
   static bool holdsBack(String channel, ByteData? message) {
@@ -35,6 +35,51 @@ class NumberOrPen extends TextInputType {
 
   @override
   Map<String, dynamic> toJson() => (_asText = PenBinding._penOnField) ? TextInputType.text.toJson() : super.toJson();
+}
+
+/// While a page asks for it, the pen comes first. As long as it is on the screen or just above it, and
+/// half a second longer, no finger or wrist does anything. What a wrist had already begun is broken off.
+mixin PenFirst on GestureBinding {
+  static bool wanted = false;
+
+  final _touching = <int, PointerDownEvent>{}, _ignored = <int>{};
+  Timer? _near;
+
+  @override
+  void handlePointerEvent(PointerEvent event) {
+    switch (event.kind) {
+      case PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus when wanted:
+        _near?.cancel();
+        _near = Timer(const Duration(milliseconds: 500), () => _near = null);
+        for (final t in _touching.values.toList()) {
+          _touching.remove(t.pointer);
+          _ignored.add(t.pointer);
+          super.handlePointerEvent(
+            PointerCancelEvent(
+              viewId: t.viewId,
+              timeStamp: event.timeStamp,
+              pointer: t.pointer,
+              kind: t.kind,
+              device: t.device,
+              position: t.position,
+            ),
+          );
+        }
+      case PointerDeviceKind.touch:
+        final over = event is PointerUpEvent || event is PointerCancelEvent;
+        if (event is PointerDownEvent) {
+          if (wanted && _near != null) {
+            _ignored.add(event.pointer);
+          } else {
+            _touching[event.pointer] = event;
+          }
+        }
+        if (over) _touching.remove(event.pointer);
+        if (over ? _ignored.remove(event.pointer) : _ignored.contains(event.pointer)) return;
+      default:
+    }
+    super.handlePointerEvent(event);
+  }
 }
 
 class _Messenger implements BinaryMessenger {

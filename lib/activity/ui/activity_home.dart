@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/backup_nudge.dart';
 import '../../app/controls.dart';
+import '../../app/day_frame.dart';
 import '../../app/frame.dart';
 import '../../app/settings_page.dart';
 import '../../app/state.dart';
@@ -12,8 +13,8 @@ import '../../theme/sky.dart';
 import '../rules/schedule.dart';
 import 'activity_editor.dart';
 import 'day_phone.dart';
-import 'day_wide.dart';
 import 'month.dart';
+import 'part_column.dart';
 import 'routine_editor.dart';
 import 'week.dart';
 
@@ -128,6 +129,8 @@ class ActivityPhone extends ConsumerWidget {
   }
 }
 
+Widget _column(DayPart part, double width, bool scrolls) => PartColumn(part: part, width: width, scrolls: scrolls);
+
 class ActivityWide extends ConsumerWidget {
   const ActivityWide({super.key});
 
@@ -169,7 +172,7 @@ class ActivityWide extends ConsumerWidget {
           return Stack(
             fit: StackFit.expand,
             children: [
-              WideDay(header: header(onSun: true), top: (box.maxHeight * .3).clamp(150.0, 262.0), ground: 88),
+              WideDay(header: header(onSun: true), top: (box.maxHeight * .3).clamp(150.0, 262.0), ground: 88, column: _column),
               Positioned(left: 0, right: 0, bottom: 0, child: Column(children: [const BackupNudge(), bar])),
             ],
           );
@@ -190,7 +193,7 @@ class ActivityWide extends ConsumerWidget {
               ColoredBox(color: sky.sky, child: header()),
             Expanded(
               child: switch (view) {
-                HomeView.day => const SquareDay(),
+                HomeView.day => const SquareDay(column: _column),
                 HomeView.week => const WideWeek(),
                 HomeView.month => LayoutBuilder(
                   builder: (context, box) => SingleChildScrollView(

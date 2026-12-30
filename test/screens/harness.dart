@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:dear_day/app/app.dart';
 import 'package:dear_day/app/demo.dart';
+import 'package:dear_day/app/emoji.dart' show emojiIndex;
 import 'package:dear_day/app/platform.dart';
 import 'package:dear_day/app/state.dart';
 import 'package:dear_day/core/backup_rules.dart';
@@ -76,6 +77,15 @@ class App {
     await tester.pump();
     await tester.tap(f);
     await settle();
+  }
+
+  /// Picks an emoji in the open list. Its file is only read outside the test's own time.
+  Future<void> pickEmoji(String emoji, String search) async {
+    await tester.runAsync(() => container.read(emojiIndex.future));
+    await settle();
+    await tester.enterText(find.byType(TextField).last, search);
+    await settle();
+    await tap(find.text(emoji).last);
   }
 
   Future<void> tapText(String text) => tap(find.text(text).last);

@@ -76,7 +76,8 @@ class PhoneHeader extends ConsumerWidget {
             sky: sky,
             ground: 76,
             gap: gap,
-            spread: large ? 1.6 : (oneDay ? 3.3 : 1.9),
+            // On a narrow phone the rings would reach the date.
+            spread: large ? 1.6 : (oneDay ? (media.size.width < 380 ? 2.5 : 3.3) : 1.9),
             scale: gap / 135 * .25 + .75,
             words: oneDay ? wordsEnd(context) : double.infinity,
           ),

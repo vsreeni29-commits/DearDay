@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../activity/ui/activity_home.dart';
 import '../core/day_time.dart';
+import '../reflect/ui/reflect_home.dart';
 import '../theme/sky.dart';
 import '../time/ui/time_home.dart';
 import 'settings_page.dart';
@@ -31,6 +32,7 @@ class Home extends ConsumerWidget {
                     child: switch (module) {
                       Module.activity => const ActivityWide(),
                       Module.time => const TimeWide(),
+                      Module.reflect => const ReflectWide(),
                     },
                   ),
                 ],
@@ -43,6 +45,7 @@ class Home extends ConsumerWidget {
                     child: switch (module) {
                       Module.activity => const ActivityPhone(),
                       Module.time => const TimePhone(),
+                      Module.reflect => const ReflectPhone(),
                     },
                   ),
                   _PhoneTabs(sky: sky),
@@ -174,20 +177,29 @@ class _Rail extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(wide ? 18 : 0, 6, 0, 18),
-            child: Text(
-              wide ? 'Dear Day' : 'Dear\nDay',
-              textAlign: wide ? TextAlign.left : TextAlign.center,
-              textScaler: TextScaler.noScaling,
-              style: anek(wide ? 27 : 20, weight: 750, width: 115, color: Colors.white, height: 1),
+          // Scrolls when there is little room, such as above the keyboard.
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(wide ? 18 : 0, 6, 0, 18),
+                    child: Text(
+                      wide ? 'Dear Day' : 'Dear\nDay',
+                      textAlign: wide ? TextAlign.left : TextAlign.center,
+                      textScaler: TextScaler.noScaling,
+                      style: anek(wide ? 27 : 20, weight: 750, width: 115, color: Colors.white, height: 1),
+                    ),
+                  ),
+                  for (final m in Module.values) ...[
+                    tab(m.icon, m.label, selected: m == open, onTap: () => _open(ref, m)),
+                    const SizedBox(height: 6),
+                  ],
+                ],
+              ),
             ),
           ),
-          for (final m in Module.values) ...[
-            tab(m.icon, m.label, selected: m == open, onTap: () => _open(ref, m)),
-            const SizedBox(height: 6),
-          ],
-          const Spacer(),
           tab(Icons.settings_rounded, 'Settings', onTap: () => openSettings(context)),
         ],
       ),
