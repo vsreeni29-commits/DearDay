@@ -203,6 +203,3 @@ int firstFree(int start, int length, Iterable<(int, int)> taken) {
 
 /// When a new plan starts, until the owner chooses: now today, 9 am on another day.
 int firstStart(Day day, DateTime now, DayParts parts) => day == parts.dayOf(now) ? minuteOn(day, now) : math.max(540, parts.morning);
-
-/// Minutes from the day's midnight to [now].
-int minuteOn(Day day, DateTime now) => (Day.of(now).number - day.number) * minutesInDay + now.hour * 60 + now.minute;

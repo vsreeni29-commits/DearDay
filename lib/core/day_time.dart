@@ -171,3 +171,6 @@ int? parseLength(String text) {
   if (m == null || (m[1] == null && m[2] == null)) return null;
   return (double.parse(m[1] ?? '0') * 60).round() + int.parse(m[2] ?? '0');
 }
+
+/// Minutes from the day's midnight to [now].
+int minuteOn(Day day, DateTime now) => (Day.of(now).number - day.number) * minutesInDay + now.hour * 60 + now.minute;

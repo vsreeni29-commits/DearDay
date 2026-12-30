@@ -5367,6 +5367,1101 @@ class PlanDaysCompanion extends UpdateCompanion<PlanDayRow> {
   }
 }
 
+class $ReflectionsTable extends Reflections
+    with TableInfo<$ReflectionsTable, ReflectionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReflectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startMeta = const VerificationMeta('start');
+  @override
+  late final GeneratedColumn<int> start = GeneratedColumn<int>(
+    'start',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishMeta = const VerificationMeta('finish');
+  @override
+  late final GeneratedColumn<int> finish = GeneratedColumn<int>(
+    'finish',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _moodMeta = const VerificationMeta('mood');
+  @override
+  late final GeneratedColumn<String> mood = GeneratedColumn<String>(
+    'mood',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reactionsMeta = const VerificationMeta(
+    'reactions',
+  );
+  @override
+  late final GeneratedColumn<String> reactions = GeneratedColumn<String>(
+    'reactions',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _paperMeta = const VerificationMeta('paper');
+  @override
+  late final GeneratedColumn<double> paper = GeneratedColumn<double>(
+    'paper',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    day,
+    start,
+    finish,
+    body,
+    mood,
+    reactions,
+    paper,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reflections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReflectionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('start')) {
+      context.handle(
+        _startMeta,
+        start.isAcceptableOrUnknown(data['start']!, _startMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startMeta);
+    }
+    if (data.containsKey('finish')) {
+      context.handle(
+        _finishMeta,
+        finish.isAcceptableOrUnknown(data['finish']!, _finishMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finishMeta);
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
+      );
+    }
+    if (data.containsKey('mood')) {
+      context.handle(
+        _moodMeta,
+        mood.isAcceptableOrUnknown(data['mood']!, _moodMeta),
+      );
+    }
+    if (data.containsKey('reactions')) {
+      context.handle(
+        _reactionsMeta,
+        reactions.isAcceptableOrUnknown(data['reactions']!, _reactionsMeta),
+      );
+    }
+    if (data.containsKey('paper')) {
+      context.handle(
+        _paperMeta,
+        paper.isAcceptableOrUnknown(data['paper']!, _paperMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paperMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReflectionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReflectionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      start: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start'],
+      )!,
+      finish: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}finish'],
+      )!,
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      )!,
+      mood: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mood'],
+      ),
+      reactions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reactions'],
+      )!,
+      paper: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}paper'],
+      )!,
+    );
+  }
+
+  @override
+  $ReflectionsTable createAlias(String alias) {
+    return $ReflectionsTable(attachedDatabase, alias);
+  }
+}
+
+class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int day;
+  final int start;
+  final int finish;
+  final String body;
+  final String? mood;
+
+  /// Emoji with a space between them.
+  final String reactions;
+
+  /// How wide the paper is, in its own units.
+  final double paper;
+  const ReflectionRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.day,
+    required this.start,
+    required this.finish,
+    required this.body,
+    this.mood,
+    required this.reactions,
+    required this.paper,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['day'] = Variable<int>(day);
+    map['start'] = Variable<int>(start);
+    map['finish'] = Variable<int>(finish);
+    map['body'] = Variable<String>(body);
+    if (!nullToAbsent || mood != null) {
+      map['mood'] = Variable<String>(mood);
+    }
+    map['reactions'] = Variable<String>(reactions);
+    map['paper'] = Variable<double>(paper);
+    return map;
+  }
+
+  ReflectionsCompanion toCompanion(bool nullToAbsent) {
+    return ReflectionsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      day: Value(day),
+      start: Value(start),
+      finish: Value(finish),
+      body: Value(body),
+      mood: mood == null && nullToAbsent ? const Value.absent() : Value(mood),
+      reactions: Value(reactions),
+      paper: Value(paper),
+    );
+  }
+
+  factory ReflectionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReflectionRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      day: serializer.fromJson<int>(json['day']),
+      start: serializer.fromJson<int>(json['start']),
+      finish: serializer.fromJson<int>(json['finish']),
+      body: serializer.fromJson<String>(json['body']),
+      mood: serializer.fromJson<String?>(json['mood']),
+      reactions: serializer.fromJson<String>(json['reactions']),
+      paper: serializer.fromJson<double>(json['paper']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'day': serializer.toJson<int>(day),
+      'start': serializer.toJson<int>(start),
+      'finish': serializer.toJson<int>(finish),
+      'body': serializer.toJson<String>(body),
+      'mood': serializer.toJson<String?>(mood),
+      'reactions': serializer.toJson<String>(reactions),
+      'paper': serializer.toJson<double>(paper),
+    };
+  }
+
+  ReflectionRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? day,
+    int? start,
+    int? finish,
+    String? body,
+    Value<String?> mood = const Value.absent(),
+    String? reactions,
+    double? paper,
+  }) => ReflectionRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    day: day ?? this.day,
+    start: start ?? this.start,
+    finish: finish ?? this.finish,
+    body: body ?? this.body,
+    mood: mood.present ? mood.value : this.mood,
+    reactions: reactions ?? this.reactions,
+    paper: paper ?? this.paper,
+  );
+  ReflectionRow copyWithCompanion(ReflectionsCompanion data) {
+    return ReflectionRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      day: data.day.present ? data.day.value : this.day,
+      start: data.start.present ? data.start.value : this.start,
+      finish: data.finish.present ? data.finish.value : this.finish,
+      body: data.body.present ? data.body.value : this.body,
+      mood: data.mood.present ? data.mood.value : this.mood,
+      reactions: data.reactions.present ? data.reactions.value : this.reactions,
+      paper: data.paper.present ? data.paper.value : this.paper,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReflectionRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('start: $start, ')
+          ..write('finish: $finish, ')
+          ..write('body: $body, ')
+          ..write('mood: $mood, ')
+          ..write('reactions: $reactions, ')
+          ..write('paper: $paper')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    day,
+    start,
+    finish,
+    body,
+    mood,
+    reactions,
+    paper,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReflectionRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.day == this.day &&
+          other.start == this.start &&
+          other.finish == this.finish &&
+          other.body == this.body &&
+          other.mood == this.mood &&
+          other.reactions == this.reactions &&
+          other.paper == this.paper);
+}
+
+class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> day;
+  final Value<int> start;
+  final Value<int> finish;
+  final Value<String> body;
+  final Value<String?> mood;
+  final Value<String> reactions;
+  final Value<double> paper;
+  final Value<int> rowid;
+  const ReflectionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.day = const Value.absent(),
+    this.start = const Value.absent(),
+    this.finish = const Value.absent(),
+    this.body = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.reactions = const Value.absent(),
+    this.paper = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReflectionsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int day,
+    required int start,
+    required int finish,
+    this.body = const Value.absent(),
+    this.mood = const Value.absent(),
+    this.reactions = const Value.absent(),
+    required double paper,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       start = Value(start),
+       finish = Value(finish),
+       paper = Value(paper);
+  static Insertable<ReflectionRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? day,
+    Expression<int>? start,
+    Expression<int>? finish,
+    Expression<String>? body,
+    Expression<String>? mood,
+    Expression<String>? reactions,
+    Expression<double>? paper,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (day != null) 'day': day,
+      if (start != null) 'start': start,
+      if (finish != null) 'finish': finish,
+      if (body != null) 'body': body,
+      if (mood != null) 'mood': mood,
+      if (reactions != null) 'reactions': reactions,
+      if (paper != null) 'paper': paper,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReflectionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? day,
+    Value<int>? start,
+    Value<int>? finish,
+    Value<String>? body,
+    Value<String?>? mood,
+    Value<String>? reactions,
+    Value<double>? paper,
+    Value<int>? rowid,
+  }) {
+    return ReflectionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      day: day ?? this.day,
+      start: start ?? this.start,
+      finish: finish ?? this.finish,
+      body: body ?? this.body,
+      mood: mood ?? this.mood,
+      reactions: reactions ?? this.reactions,
+      paper: paper ?? this.paper,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (start.present) {
+      map['start'] = Variable<int>(start.value);
+    }
+    if (finish.present) {
+      map['finish'] = Variable<int>(finish.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
+    }
+    if (mood.present) {
+      map['mood'] = Variable<String>(mood.value);
+    }
+    if (reactions.present) {
+      map['reactions'] = Variable<String>(reactions.value);
+    }
+    if (paper.present) {
+      map['paper'] = Variable<double>(paper.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReflectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('start: $start, ')
+          ..write('finish: $finish, ')
+          ..write('body: $body, ')
+          ..write('mood: $mood, ')
+          ..write('reactions: $reactions, ')
+          ..write('paper: $paper, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StrokesTable extends Strokes with TableInfo<$StrokesTable, StrokeRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StrokesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _reflectionIdMeta = const VerificationMeta(
+    'reflectionId',
+  );
+  @override
+  late final GeneratedColumn<String> reflectionId = GeneratedColumn<String>(
+    'reflection_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES reflections (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _zMeta = const VerificationMeta('z');
+  @override
+  late final GeneratedColumn<int> z = GeneratedColumn<int>(
+    'z',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colourMeta = const VerificationMeta('colour');
+  @override
+  late final GeneratedColumn<int> colour = GeneratedColumn<int>(
+    'colour',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<double> width = GeneratedColumn<double>(
+    'width',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pointsMeta = const VerificationMeta('points');
+  @override
+  late final GeneratedColumn<Uint8List> points = GeneratedColumn<Uint8List>(
+    'points',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    reflectionId,
+    z,
+    colour,
+    width,
+    points,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'strokes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StrokeRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('reflection_id')) {
+      context.handle(
+        _reflectionIdMeta,
+        reflectionId.isAcceptableOrUnknown(
+          data['reflection_id']!,
+          _reflectionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reflectionIdMeta);
+    }
+    if (data.containsKey('z')) {
+      context.handle(_zMeta, z.isAcceptableOrUnknown(data['z']!, _zMeta));
+    } else if (isInserting) {
+      context.missing(_zMeta);
+    }
+    if (data.containsKey('colour')) {
+      context.handle(
+        _colourMeta,
+        colour.isAcceptableOrUnknown(data['colour']!, _colourMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colourMeta);
+    }
+    if (data.containsKey('width')) {
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_widthMeta);
+    }
+    if (data.containsKey('points')) {
+      context.handle(
+        _pointsMeta,
+        points.isAcceptableOrUnknown(data['points']!, _pointsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pointsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StrokeRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StrokeRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      reflectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reflection_id'],
+      )!,
+      z: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}z'],
+      )!,
+      colour: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}colour'],
+      )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}width'],
+      )!,
+      points: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}points'],
+      )!,
+    );
+  }
+
+  @override
+  $StrokesTable createAlias(String alias) {
+    return $StrokesTable(attachedDatabase, alias);
+  }
+}
+
+class StrokeRow extends DataClass implements Insertable<StrokeRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String reflectionId;
+
+  /// Its place in the pile. Later strokes lie on earlier ones.
+  final int z;
+  final int colour;
+  final double width;
+
+  /// Packed by `pack` in `lib/reflect/rules/ink.dart`.
+  final Uint8List points;
+  const StrokeRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.reflectionId,
+    required this.z,
+    required this.colour,
+    required this.width,
+    required this.points,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['reflection_id'] = Variable<String>(reflectionId);
+    map['z'] = Variable<int>(z);
+    map['colour'] = Variable<int>(colour);
+    map['width'] = Variable<double>(width);
+    map['points'] = Variable<Uint8List>(points);
+    return map;
+  }
+
+  StrokesCompanion toCompanion(bool nullToAbsent) {
+    return StrokesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      reflectionId: Value(reflectionId),
+      z: Value(z),
+      colour: Value(colour),
+      width: Value(width),
+      points: Value(points),
+    );
+  }
+
+  factory StrokeRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StrokeRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      reflectionId: serializer.fromJson<String>(json['reflectionId']),
+      z: serializer.fromJson<int>(json['z']),
+      colour: serializer.fromJson<int>(json['colour']),
+      width: serializer.fromJson<double>(json['width']),
+      points: serializer.fromJson<Uint8List>(json['points']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'reflectionId': serializer.toJson<String>(reflectionId),
+      'z': serializer.toJson<int>(z),
+      'colour': serializer.toJson<int>(colour),
+      'width': serializer.toJson<double>(width),
+      'points': serializer.toJson<Uint8List>(points),
+    };
+  }
+
+  StrokeRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? reflectionId,
+    int? z,
+    int? colour,
+    double? width,
+    Uint8List? points,
+  }) => StrokeRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    reflectionId: reflectionId ?? this.reflectionId,
+    z: z ?? this.z,
+    colour: colour ?? this.colour,
+    width: width ?? this.width,
+    points: points ?? this.points,
+  );
+  StrokeRow copyWithCompanion(StrokesCompanion data) {
+    return StrokeRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      reflectionId: data.reflectionId.present
+          ? data.reflectionId.value
+          : this.reflectionId,
+      z: data.z.present ? data.z.value : this.z,
+      colour: data.colour.present ? data.colour.value : this.colour,
+      width: data.width.present ? data.width.value : this.width,
+      points: data.points.present ? data.points.value : this.points,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StrokeRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('reflectionId: $reflectionId, ')
+          ..write('z: $z, ')
+          ..write('colour: $colour, ')
+          ..write('width: $width, ')
+          ..write('points: $points')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    reflectionId,
+    z,
+    colour,
+    width,
+    $driftBlobEquality.hash(points),
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StrokeRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.reflectionId == this.reflectionId &&
+          other.z == this.z &&
+          other.colour == this.colour &&
+          other.width == this.width &&
+          $driftBlobEquality.equals(other.points, this.points));
+}
+
+class StrokesCompanion extends UpdateCompanion<StrokeRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> reflectionId;
+  final Value<int> z;
+  final Value<int> colour;
+  final Value<double> width;
+  final Value<Uint8List> points;
+  final Value<int> rowid;
+  const StrokesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.reflectionId = const Value.absent(),
+    this.z = const Value.absent(),
+    this.colour = const Value.absent(),
+    this.width = const Value.absent(),
+    this.points = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StrokesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required String reflectionId,
+    required int z,
+    required int colour,
+    required double width,
+    required Uint8List points,
+    this.rowid = const Value.absent(),
+  }) : reflectionId = Value(reflectionId),
+       z = Value(z),
+       colour = Value(colour),
+       width = Value(width),
+       points = Value(points);
+  static Insertable<StrokeRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? reflectionId,
+    Expression<int>? z,
+    Expression<int>? colour,
+    Expression<double>? width,
+    Expression<Uint8List>? points,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (reflectionId != null) 'reflection_id': reflectionId,
+      if (z != null) 'z': z,
+      if (colour != null) 'colour': colour,
+      if (width != null) 'width': width,
+      if (points != null) 'points': points,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StrokesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? reflectionId,
+    Value<int>? z,
+    Value<int>? colour,
+    Value<double>? width,
+    Value<Uint8List>? points,
+    Value<int>? rowid,
+  }) {
+    return StrokesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      reflectionId: reflectionId ?? this.reflectionId,
+      z: z ?? this.z,
+      colour: colour ?? this.colour,
+      width: width ?? this.width,
+      points: points ?? this.points,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (reflectionId.present) {
+      map['reflection_id'] = Variable<String>(reflectionId.value);
+    }
+    if (z.present) {
+      map['z'] = Variable<int>(z.value);
+    }
+    if (colour.present) {
+      map['colour'] = Variable<int>(colour.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<double>(width.value);
+    }
+    if (points.present) {
+      map['points'] = Variable<Uint8List>(points.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StrokesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('reflectionId: $reflectionId, ')
+          ..write('z: $z, ')
+          ..write('colour: $colour, ')
+          ..write('width: $width, ')
+          ..write('points: $points, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5379,6 +6474,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SettingsTable settings = $SettingsTable(this);
   late final $TasksTable tasks = $TasksTable(this);
   late final $PlanDaysTable planDays = $PlanDaysTable(this);
+  late final $ReflectionsTable reflections = $ReflectionsTable(this);
+  late final $StrokesTable strokes = $StrokesTable(this);
   late final Index activitiesDay = Index(
     'activities_day',
     'CREATE INDEX activities_day ON activities (day)',
@@ -5390,6 +6487,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index tasksDay = Index(
     'tasks_day',
     'CREATE INDEX tasks_day ON tasks (day)',
+  );
+  late final Index reflectionsDay = Index(
+    'reflections_day',
+    'CREATE INDEX reflections_day ON reflections (day)',
+  );
+  late final Index strokesReflection = Index(
+    'strokes_reflection',
+    'CREATE INDEX strokes_reflection ON strokes (reflection_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -5405,9 +6510,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     settings,
     tasks,
     planDays,
+    reflections,
+    strokes,
     activitiesDay,
     itemDaysDay,
     tasksDay,
+    reflectionsDay,
+    strokesReflection,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5438,6 +6547,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('takeovers', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'reflections',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('strokes', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -8752,6 +9868,774 @@ typedef $$PlanDaysTableProcessedTableManager =
       PlanDayRow,
       PrefetchHooks Function()
     >;
+typedef $$ReflectionsTableCreateCompanionBuilder =
+    ReflectionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      required int day,
+      required int start,
+      required int finish,
+      Value<String> body,
+      Value<String?> mood,
+      Value<String> reactions,
+      required double paper,
+      Value<int> rowid,
+    });
+typedef $$ReflectionsTableUpdateCompanionBuilder =
+    ReflectionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> day,
+      Value<int> start,
+      Value<int> finish,
+      Value<String> body,
+      Value<String?> mood,
+      Value<String> reactions,
+      Value<double> paper,
+      Value<int> rowid,
+    });
+
+final class $$ReflectionsTableReferences
+    extends BaseReferences<_$AppDatabase, $ReflectionsTable, ReflectionRow> {
+  $$ReflectionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$StrokesTable, List<StrokeRow>> _strokesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.strokes,
+    aliasName: 'reflections__id__strokes__reflection_id',
+  );
+
+  $$StrokesTableProcessedTableManager get strokesRefs {
+    final manager = $$StrokesTableTableManager(
+      $_db,
+      $_db.strokes,
+    ).filter((f) => f.reflectionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_strokesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ReflectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ReflectionsTable> {
+  $$ReflectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get start => $composableBuilder(
+    column: $table.start,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get finish => $composableBuilder(
+    column: $table.finish,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reactions => $composableBuilder(
+    column: $table.reactions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get paper => $composableBuilder(
+    column: $table.paper,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> strokesRefs(
+    Expression<bool> Function($$StrokesTableFilterComposer f) f,
+  ) {
+    final $$StrokesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.strokes,
+      getReferencedColumn: (t) => t.reflectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StrokesTableFilterComposer(
+            $db: $db,
+            $table: $db.strokes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ReflectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReflectionsTable> {
+  $$ReflectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get start => $composableBuilder(
+    column: $table.start,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get finish => $composableBuilder(
+    column: $table.finish,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mood => $composableBuilder(
+    column: $table.mood,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reactions => $composableBuilder(
+    column: $table.reactions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get paper => $composableBuilder(
+    column: $table.paper,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReflectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReflectionsTable> {
+  $$ReflectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get start =>
+      $composableBuilder(column: $table.start, builder: (column) => column);
+
+  GeneratedColumn<int> get finish =>
+      $composableBuilder(column: $table.finish, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
+
+  GeneratedColumn<String> get mood =>
+      $composableBuilder(column: $table.mood, builder: (column) => column);
+
+  GeneratedColumn<String> get reactions =>
+      $composableBuilder(column: $table.reactions, builder: (column) => column);
+
+  GeneratedColumn<double> get paper =>
+      $composableBuilder(column: $table.paper, builder: (column) => column);
+
+  Expression<T> strokesRefs<T extends Object>(
+    Expression<T> Function($$StrokesTableAnnotationComposer a) f,
+  ) {
+    final $$StrokesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.strokes,
+      getReferencedColumn: (t) => t.reflectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StrokesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.strokes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ReflectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReflectionsTable,
+          ReflectionRow,
+          $$ReflectionsTableFilterComposer,
+          $$ReflectionsTableOrderingComposer,
+          $$ReflectionsTableAnnotationComposer,
+          $$ReflectionsTableCreateCompanionBuilder,
+          $$ReflectionsTableUpdateCompanionBuilder,
+          (ReflectionRow, $$ReflectionsTableReferences),
+          ReflectionRow,
+          PrefetchHooks Function({bool strokesRefs})
+        > {
+  $$ReflectionsTableTableManager(_$AppDatabase db, $ReflectionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReflectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReflectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReflectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<int> start = const Value.absent(),
+                Value<int> finish = const Value.absent(),
+                Value<String> body = const Value.absent(),
+                Value<String?> mood = const Value.absent(),
+                Value<String> reactions = const Value.absent(),
+                Value<double> paper = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReflectionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                start: start,
+                finish: finish,
+                body: body,
+                mood: mood,
+                reactions: reactions,
+                paper: paper,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required int day,
+                required int start,
+                required int finish,
+                Value<String> body = const Value.absent(),
+                Value<String?> mood = const Value.absent(),
+                Value<String> reactions = const Value.absent(),
+                required double paper,
+                Value<int> rowid = const Value.absent(),
+              }) => ReflectionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                start: start,
+                finish: finish,
+                body: body,
+                mood: mood,
+                reactions: reactions,
+                paper: paper,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReflectionsTable, ReflectionRow>(table),
+                  $$ReflectionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({strokesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (strokesRefs) db.strokes],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (strokesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ReflectionRow,
+                      $ReflectionsTable,
+                      StrokeRow,
+                      $StrokesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ReflectionsTableReferences
+                          ._strokesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ReflectionsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).strokesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'reflection_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReflectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReflectionsTable,
+      ReflectionRow,
+      $$ReflectionsTableFilterComposer,
+      $$ReflectionsTableOrderingComposer,
+      $$ReflectionsTableAnnotationComposer,
+      $$ReflectionsTableCreateCompanionBuilder,
+      $$ReflectionsTableUpdateCompanionBuilder,
+      (ReflectionRow, $$ReflectionsTableReferences),
+      ReflectionRow,
+      PrefetchHooks Function({bool strokesRefs})
+    >;
+typedef $$StrokesTableCreateCompanionBuilder = StrokesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  required String reflectionId,
+  required int z,
+  required int colour,
+  required double width,
+  required Uint8List points,
+  Value<int> rowid,
+});
+typedef $$StrokesTableUpdateCompanionBuilder = StrokesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String> reflectionId,
+  Value<int> z,
+  Value<int> colour,
+  Value<double> width,
+  Value<Uint8List> points,
+  Value<int> rowid,
+});
+
+final class $$StrokesTableReferences
+    extends BaseReferences<_$AppDatabase, $StrokesTable, StrokeRow> {
+  $$StrokesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ReflectionsTable _reflectionIdTable(_$AppDatabase db) =>
+      db.reflections.createAlias('strokes__reflection_id__reflections__id');
+
+  $$ReflectionsTableProcessedTableManager get reflectionId {
+    final $_column = $_itemColumn<String>('reflection_id')!;
+
+    final manager = $$ReflectionsTableTableManager(
+      $_db,
+      $_db.reflections,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_reflectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StrokesTableFilterComposer
+    extends Composer<_$AppDatabase, $StrokesTable> {
+  $$StrokesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get z => $composableBuilder(
+    column: $table.z,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colour => $composableBuilder(
+    column: $table.colour,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get points => $composableBuilder(
+    column: $table.points,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ReflectionsTableFilterComposer get reflectionId {
+    final $$ReflectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.reflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReflectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.reflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StrokesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StrokesTable> {
+  $$StrokesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get z => $composableBuilder(
+    column: $table.z,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colour => $composableBuilder(
+    column: $table.colour,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get points => $composableBuilder(
+    column: $table.points,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ReflectionsTableOrderingComposer get reflectionId {
+    final $$ReflectionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.reflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReflectionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.reflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StrokesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StrokesTable> {
+  $$StrokesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get z =>
+      $composableBuilder(column: $table.z, builder: (column) => column);
+
+  GeneratedColumn<int> get colour =>
+      $composableBuilder(column: $table.colour, builder: (column) => column);
+
+  GeneratedColumn<double> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get points =>
+      $composableBuilder(column: $table.points, builder: (column) => column);
+
+  $$ReflectionsTableAnnotationComposer get reflectionId {
+    final $$ReflectionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.reflectionId,
+      referencedTable: $db.reflections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReflectionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reflections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StrokesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StrokesTable,
+          StrokeRow,
+          $$StrokesTableFilterComposer,
+          $$StrokesTableOrderingComposer,
+          $$StrokesTableAnnotationComposer,
+          $$StrokesTableCreateCompanionBuilder,
+          $$StrokesTableUpdateCompanionBuilder,
+          (StrokeRow, $$StrokesTableReferences),
+          StrokeRow,
+          PrefetchHooks Function({bool reflectionId})
+        > {
+  $$StrokesTableTableManager(_$AppDatabase db, $StrokesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StrokesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StrokesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StrokesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> reflectionId = const Value.absent(),
+                Value<int> z = const Value.absent(),
+                Value<int> colour = const Value.absent(),
+                Value<double> width = const Value.absent(),
+                Value<Uint8List> points = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StrokesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                reflectionId: reflectionId,
+                z: z,
+                colour: colour,
+                width: width,
+                points: points,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required String reflectionId,
+                required int z,
+                required int colour,
+                required double width,
+                required Uint8List points,
+                Value<int> rowid = const Value.absent(),
+              }) => StrokesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                reflectionId: reflectionId,
+                z: z,
+                colour: colour,
+                width: width,
+                points: points,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StrokesTable, StrokeRow>(table),
+                  $$StrokesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({reflectionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (reflectionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.reflectionId,
+                        referencedTable: $$StrokesTableReferences
+                            ._reflectionIdTable(db),
+                        referencedColumn: $$StrokesTableReferences
+                            ._reflectionIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StrokesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StrokesTable,
+      StrokeRow,
+      $$StrokesTableFilterComposer,
+      $$StrokesTableOrderingComposer,
+      $$StrokesTableAnnotationComposer,
+      $$StrokesTableCreateCompanionBuilder,
+      $$StrokesTableUpdateCompanionBuilder,
+      (StrokeRow, $$StrokesTableReferences),
+      StrokeRow,
+      PrefetchHooks Function({bool reflectionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8774,4 +10658,8 @@ class $AppDatabaseManager {
       $$TasksTableTableManager(_db, _db.tasks);
   $$PlanDaysTableTableManager get planDays =>
       $$PlanDaysTableTableManager(_db, _db.planDays);
+  $$ReflectionsTableTableManager get reflections =>
+      $$ReflectionsTableTableManager(_db, _db.reflections);
+  $$StrokesTableTableManager get strokes =>
+      $$StrokesTableTableManager(_db, _db.strokes);
 }

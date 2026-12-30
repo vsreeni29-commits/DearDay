@@ -11,12 +11,12 @@ import 'db/database.dart';
 import 'settings.dart';
 
 class _Checked implements CheckedBackup {
-  const _Checked(this.data, this.created, this.activities, this.routines, this.tasks);
+  const _Checked(this.data, this.created, this.activities, this.routines, this.tasks, this.reflections);
   final File data;
   @override
   final DateTime created;
   @override
-  final int activities, routines, tasks;
+  final int activities, routines, tasks, reflections;
 }
 
 /// One file holds everything. It is a zip with a manifest and the database.
@@ -94,7 +94,14 @@ class BackupService implements Backups {
       if (health.data.values.single != 'ok') throw damaged;
       Future<int> count(TableInfo t) async =>
           (await other.customSelect('SELECT count(*) AS c FROM ${t.actualTableName}').getSingle()).read<int>('c');
-      return _Checked(file, created, await count(other.activities), await count(other.routines), await count(other.tasks));
+      return _Checked(
+        file,
+        created,
+        await count(other.activities),
+        await count(other.routines),
+        await count(other.tasks),
+        await count(other.reflections),
+      );
     } on BackupProblem {
       rethrow;
     } catch (_) {

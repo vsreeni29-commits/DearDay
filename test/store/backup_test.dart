@@ -11,6 +11,10 @@ import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/settings.dart';
+import 'package:dear_day/reflect/rules/ink.dart';
+import 'package:dear_day/reflect/rules/reflection.dart';
+import 'package:dear_day/reflect/rules/span.dart';
+import 'package:dear_day/reflect/store.dart';
 import 'package:dear_day/time/rules/day_plan.dart';
 import 'package:dear_day/time/rules/plan.dart';
 import 'package:dear_day/time/store.dart';
@@ -79,6 +83,29 @@ Future<void> fill(Device d, String name) async {
   await time.add(tue, (name: '$name four', emoji: '📌', colour: 1, guess: const Guess(20, 30, 70)), start: 540);
   final four = (await time.read(tue)).tasks.single;
   await time.arrange(DayPlan(day: tue, tasks: [four.startingAt(900)], setup: const PlanDay(start: 540), limit: 1740));
+  final reflect = ReflectionStore(d.db);
+  await reflect.save(
+    Reflection(
+      id: newId(),
+      day: mon,
+      span: const Span(840, 960),
+      text: "$name wrote this.\n\nIt's ₹ and 😀",
+      mood: '😊',
+      reactions: const ['💪', '🌿'],
+      paper: 990,
+      strokes: [
+        for (var i = 0; i < 3; i++)
+          Stroke(
+            id: newId(),
+            z: i,
+            colour: i,
+            width: 3,
+            spots: [for (var k = 0; k < 20; k++) (x: 100.0 + k * 3, y: 200.0 + i * 40 + k % 5, p: k / 255)],
+          ),
+      ],
+    ),
+  );
+  await reflect.save(Reflection(id: newId(), day: mon, span: const Span(1380, 1500), text: '$name, late'));
 }
 
 Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
@@ -103,7 +130,7 @@ void main() {
     final (wasA, wasB) = (await a.everything(), await b.everything());
 
     final checked = await a.backup.check(await b.backup.export());
-    expect((checked.activities, checked.routines, checked.tasks), (1, 2, 4));
+    expect((checked.activities, checked.routines, checked.tasks, checked.reflections), (1, 2, 4, 2));
     expect(await a.everything(), wasA, reason: 'checking, or cancelling after it, changes nothing');
     expect(a.backup.canUndo, isFalse);
 
@@ -208,17 +235,35 @@ void main() {
   // Never change this file. Every future version must still open it.
   test('a backup made by version 3 still opens', () async {
     final fixture = File('test/fixtures/backup_v3.dearday');
-    if (Platform.environment['MAKE_FIXTURE'] == '3') {
+    final a = Device();
+    await fill(a, 'A');
+    final checked = await a.backup.check(fixture.readAsBytesSync());
+    expect((checked.tasks, checked.reflections), (4, 0));
+    await a.backup.replaceWith(checked);
+    expect(await ReflectionStore(a.db).read(mon), isEmpty, reason: 'an import replaces everything');
+    expect(await a.names(), hasLength(4));
+    expect((await TimeStore(a.db).read(mon)).tasks, hasLength(3));
+    final four = (await TimeStore(a.db).read(mon.add(1))).tasks.single;
+    expect((four.name, four.at, four.length), ('Sample four', 900, 35));
+  });
+
+  // Never change this file. Every future version must still open it.
+  test('a backup made by version 4 still opens', () async {
+    final fixture = File('test/fixtures/backup_v4.dearday');
+    if (Platform.environment['MAKE_FIXTURE'] == '4') {
       final d = Device();
       await fill(d, 'Sample');
       fixture.writeAsBytesSync(await d.backup.export());
     }
     final a = Device();
     await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
-    expect(await a.names(), hasLength(4));
     expect((await TimeStore(a.db).read(mon)).tasks, hasLength(3));
-    final four = (await TimeStore(a.db).read(mon.add(1))).tasks.single;
-    expect((four.name, four.at, four.length), ('Sample four', 900, 35));
+    final [r, late] = await ReflectionStore(a.db).read(mon);
+    expect((r.span, r.text, r.mood, r.paper), (const Span(840, 960), "Sample wrote this.\n\nIt's ₹ and 😀", '😊', 990));
+    expect(r.reactions, ['💪', '🌿']);
+    expect([for (final s in r.strokes) (s.colour, s.width, s.spots.length)], [(0, 3, 20), (1, 3, 20), (2, 3, 20)]);
+    expect(r.strokes[1].spots[7], (x: 121.0, y: 242.0, p: 7 / 255));
+    expect((late.text, late.span.label), ('Sample, late', '11:00 pm to 1:00 am'));
   });
 
   test('the reminder comes after 7 days, and never for an empty app', () {

@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/reflect/rules/reflection.dart';
+import 'package:dear_day/reflect/rules/span.dart';
+import 'package:dear_day/reflect/store.dart';
 import 'package:dear_day/time/rules/plan.dart';
 import 'package:dear_day/time/store.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -53,20 +56,20 @@ void main() {
     await db.close();
   }
 
-  for (final version in [1, 2]) {
+  for (final version in [1, 2, 3]) {
     test('updating from version $version keeps every entry and ends like a new installation', () async {
       final file = made(version, dir);
       final old = look(file, tables), was = look(file, (db) => rows(db, old));
       expect(look(file, (db) => db.userVersion), version);
       expect(was['activities'], isNotEmpty);
       expect(was['routine_items'], isNotEmpty);
-      if (version > 1) expect(was['tasks'], hasLength(3));
+      if (version > 1) expect(was['tasks'], hasLength(version == 2 ? 3 : 4));
 
       await open(file);
       expect(look(file, (db) => db.userVersion), AppDatabase.version);
       final now = look(file, (db) => rows(db, old));
       for (final t in now['tasks'] ?? const <Map<String, Object?>>[]) {
-        expect(t.remove('at'), isNull);
+        if (version < 3) expect(t.remove('at'), isNull);
       }
       expect(now, was);
       final fresh = File('${dir.path}/fresh.sqlite');
@@ -77,7 +80,9 @@ void main() {
         file,
         (db) => TimeStore(db).add(const Day(1), (name: 'A', emoji: '⭐', colour: 0, guess: const Guess(1, 2, 3)), start: 540),
       );
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(version == 1 ? 1 : 4));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [1, 4, 5][version - 1]));
+      await open(file, (db) => ReflectionStore(db).save(const Reflection(id: 'r', day: Day(1), span: Span(1, 2), text: 'A')));
+      expect(look(file, (db) => rows(db, ['reflections']))['reflections'], hasLength(1));
     });
   }
 
@@ -93,13 +98,13 @@ void main() {
   test('an update that was cut off in the middle can be finished later', () async {
     final fresh = File('${dir.path}/fresh.sqlite');
     await open(fresh);
-    for (final version in [1, 2]) {
+    for (final version in [1, 2, 3]) {
       final file = made(version, dir);
       await open(file);
       look(file, (db) => db.userVersion = version);
       await open(file);
       expect(look(file, shape), look(fresh, shape));
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(version == 1 ? 0 : 3));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [0, 3, 4][version - 1]));
     }
     final file = made(1, dir);
     await open(file);

@@ -52,8 +52,8 @@ Future<void> _bringBack(BuildContext context, WidgetRef ref) => _guard(context, 
     title: 'Replace everything on this device?',
     body:
         'The backup is from ${Day.of(checked.created).label} ${checked.created.year}, ${clock(checked.created.hour * 60 + checked.created.minute)}. '
-        'It has ${count(checked.activities, 'single activity', 'single activities')}, ${count(checked.routines, 'routine', 'routines')} '
-        'and ${count(checked.tasks, 'task', 'tasks')}.\n\n'
+        'It has ${count(checked.activities, 'single activity', 'single activities')}, ${count(checked.routines, 'routine', 'routines')}, '
+        '${count(checked.tasks, 'task', 'tasks')} and ${count(checked.reflections, 'reflection', 'reflections')}.\n\n'
         'What is on this device now is removed. The app keeps one safety copy of it, so you can undo this in Settings.',
     answers: {true: 'Replace everything'},
   );

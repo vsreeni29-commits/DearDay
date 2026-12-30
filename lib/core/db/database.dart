@@ -143,6 +143,38 @@ class PlanDays extends Table with Record {
   BoolColumn get fill => boolean().withDefault(const Constant(false))();
 }
 
+/// What was written about a stretch of a day.
+@DataClassName('ReflectionRow')
+@TableIndex(name: 'reflections_day', columns: {#day})
+class Reflections extends Table with Record {
+  IntColumn get day => integer()();
+  IntColumn get start => integer()();
+  IntColumn get finish => integer()();
+  TextColumn get body => text().withDefault(const Constant(''))();
+  TextColumn get mood => text().nullable()();
+
+  /// Emoji with a space between them.
+  TextColumn get reactions => text().withDefault(const Constant(''))();
+
+  /// How wide the paper is, in its own units.
+  RealColumn get paper => real()();
+}
+
+/// One line of ink on a reflection.
+@DataClassName('StrokeRow')
+@TableIndex(name: 'strokes_reflection', columns: {#reflectionId})
+class Strokes extends Table with Record {
+  TextColumn get reflectionId => text().references(Reflections, #id, onDelete: KeyAction.cascade)();
+
+  /// Its place in the pile. Later strokes lie on earlier ones.
+  IntColumn get z => integer()();
+  IntColumn get colour => integer()();
+  RealColumn get width => real()();
+
+  /// Packed by `pack` in `lib/reflect/rules/ink.dart`.
+  BlobColumn get points => blob()();
+}
+
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();
@@ -153,12 +185,14 @@ class Settings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays])
+@DriftDatabase(
+  tables: [Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays, Reflections, Strokes],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 3;
+  static const version = 4;
 
   @override
   int get schemaVersion => version;
@@ -177,6 +211,15 @@ class AppDatabase extends _$AppDatabase {
       }
       // Version 3: a task can have its own start.
       if (from < 3) await m.alterTable(TableMigration(tasks, newColumns: [tasks.at]));
+      // Version 4, Step 3: only new tables.
+      if (from < 4) {
+        await m.createTable(reflections);
+        await customStatement('DROP INDEX IF EXISTS reflections_day');
+        await m.create(reflectionsDay);
+        await m.createTable(strokes);
+        await customStatement('DROP INDEX IF EXISTS strokes_reflection');
+        await m.create(strokesReflection);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
