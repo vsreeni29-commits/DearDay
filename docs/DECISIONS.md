@@ -78,6 +78,17 @@ Steps 2 to 7: no acceptance has been given. Silence, a session reset, a general 
 | Break between tasks | Chosen for each day beside the start time: none, 5, 10 or 15 minutes. None at first |
 | Activities already in the day (2026-12-29) | Chosen each time: work around them, or run straight through |
 
+## 4c. Corrections to Step 2 after the owner's test (2026-12-30)
+
+The owner tried Time and did not accept it yet. What they asked for:
+
+| Topic | Decision |
+|---|---|
+| When a new task starts | At the current time, not at the next quarter hour and not at the end of the list |
+| Something is already planned at that time | Say what it is, and let the owner choose: pick a time, take the next free slot, or push the others |
+| Changing the order | Long press on a task in the plan and slide it. It takes the place and start time of the one it is slid above, and that one follows after it. Example: A 12:00 to 12:15 and B 12:15 to 12:45. B slid above A gives B 12:00 to 12:30 and A 12:30 to 12:45 |
+| A day's page | Shows only that day. Tasks and activities of the next day never appear in it, whatever the switches say. This replaces "tasks may move into the next day" in section 7b |
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:

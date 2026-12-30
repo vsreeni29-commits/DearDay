@@ -3,8 +3,8 @@
 **Date:** 30 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `9b6ce3d`
-**Latest owner request:** Step 1 is accepted. Go on for the tablet first, and keep the phone and Windows versions working. The details of Step 2 are settled in `docs/DECISIONS.md` section 4b.
-**Last completed action:** Step 2 is built, passes every check here and on GitHub, and its demo was given on 30 Dec 2026. The owner's answer is awaited. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
+**Latest owner request:** correct Step 2 as listed in `docs/DECISIONS.md` section 4c. Tablet first, and keep the phone and Windows versions working.
+**Last completed action:** Step 2 is built, passes every check here and on GitHub, and its demo was given on 30 Dec 2026. The owner tried it and asked for corrections, which are not built yet. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
 
 ## Where each step stands
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
-| 2 Time (PERT) | Yes | Automated, all pass. Not yet on the owner's tablet | Yes, 30 Dec 2026 | No, waiting for the owner |
+| 2 Time (PERT) | Yes | Automated, all pass. Not yet on the owner's tablet | Yes, 30 Dec 2026 | No, corrections asked for on 30 Dec 2026 |
 | 3 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -88,9 +88,9 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. **Does the owner accept Step 2?** Asked with the demo on 30 Dec 2026. Their own tests on the tablet are part of the answer.
+1. Details of the corrections to Step 2: what may be pushed, where a day ends, what happens to a task that does not fit, and whether free time closes up. Being asked on 30 Dec 2026.
 2. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Wait for the owner's answer on Step 2. Correct what they report, with a test for each reported bug. Do not start Step 3 before they accept Step 2.**
+**Build the corrections in `docs/DECISIONS.md` section 4c, with a test for each, then show the demo again. Do not start Step 3 before the owner accepts Step 2.**
