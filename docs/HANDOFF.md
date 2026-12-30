@@ -98,4 +98,4 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Write the build plan for Step 3 in `docs/superpowers/plans/`, then build it with rule tests first. Do not start Step 4 before the owner accepts Step 3.**
+**Build Step 3 by `docs/superpowers/plans/2026-12-30-step-3-reflections.md`, task by task, with rule tests first, up to its demo. Do not start Step 4 before the owner accepts Step 3.**
