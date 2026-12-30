@@ -4,7 +4,7 @@
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `f42e640`
 **Latest owner request:** correct Step 2 as listed in `docs/DECISIONS.md` section 4c. Tablet first, and keep the phone and Windows versions working.
-**Last completed action:** the corrections of section 4c are built, pass every check here, and are in the private preview. The full GitHub run of `181a7fa` passed. The run of `f42e640`, which only changes button sizes, was started and its results are not in yet. The demo has not been given again. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
+**Last completed action:** the corrections of section 4c are built and pass every check here and on GitHub (full run of `f42e640`). The demo with them was given on 30 Dec 2026 and the owner was asked for their acceptance. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
 
 ## Where each step stands
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
-| 2 Time (PERT) | Yes, with the corrections | Automated here, all pass. GitHub run open | Before the corrections, 30 Dec 2026 | No, corrections asked for on 30 Dec 2026 |
+| 2 Time (PERT) | Yes, with the corrections | Automated, all pass. The corrected version is not yet tried on the owner's tablet | Yes, twice, last with the corrections on 30 Dec 2026 | **Not yet, asked on 30 Dec 2026** |
 | 3 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -50,7 +50,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `f42e640` | `flutter analyze` and all 440 tests here. New for the corrections: the owner's example in minutes, 4,000 random days where nothing is lost, split or overlapping (120,000 more were tried once), starting now, all three answers when something is there, activities asked about and moved for one day, sliding with finger, pen and mouse, a press of 0.4 seconds, the page following at its edge, a touch that is broken off, nothing of the next day on a page, the update from database versions 1 and 2, room around the words of every button, and the window sizes tested as Windows | Pass. Tablet pictures held both ways looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a task slid above another, the question about an activity, a new task while something is on, no outside requests | Pass |
-| `181a7fa` | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: the question when now is taken, "Next free slot", and a real long press and slide, with a finger on both phones and with the pen on the Android 16 tablet | Pass |
+| `f42e640`, also `b75ad5b` and `181a7fa` before it | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: the question when now is taken, "Next free slot", and a real long press and slide, with a finger on both phones and with the pen on the Android 16 tablet | Pass |
 | `9322914`, before the quicker lift | Same | Failed on the Android 16 phone: the slide did nothing, because the app waited 0.5 seconds and Android calls 0.4 a long press. The tablet's failure was the check itself, which had left a form open |
 | `9b6ce3d` | `flutter analyze` and all 325 tests here: Step 1's own, the planning rules, the update of Step 1 data, every Time page at 10 screen sizes with normal and double text, dragging, ticking, midnight, leftovers, keyboard and pen in the minutes boxes, stars clear of the date | Pass. Pictures looked at |
 | Same | Browser preview used at phone and tablet size: a task added, ticked and planned again, no outside requests | Pass |
@@ -93,8 +93,9 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6. All details of the corrections to Step 2 are answered (section 4c).
+1. Does the owner accept Step 2 with the corrections?
+2. Later: the signing key (deferred), and the handwriting questions for the writing pages of Step 3. Both are in `docs/DECISIONS.md` section 6. All details of the corrections to Step 2 are answered (section 4c).
 
 ## Next permitted action
 
-**Read the GitHub run of `f42e640`. Correct what fails. Then show the demo of Step 2 again and ask for its acceptance. Do not start Step 3 before the owner accepts Step 2.**
+**Wait for the owner's answer on Step 2. If they ask for corrections, build those with a test for each. Do not start Step 3 before the owner accepts Step 2.**
