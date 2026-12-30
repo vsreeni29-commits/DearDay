@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
+import 'time_checks.dart';
 
 /// Raises the keyboard over several frames, as Android does.
 Future<void> raiseKeyboard(WidgetTester tester, double height) async {
@@ -113,5 +114,35 @@ void main() {
       await check(find.byKey(const ValueKey('routine-name')), 'routine name');
       await check(find.byKey(const ValueKey('days')), 'number of days');
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('$name: the times of a task stay above the keyboard, text x$scale', (tester) async {
+        final app = await startApp(tester, size: size, samples: false, textScale: scale, prepare: (db) => addTasks(db, [task('One', 30)]));
+        await openTime(app);
+        Future<void> check(String key, {String? wrong}) async {
+          final field = find.byKey(ValueKey(key));
+          await bring(app, field);
+          await app.tap(field);
+          await raiseKeyboard(tester, keyboard);
+          if (wrong != null) await app.type(key, wrong);
+          expect(tester.takeException(), isNull, reason: key);
+          final box = tester.getRect(field);
+          expect(box.bottom, lessThanOrEqualTo(size.height - keyboard), reason: '$key: $box');
+          expect(box.top, greaterThanOrEqualTo(0), reason: '$key: $box');
+          tester.view.resetViewInsets();
+          await app.settle();
+        }
+
+        await app.tap('add-task');
+        for (final label in ['Optimistic', 'Most likely', 'Pessimistic']) {
+          await check('length-$label');
+          await check('length-$label', wrong: 'soon');
+        }
+        await app.tap(find.byTooltip('Close').last);
+        await app.tap(find.text('One').first);
+        await app.tap('task-done');
+        await check('length-Really took');
+      }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+    }
   }
 }

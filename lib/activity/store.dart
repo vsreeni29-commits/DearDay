@@ -17,13 +17,7 @@ class ActivityStore {
 
   /// Activities for the days [first] to [last], again after every change.
   Stream<ActivityData> watch(Day first, Day last) => db
-      .customSelect(
-        'SELECT 1',
-        readsFrom: {
-          db.activities, db.routines, db.routineSpans, db.routineItems, db.itemDays, db.takeovers, //
-        },
-      )
-      .watch()
+      .onChange({db.activities, db.routines, db.routineSpans, db.routineItems, db.itemDays, db.takeovers})
       .asyncMap((_) => read(first, last));
 
   Future<ActivityData> read(Day first, Day last) => db.transaction(() async {

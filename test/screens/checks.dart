@@ -121,15 +121,16 @@ Future<void> expectReadable(WidgetTester tester) async {
   expect(bad, isEmpty, reason: 'Text that is hard to read');
 }
 
-/// Opens every main screen and form. An overflow fails the test by itself.
-void layoutTests(Map<String, Size> sizes) {
-  Future<void> check(WidgetTester tester) async {
-    expectBigTargets(tester);
-    expectWholeWords(tester);
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectReadable(tester);
-  }
+/// All of the above for what is on screen now. An overflow fails a test by itself.
+Future<void> check(WidgetTester tester) async {
+  expectBigTargets(tester);
+  expectWholeWords(tester);
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  await expectReadable(tester);
+}
 
+/// Opens every main screen and form.
+void layoutTests(Map<String, Size> sizes) {
   for (final MapEntry(key: name, value: size) in sizes.entries) {
     for (final scale in [1.0, 2.0]) {
       testWidgets('$name, text x$scale: day, week and month', (tester) async {

@@ -175,4 +175,11 @@ class AppDatabase extends _$AppDatabase {
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  /// Speaks up at the start and after every change to [tables].
+  ///
+  /// The text names the tables because Drift shares one stream between queries with the same text,
+  /// whatever tables they read. Two parts of the app would then only hear about one part's changes.
+  Stream<void> onChange(Set<TableInfo> tables) =>
+      customSelect("SELECT '${[for (final t in tables) t.actualTableName].join(' ')}'", readsFrom: tables).watch();
 }

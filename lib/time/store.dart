@@ -24,7 +24,7 @@ class TimeStore {
   // Reading
 
   /// The day's tasks, again after every change.
-  Stream<DayTasks> watch(Day day) => _onChange().asyncMap((_) => read(day));
+  Stream<DayTasks> watch(Day day) => db.onChange({db.tasks, db.planDays}).asyncMap((_) => read(day));
 
   /// Open tasks from days before [today] that the owner was not asked about yet, oldest first.
   Stream<List<Task>> watchLeftovers(Day today) =>
@@ -36,8 +36,6 @@ class TimeStore {
 
   Stream<bool> watchAny() =>
       db.customSelect('SELECT EXISTS(SELECT 1 FROM tasks) AS found', readsFrom: {db.tasks}).watchSingle().map((r) => r.read<bool>('found'));
-
-  Stream<void> _onChange() => db.customSelect('SELECT 1', readsFrom: {db.tasks, db.planDays}).watch();
 
   Future<DayTasks> read(Day day) => db.transaction(() async {
     final setup = await (db.select(db.planDays)..where((t) => t.day.equals(day.number))).getSingleOrNull();

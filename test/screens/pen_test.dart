@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
+import 'time_checks.dart';
 
 /// Stands in for Android's side of writing with a pen.
 class FakeAndroid {
@@ -217,6 +218,22 @@ void main() {
     await app.tapText('New routine');
     await writesIn(find.byKey(const ValueKey('routine-name')), 'routine name');
     await writesIn(find.byKey(const ValueKey('days')), 'number of days');
+    await app.tap(find.byTooltip('Close').last);
+    await app.tap(find.byTooltip('Close').last);
+    await openTime(app);
+    await app.tap('add-task');
+    await writesIn(name, 'task name');
+    for (final label in ['Optimistic', 'Most likely', 'Pessimistic']) {
+      await writesIn(find.byKey(ValueKey('length-$label')), label);
+    }
+    await app.type('name', 'One');
+    for (final label in ['Optimistic', 'Most likely', 'Pessimistic']) {
+      await app.type('length-$label', '30');
+    }
+    await app.tapText('Add task');
+    await app.tap(find.text('One').first);
+    await app.tap('task-done');
+    await writesIn(find.byKey(const ValueKey('length-Really took')), 'real time');
   }, variant: android);
 
   testWidgets('the app\'s own fields leave the pen to PenWriting', (tester) async {
@@ -233,5 +250,76 @@ void main() {
     await app.tapText('Routines');
     await app.tapText('New routine');
     check();
+    await app.tap(find.byTooltip('Close').last);
+    await app.tap(find.byTooltip('Close').last);
+    await openTime(app);
+    await app.tap('add-task');
+    check();
   }, variant: android);
+
+  group('a box for minutes', () {
+    final box = find.byKey(const ValueKey('length-Most likely'));
+
+    Future<App> open(WidgetTester tester) async {
+      final app = await startApp(tester, size: squareTablet, samples: false);
+      await openTime(app);
+      await app.tap('add-task');
+      return app;
+    }
+
+    /// The kind of field Android was told about last.
+    String? kind(WidgetTester tester) {
+      final set = tester.testTextInput.log.where((c) => c.method == 'TextInput.setClient').lastOrNull;
+      return ((set?.arguments as List?)?[1] as Map?)?['inputType']['name'] as String?;
+    }
+
+    testWidgets('gives a finger the number keys', (tester) async {
+      final pen = FakeAndroid(tester);
+      await open(tester);
+      tester.testTextInput.log.clear();
+      await tester.tap(box);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(kind(tester), 'TextInputType.number');
+      expect(pen.told, contains('TextInput.show'));
+    }, variant: android);
+
+    testWidgets('is an ordinary text field for the pen, also after a finger was in it', (tester) async {
+      final pen = FakeAndroid(tester);
+      await open(tester);
+      tester.testTextInput.log.clear();
+      await stroke(tester, box, const Offset(20, 10));
+      expect(kind(tester), 'TextInputType.text');
+      expect(pen.starts, hasLength(1));
+
+      await tester.tap(find.byKey(const ValueKey('length-Optimistic')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(box);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(kind(tester), 'TextInputType.number');
+      tester.testTextInput.log.clear();
+      await stroke(tester, box, const Offset(20, 10));
+      expect(kind(tester), 'TextInputType.text');
+      expect(pen.starts, hasLength(2));
+      expect(pen.starts.last, containsAllInOrder(['TextInput.setClient', 'TextInput.setEditingState']));
+    }, variant: android);
+
+    testWidgets('lets a written number take the place of the old one', (tester) async {
+      FakeAndroid(tester);
+      final app = await open(tester);
+      await app.type('length-Most likely', '30');
+      await stroke(tester, box, const Offset(20, 10));
+      final field = tester.state<EditableTextState>(find.descendant(of: box, matching: find.byType(EditableText)));
+      expect(field.textEditingValue.selection, const TextSelection(baseOffset: 0, extentOffset: 2));
+    }, variant: android);
+
+    testWidgets('raises the keyboard when the pen only taps', (tester) async {
+      final pen = FakeAndroid(tester);
+      await open(tester);
+      tester.testTextInput.log.clear();
+      await tester.tap(box, kind: PointerDeviceKind.stylus);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(pen.starts, isEmpty);
+      expect(pen.told, contains('TextInput.show'));
+    }, variant: android);
+  });
 }

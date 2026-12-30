@@ -1,3 +1,5 @@
+import 'package:dear_day/activity/rules/model.dart';
+import 'package:dear_day/activity/store.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/time/rules/plan.dart';
@@ -116,6 +118,24 @@ void main() {
     now = await store.read(mon);
     expect((now.tasks[0].heldFrom, now.tasks[0].heldLength), (null, null));
   });
+
+  for (final timeFirst in [true, false]) {
+    test('Activity and Time both hear about their own changes, ${timeFirst ? 'Time' : 'Activity'} opened first', () async {
+      final activities = ActivityStore(db), tasks = <int>[], entries = <int>[];
+      void time() => addTearDown(store.watch(mon).listen((x) => tasks.add(x.tasks.length)).cancel);
+      void activity() => addTearDown(activities.watch(mon, mon).listen((x) => entries.add(x.oneOffs.length)).cancel);
+      timeFirst ? time() : activity();
+      await pumpEventQueue();
+      timeFirst ? activity() : time();
+      await pumpEventQueue();
+      await addAll(mon, ['A']);
+      await pumpEventQueue();
+      expect((tasks.last, entries.last), (1, 0));
+      await activities.addOneOff(mon, const Details(name: 'Call', emoji: '📞', colour: 1, start: 540, length: 30));
+      await pumpEventQueue();
+      expect((tasks.last, entries.last), (1, 1));
+    });
+  }
 
   test('screens hear about every change', () async {
     final seen = <int>[], any = <bool>[];

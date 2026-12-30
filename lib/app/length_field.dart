@@ -98,7 +98,7 @@ class _LengthFieldState extends State<LengthField> {
         if (below.isNotEmpty) Text(below, style: anek(16, color: s.soft)),
       ],
     );
-    final field = TextField(
+    final box = TextField(
       stylusHandwritingEnabled: false, // PenWriting does this
       key: ValueKey('length-${widget.label}'),
       controller: _text,
@@ -113,12 +113,11 @@ class _LengthFieldState extends State<LengthField> {
         hintText: 'min',
         contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
         semanticCounterText: '',
-        // Read out with the field, as its name stands beside it.
-        label: Semantics(label: '${widget.label}, minutes', child: const SizedBox()),
-        floatingLabelBehavior: FloatingLabelBehavior.never,
       ),
       onChanged: _typed,
     );
+    // Its name stands beside it, so a screen reader is told here.
+    final field = Semantics(container: true, label: '${widget.label}, minutes', child: box);
     final row = Row(
       children: [
         if (!large) Expanded(child: words),
