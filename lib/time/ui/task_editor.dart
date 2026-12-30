@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
 import '../../app/length_field.dart';
-import '../../app/state.dart';
 import '../../core/day_time.dart';
+import '../../core/db/database.dart' show newId;
 import '../../theme/sky.dart';
+import '../rules/day_plan.dart';
 import '../rules/plan.dart';
 import '../state.dart';
+import 'questions.dart';
+import 'task_sheet.dart' show doesNotFit;
 
 /// Opens the form for a new task on [day].
 Future<void> addTask(BuildContext context, WidgetRef ref, Day day) =>
@@ -35,26 +38,72 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
       pessimistic = widget.editing?.guess.pessimistic;
   bool saving = false;
 
+  /// The start that was picked. Until then a new task starts now, or on another day at the first free time.
+  int? start;
+
   String? get _problem => Guess.problem(optimistic, likely, pessimistic);
   Guess? get _guess =>
       _problem != null || optimistic == null || likely == null || pessimistic == null ? null : Guess(optimistic!, likely!, pessimistic!);
 
+  /// The task as it stands in the form.
+  Task _task(Guess guess) {
+    final t = widget.editing;
+    return Task(
+      id: t?.id ?? _id,
+      day: day,
+      name: name.trim(),
+      emoji: emoji,
+      colour: colour,
+      guess: guess,
+      at: t?.at,
+      done: t?.done ?? false,
+      doneAt: t?.doneAt,
+      realLength: t?.realLength,
+      heldFrom: t?.heldFrom,
+      heldLength: t?.heldLength,
+    );
+  }
+
+  late final _id = newId();
+
   Future<void> _save() async {
     setState(() => saving = true);
-    final store = ref.read(timeStore), details = (name: name.trim(), emoji: emoji, colour: colour, guess: _guess!);
-    final start = firstStart(day, ref.read(nowSource)(), ref.read(partsProvider));
-    if (widget.editing case final task?) {
-      await store.edit(task, details);
-      if (day != task.day) await store.move([task], day, start: start);
-    } else {
-      await store.add(day, details, start: start);
+    if (await _store() && mounted) return Navigator.pop(context);
+    if (mounted) setState(() => saving = false);
+  }
+
+  /// False when the owner went back to the form.
+  Future<bool> _store() async {
+    final plans = ref.read(planner), old = widget.editing, t = _task(_guess!);
+    if (old != null && old.day == day && start == null) {
+      await ref.read(timeStore).edit(old, (name: t.name, emoji: emoji, colour: colour, guess: t.guess));
+      return true;
     }
-    if (mounted) Navigator.pop(context);
+    final plan = await plans.read(day), from = start ?? plan.newStart;
+    if (!mounted) return false;
+    final change = from == null ? plan.place(t, plan.firstFreeFor(t)) : await askPlace(context, plan, t, from);
+    if (change == null) return false;
+    await plans.save(change, put: [t]);
+    return true;
+  }
+
+  /// "Now, 9:12 am", "First free time, 9:35 am" or the time that was picked.
+  String _starts(DayPlan? plan) {
+    final guess = _guess;
+    if (start case final from?) return clock(from);
+    if (plan == null) return '';
+    if (widget.editing case final t? when t.day == day) {
+      final slot = plan.slotOf(t);
+      return slot == null ? doesNotFit(plan) : clock(slot.from);
+    }
+    if (plan.newStart case final from?) return from == plan.now ? 'Now, ${clock(from)}' : clock(from);
+    final free = guess == null ? null : plan.firstFreeFor(_task(guess));
+    return 'First free time${free == null ? '' : ', ${clock(free)}'}';
   }
 
   @override
   Widget build(BuildContext context) {
-    final guess = _guess, add = widget.editing == null;
+    final guess = _guess, add = widget.editing == null, plan = ref.watch(dayPlan(day));
     return Panel(
       title: add ? 'New task' : 'Change task',
       action: add ? 'Add task' : 'Save',
@@ -90,16 +139,37 @@ class _TaskEditorState extends ConsumerState<TaskEditor> {
         ),
         _Estimate(guess: guess, problem: _problem),
         const SizedBox(height: 14),
-        FieldButton(
-          key: const ValueKey('task-day'),
-          label: 'Day',
-          value: '${day.weekdayName} ${day.label}',
-          icon: Icons.calendar_today_rounded,
-          onTap: () async {
-            final d = await pickDay(context, day);
-            if (d != null) setState(() => day = d);
-          },
-        ),
+        // A finished task stays where it was.
+        if (!(widget.editing?.done ?? false))
+          Pair(
+            FieldButton(
+              key: const ValueKey('task-start'),
+              label: 'Starts',
+              value: _starts(plan),
+              icon: Icons.schedule_rounded,
+              onTap: () async {
+                if (plan == null) return;
+                final shown = start ?? (widget.editing?.day == day ? plan.slotOf(widget.editing!)?.from : null) ?? plan.newStart;
+                final t = await pickTime(context, shown ?? plan.start, help: 'Start this task at');
+                if (t != null && mounted) setState(() => start = plan.minute(t));
+              },
+            ),
+            FieldButton(
+              key: const ValueKey('task-day'),
+              label: 'Day',
+              value: '${day.weekdayName} ${day.label}',
+              icon: Icons.calendar_today_rounded,
+              onTap: () async {
+                final d = await pickDay(context, day);
+                if (d != null && d != day && mounted) {
+                  setState(() {
+                    day = d;
+                    start = null;
+                  });
+                }
+              },
+            ),
+          ),
       ],
     );
   }

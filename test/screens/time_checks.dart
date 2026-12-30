@@ -3,6 +3,7 @@ import 'package:dear_day/activity/store.dart';
 import 'package:dear_day/app/controls.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/time/rules/day_plan.dart';
 import 'package:dear_day/time/rules/plan.dart';
 import 'package:dear_day/time/store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +31,9 @@ Future<void> openTime(App app) => app.tap(find.byKey(const ValueKey('rail-Time')
 
 /// Shows the tasks or the plan. Both are there already on a wide tablet.
 Future<void> show(App app, String view) async {
+  final page = find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable));
+  app.tester.state<ScrollableState>(page.first).position.jumpTo(0);
+  await app.settle();
   if (find.byKey(ValueKey('view-$view')).evaluate().isNotEmpty) await app.tap('view-$view');
 }
 
@@ -135,6 +139,36 @@ void timeLayoutTests(Map<String, Size> sizes) {
         handle.dispose();
       });
 
+      testWidgets('$name, text x$scale: what is there already, an activity in the way, and a task that does not fit', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await start(
+          tester,
+          samples: false,
+          now: tuesday(21, 5),
+          prepare: (db) async {
+            await addTasks(db, [task('Research reflections', 45), task('Congratulations letters', 25), task('Kitchen', 20)], start: 1260);
+            await addActivity(db, 'Conference call', 1350, 60);
+          },
+        );
+        await bring(app, find.byKey(const ValueKey('add-task')));
+        await app.tap('add-task');
+        await fill(app, 'name', 'Repaint the whole kitchen');
+        for (final guess in ['Optimistic', 'Most likely', 'Pessimistic']) {
+          await fill(app, 'length-$guess', '390');
+        }
+        await app.tap(find.ancestor(of: find.text('Add task'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)).last);
+        expect(find.textContaining('is taken'), findsOneWidget);
+        await check(tester);
+        await app.tapText('Start now and push the others');
+        expect(find.textContaining('Move Conference call'), findsOneWidget);
+        await check(tester);
+        await app.tapText('Keep it, and continue after it');
+        await show(app, 'plan');
+        await bring(app, find.text('Does not fit today'));
+        await check(tester);
+        handle.dispose();
+      });
+
       testWidgets('$name, text x$scale: an empty day, a task that fits nowhere and one past midnight', (tester) async {
         final handle = tester.ensureSemantics();
         final app = await start(
@@ -162,4 +196,12 @@ void timeLayoutTests(Map<String, Size> sizes) {
       });
     }
   }
+}
+
+/// Adds [t] with its own start, after the other tasks of that day.
+Future<void> addTaskAt(AppDatabase db, TaskDetails t, int from, {Day? day}) async {
+  final d = day ?? tue, store = TimeStore(db), saved = await store.read(d);
+  await store.add(d, t, start: from);
+  final now = await store.read(d);
+  await store.arrange(DayPlan(day: d, tasks: [...saved.tasks, now.tasks.last.startingAt(from)], setup: now.setup!, limit: 1740));
 }

@@ -43,6 +43,7 @@ class Task {
     required this.emoji,
     required this.colour,
     required this.guess,
+    this.at,
     this.done = false,
     this.doneAt,
     this.realLength,
@@ -54,6 +55,10 @@ class Task {
   final String name, emoji;
   final int colour;
   final Guess guess;
+
+  /// Its own start, in minutes from the day's midnight. It never starts sooner, and later only when
+  /// something needs its place. Null when it follows directly after the one before it.
+  final int? at;
   final bool done;
 
   /// When it was ticked, in minutes from the day's midnight.
@@ -67,18 +72,22 @@ class Task {
 
   int get length => guess.estimate;
 
-  Task hold(int from, int length) => Task(
+  Task startingAt(int? at) => _with(at, heldFrom, heldLength);
+  Task hold(int from, int length) => _with(at, from, length);
+
+  Task _with(int? at, int? heldFrom, int? heldLength) => Task(
     id: id,
     day: day,
     name: name,
     emoji: emoji,
     colour: colour,
     guess: guess,
+    at: at,
     done: done,
     doneAt: doneAt,
     realLength: realLength,
-    heldFrom: from,
-    heldLength: length,
+    heldFrom: heldFrom,
+    heldLength: heldLength,
   );
 }
 
@@ -121,7 +130,7 @@ class Plan {
   /// In time order.
   final List<Slot> slots;
 
-  /// Tasks that need more time in one go than any gap has.
+  /// Tasks that do not fit into the day any more.
   final List<Task> unplaced;
 
   int? get ends => slots.isEmpty ? null : slots.map((s) => s.to).reduce(math.max);
@@ -134,36 +143,16 @@ class Plan {
 }
 
 /// Gives every task one unbroken stretch, the most important first. [tasks] are in order of importance.
-/// When working around activities, nothing may end after [limit].
+/// Nothing ends after [limit], when the next day starts.
 Plan layOut({required List<Task> tasks, required PlanDay setup, List<Busy> busy = const [], required int limit}) {
-  final slots = <Slot>[], unplaced = <Task>[];
-  final taken = <(int, int)>[
-    if (setup.around)
-      for (final b in busy)
-        if (b.to > b.from) (b.from, b.to),
-  ];
+  final slots = <Slot>[], unplaced = <Task>[], day = Layout(setup, busy: busy, limit: limit);
   for (final t in tasks) {
-    if (t.heldFrom case final from?) {
-      final to = from + (t.heldLength ?? 0);
-      slots.add(Slot(t, from, to));
-      if (to > from) taken.add((from, to));
-    }
+    if (t.heldFrom case final from?) slots.add(day.hold(t, from, t.heldLength ?? 0));
   }
-  var earliest = setup.start;
   for (final t in tasks) {
     if (t.heldFrom != null) continue;
-    final from = _fit(earliest, t.length, taken);
-    if (setup.around && from + t.length > limit) {
-      unplaced.add(t);
-      continue;
-    }
-    final to = from + t.length;
-    slots.add(Slot(t, from, to));
-    if (setup.fill) {
-      taken.add((from - setup.pause, to + setup.pause));
-    } else {
-      earliest = to + setup.pause;
-    }
+    final slot = day.spot(t);
+    slot == null ? unplaced.add(t) : slots.add(day.take(slot));
   }
   return Plan(
     slots..sort((a, b) => a.from != b.from ? a.from.compareTo(b.from) : tasks.indexOf(a.task).compareTo(tasks.indexOf(b.task))),
@@ -171,9 +160,40 @@ Plan layOut({required List<Task> tasks, required PlanDay setup, List<Busy> busy 
   );
 }
 
+/// Fills a day with tasks, one after the other.
+class Layout {
+  Layout(this.setup, {List<Busy> busy = const [], required this.limit})
+    : _taken = [
+        if (setup.around)
+          for (final b in busy)
+            if (b.to > b.from) (b.from, b.to),
+      ];
+  final PlanDay setup;
+  final int limit;
+  final List<(int, int)> _taken;
+  int? _end;
+
+  /// Keeps a finished task's place.
+  Slot hold(Task t, int from, int length) {
+    if (length > 0) _taken.add((from, from + length));
+    return Slot(t, from, from + length);
+  }
+
+  /// Where [t] goes when it comes next. Null when it does not fit any more.
+  Slot? spot(Task t) {
+    final wish = t.at ?? setup.start, from = firstFree(math.max(wish, _end ?? wish), t.length, _taken);
+    return from + t.length > limit ? null : Slot(t, from, from + t.length);
+  }
+
+  Slot take(Slot s) {
+    setup.fill ? _taken.add((s.from - setup.pause, s.to + setup.pause)) : _end = s.to + setup.pause;
+    return s;
+  }
+}
+
 /// The first moment from [start] on with [length] free minutes in one go.
-int _fit(int start, int length, List<(int, int)> taken) {
-  for (final (from, to) in taken..sort((a, b) => a.$1.compareTo(b.$1))) {
+int firstFree(int start, int length, Iterable<(int, int)> taken) {
+  for (final (from, to) in taken.toList()..sort((a, b) => a.$1.compareTo(b.$1))) {
     if (to <= start) continue;
     if (from >= start + length) break;
     start = to;
@@ -181,68 +201,8 @@ int _fit(int start, int length, List<(int, int)> taken) {
   return start;
 }
 
-enum Why { late, early }
-
-/// What planning the rest of the day from now would do.
-class Rest {
-  const Rest(this.why, this.start, this.held);
-  final Why why;
-  final int start;
-
-  /// Where each finished task stays: its start and length.
-  final Map<String, (int, int)> held;
-}
-
-/// Offered when the day no longer goes as planned and planning again would change something. Otherwise null.
-Rest? restFromNow({required List<Task> tasks, required PlanDay setup, List<Busy> busy = const [], required int limit, required int now}) {
-  final plan = layOut(tasks: tasks, setup: setup, busy: busy, limit: limit);
-  final open = [
-        for (final s in plan.slots)
-          if (!s.task.done) s,
-      ],
-      done = [
-        for (final s in plan.slots)
-          if (s.task.done) s,
-      ];
-  if (open.isEmpty) return null;
-  final next = open.first;
-  final late = open.any((s) => s.to <= now) || done.any((d) => d.from < next.from && d.task.doneAt != null && d.task.doneAt! > next.from);
-  final early = !late && next.from > now && done.any((d) => d.from < next.from && d.to > now);
-  if (!late && !early) return null;
-
-  (int, int) past(Slot s) {
-    final from = math.min(s.from, now);
-    return (from, math.min(s.to, now) - from);
-  }
-
-  final held = {
-    for (final s in done)
-      if (s.task.heldFrom == null) s.task.id: past(s),
-    for (final t in plan.unplaced)
-      if (t.done) t.id: (now, 0),
-  };
-  final again = layOut(
-    tasks: [for (final t in tasks) held[t.id] == null ? t : t.hold(held[t.id]!.$1, held[t.id]!.$2)],
-    setup: setup.from(now),
-    busy: busy,
-    limit: limit,
-  );
-  final was = {for (final s in open) s.task.id: s.from};
-  final moves = again.slots.any((s) => !s.task.done && was[s.task.id] != s.from);
-  return moves ? Rest(late ? Why.late : Why.early, now, held) : null;
-}
-
-/// When a new plan starts, until the owner chooses: the next quarter hour today, 9 am on another day.
-int firstStart(Day day, DateTime now, DayParts parts) {
-  if (day != parts.dayOf(now)) return math.max(540, parts.morning);
-  return ((minuteOn(day, now)) / 15).ceil() * 15;
-}
+/// When a new plan starts, until the owner chooses: now today, 9 am on another day.
+int firstStart(Day day, DateTime now, DayParts parts) => day == parts.dayOf(now) ? minuteOn(day, now) : math.max(540, parts.morning);
 
 /// Minutes from the day's midnight to [now].
 int minuteOn(Day day, DateTime now) => (Day.of(now).number - day.number) * minutesInDay + now.hour * 60 + now.minute;
-
-/// The whole list after the open tasks were dragged into the order [open]. Finished tasks keep their places.
-List<String> reordered(List<String> all, {required Set<String> done, required List<String> open}) {
-  final next = open.iterator;
-  return [for (final id in all) done.contains(id) ? id : (next..moveNext()).current];
-}

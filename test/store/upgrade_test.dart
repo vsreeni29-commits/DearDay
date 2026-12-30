@@ -10,9 +10,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-/// The database that Step 1 made, taken from the backup file that is never changed.
-File stepOne(Directory dir) {
-  final zip = ZipDecoder().decodeBytes(File('test/fixtures/backup_v1.dearday').readAsBytesSync());
+/// The database that an older [version] of the app made, taken from a backup file that is never changed.
+File made(int version, Directory dir) {
+  final zip = ZipDecoder().decodeBytes(File('test/fixtures/backup_v$version.dearday').readAsBytesSync());
   return File('${dir.path}/dear_day.sqlite')..writeAsBytesSync(zip.findFile('data.sqlite')!.content);
 }
 
@@ -53,33 +53,58 @@ void main() {
     await db.close();
   }
 
-  test('updating from Step 1 keeps every entry and ends like a new installation', () async {
-    final file = stepOne(dir);
-    final old = look(file, tables), was = look(file, (db) => rows(db, old));
-    expect(look(file, (db) => db.userVersion), 1);
-    expect(was['activities'], isNotEmpty);
-    expect(was['routine_items'], isNotEmpty);
+  for (final version in [1, 2]) {
+    test('updating from version $version keeps every entry and ends like a new installation', () async {
+      final file = made(version, dir);
+      final old = look(file, tables), was = look(file, (db) => rows(db, old));
+      expect(look(file, (db) => db.userVersion), version);
+      expect(was['activities'], isNotEmpty);
+      expect(was['routine_items'], isNotEmpty);
+      if (version > 1) expect(was['tasks'], hasLength(3));
 
-    await open(file);
-    expect(look(file, (db) => db.userVersion), AppDatabase.version);
-    expect(look(file, (db) => rows(db, old)), was);
-    final fresh = File('${dir.path}/fresh.sqlite');
-    await open(fresh);
-    expect(look(file, shape), look(fresh, shape));
+      await open(file);
+      expect(look(file, (db) => db.userVersion), AppDatabase.version);
+      final now = look(file, (db) => rows(db, old));
+      for (final t in now['tasks'] ?? const <Map<String, Object?>>[]) {
+        expect(t.remove('at'), isNull);
+      }
+      expect(now, was);
+      final fresh = File('${dir.path}/fresh.sqlite');
+      await open(fresh);
+      expect(look(file, shape), look(fresh, shape));
 
-    await open(file, (db) => TimeStore(db).add(const Day(1), (name: 'A', emoji: '⭐', colour: 0, guess: const Guess(1, 2, 3)), start: 540));
-    expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(1));
+      await open(
+        file,
+        (db) => TimeStore(db).add(const Day(1), (name: 'A', emoji: '⭐', colour: 0, guess: const Guess(1, 2, 3)), start: 540),
+      );
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(version == 1 ? 1 : 4));
+    });
+  }
+
+  test('a plan from version 2 looks the same after the update', () async {
+    final file = made(2, dir);
+    await open(file, (db) async {
+      final day = await TimeStore(db).read(Day.ymd(2027, 1, 4));
+      final plan = layOut(tasks: day.tasks, setup: day.setup!, limit: 1740);
+      expect([for (final s in plan.slots) '${s.task.name} ${s.from}'], ['Sample one 570', 'Sample two 610', 'Sample three 650']);
+    });
   });
 
   test('an update that was cut off in the middle can be finished later', () async {
-    final file = stepOne(dir);
-    await open(file);
-    look(file, (db) => db.userVersion = 1);
+    final fresh = File('${dir.path}/fresh.sqlite');
+    await open(fresh);
+    for (final version in [1, 2]) {
+      final file = made(version, dir);
+      await open(file);
+      look(file, (db) => db.userVersion = version);
+      await open(file);
+      expect(look(file, shape), look(fresh, shape));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(version == 1 ? 0 : 3));
+    }
+    final file = made(1, dir);
     await open(file);
     look(file, (db) => db.execute('DROP TABLE plan_days; DROP INDEX tasks_day; PRAGMA user_version = 1'));
     await open(file);
-    final fresh = File('${dir.path}/fresh.sqlite');
-    await open(fresh);
     expect(look(file, shape), look(fresh, shape));
   });
 }

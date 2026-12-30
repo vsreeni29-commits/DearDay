@@ -8,6 +8,7 @@ import '../../app/settings_page.dart';
 import '../../app/state.dart';
 import '../../theme/scene.dart';
 import '../../theme/sky.dart';
+import '../rules/day_plan.dart';
 import '../state.dart';
 import 'day_setup.dart';
 import 'offers.dart';
@@ -31,6 +32,7 @@ Widget _onePane(TimeView view, DayPlan plan, {required bool withAdd}) => switch 
     above: [
       const LeftoverOffer(),
       RestOffer(plan: plan),
+      DoesNotFit(plan: plan),
     ],
   ),
   TimeView.plan => PlanPane(
@@ -38,6 +40,7 @@ Widget _onePane(TimeView view, DayPlan plan, {required bool withAdd}) => switch 
     above: [
       PaneTitle(title: 'Plan', below: planLine(plan)),
       RestOffer(plan: plan),
+      DoesNotFit(plan: plan),
       SetupButton(plan: plan),
     ],
   ),
@@ -93,7 +96,9 @@ class TimeWide extends ConsumerWidget {
         // Each half needs room for a handle, an emoji, a tick and a word as long as "reflections".
         final both = box.maxWidth >= 300 + MediaQuery.textScalerOf(context).scale(360);
         final tall = box.maxHeight >= MediaQuery.textScalerOf(context).scale(640);
-        final planTop = plan == null ? const <Widget>[] : [PaneTitle(title: 'Plan', below: planLine(plan)), RestOffer(plan: plan)];
+        final planTop = plan == null
+            ? const <Widget>[]
+            : [PaneTitle(title: 'Plan', below: planLine(plan)), RestOffer(plan: plan), DoesNotFit(plan: plan)];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

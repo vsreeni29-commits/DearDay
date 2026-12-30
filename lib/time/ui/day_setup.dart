@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
-import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
+import '../rules/day_plan.dart';
 import '../rules/plan.dart';
 import '../state.dart';
 
@@ -16,9 +16,9 @@ class DaySetup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = SkyScope.of(context), p = plan.setup;
-    void save({int? start, int? pause, bool? around, bool? fill}) => ref
+    void save({int? pause, bool? around, bool? fill}) => ref
         .read(timeStore)
-        .setUp(plan.day, PlanDay(start: start ?? p.start, pause: pause ?? p.pause, around: around ?? p.around, fill: fill ?? p.fill));
+        .setUp(plan.day, PlanDay(start: p.start, pause: pause ?? p.pause, around: around ?? p.around, fill: fill ?? p.fill));
     Widget choice(String key, String title, String below, bool value, ValueChanged<bool> onChanged) => SwitchListTile(
       key: ValueKey(key),
       value: value,
@@ -44,11 +44,11 @@ class DaySetup extends ConsumerWidget {
                 child: FieldButton(
                   key: const ValueKey('plan-start'),
                   label: 'Starts',
-                  value: clock(p.start),
+                  value: clock(plan.start),
                   icon: Icons.schedule_rounded,
                   onTap: () async {
-                    final t = await pickTime(context, p.start, help: 'Start with the first task at');
-                    if (t != null) save(start: ref.read(partsProvider).startOn(t));
+                    final store = ref.read(timeStore), t = await pickTime(context, plan.start, help: 'Start with the first task at');
+                    if (t != null) await store.arrange(plan.startingAt(plan.minute(t)).after);
                   },
                 ),
               ),
@@ -112,7 +112,7 @@ class SetupButton extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
       child: FieldButton(
         key: const ValueKey('plan-setup'),
-        label: 'Starts ${clock(p.start)}',
+        label: 'Starts ${clock(plan.start)}',
         value: [
           p.pause == 0 ? 'No breaks' : '${p.pause} min breaks',
           p.around ? 'around my activities' : 'straight through',

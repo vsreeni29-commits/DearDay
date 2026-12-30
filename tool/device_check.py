@@ -384,39 +384,73 @@ def touch(field):
     time.sleep(1.2)
 
 
-def plan_tasks():
-    """Two tasks get times one after the other, and have them again after the app was closed."""
-    set_clock(11, 46)
+def add_task(name, guesses):
+    """Fills in the form and presses the button. A question can follow."""
+    tap(r'^Add( task)?$')
+    expect('New task')
+    expect('', kind='EditText')
+    shell(f"input text '{name}'")
+    time.sleep(1)
+    hide_keyboard()
+    for i, minutes in enumerate(guesses, 1):
+        touch(fields()[i])
+        shell(f'input text {minutes}')
+        time.sleep(1)
+        hide_keyboard()
+    if name == 'Report':
+        expect('Estimate 35 min')
+        picture('6-task')
+    tap(r'^Add task$')
+
+
+def plan_two_tasks():
+    """The first starts now. The second is told that this time is taken, and goes into the next free slot."""
+    set_clock(14, 5)
+    time.sleep(8)  # a reminder that was due in between shows for a few seconds
     open_app()
     tap('^Time$')
     expect('three guesses')
-    for name, guesses in (('Report', (20, 30, 70)), ('Photos', (10, 10, 10))):
-        tap(r'^Add$')
-        expect('New task')
-        expect('', kind='EditText')
-        shell(f"input text '{name}'")
-        time.sleep(1)
-        hide_keyboard()
-        for i, minutes in enumerate(guesses, 1):
-            touch(fields()[i])
-            shell(f'input text {minutes}')
-            time.sleep(1)
-            hide_keyboard()
-        if name == 'Report':
-            expect('Estimate 35 min')
-            picture('6-task')
-        tap(r'^Add task$')
-        expect(name)
-    # Reading at 12:00 or whatever else is in the day may push them back, so only what must follow is checked.
-    before = plan_times()
-    if before['Report'][1] - before['Report'][0] != 35 or before['Photos'][0] < before['Report'][1]:
-        fail(f'The plan is wrong: {before}')
+    add_task('Report', (20, 30, 70))
+    expect('Report')
+    add_task('Photos', (10, 10, 10))
+    expect('is taken')
+    expect(r'Report, .*is on now')
+    picture('6-taken')
+    tap('^Next free slot')
+    expect('Photos')
+    times = plan_times()
+    (start, end), photos = times['Report'], times['Photos']
+    if not 125 <= start <= 128 or end - start != 35 or photos != (end, end + 10):
+        fail(f'The plan is wrong: {times}')
+    return times
+
+
+def slide_photos_up(before, how):
+    """A long press on Photos, then up to the upper edge of Report. They swap, and the first keeps the start."""
+    tap('^Plan$')
+    scroll_to(card('Photos'))
+    _, _, l, t, r, b = expect(card('Photos'))
+    _, _, _, top, _, bottom = expect(card('Report'))
+    x = (l + r) // 2
+    # Slowly: Android begins to move after its own idea of a long press, which can be shorter than the app's.
+    shell(f'input {how} draganddrop {x} {(t + b) // 2} {x} {top + (bottom - top) // 6} 3000')
+    time.sleep(2)
+    start, now = before['Report'][0], plan_times()
+    if now != {'Report': (start + 10, start + 45), 'Photos': (start, start + 10)}:
+        fail(f'The plan was {before} and is {now} after sliding Photos up')
+
+
+def plan_tasks():
+    before = plan_two_tasks()
     close_app()
     open_app()
     tap('^Time$')
     if plan_times() != before:
         fail(f'The plan was {before} and is {plan_times()} after the app was closed')
     picture('6-tasks')
+    slide_photos_up(before, 'touchscreen')
+    picture('6-slid')
+    tap('^Tasks$')
     tap('^Mark Report done$')
     expect(r'Done, estimate 35\s+min')
     tap('^Plan$')
@@ -426,13 +460,29 @@ def plan_tasks():
     tap('^Activity$')
 
 
+def slide_with_the_pen():
+    shell('settings put system user_rotation 0')
+    time.sleep(4)
+    slide_photos_up(plan_two_tasks(), 'stylus')
+    picture('6-slid-with-the-pen')
+
+
+def card(name):
+    """A task on the plan, where the time comes before the name. In the list it comes after it."""
+    return rf'(?s)\d+:\d+.*to.*\n{name}'
+
+
 def plan_times():
-    """From and to of both tasks, in minutes."""
+    """From and to of both tasks on the plan, in minutes."""
+    tap('^Plan$')
+
     def minutes(name):
-        m = re.search(r'(\d+):(\d+)(?: [ap]m)? to (\d+):(\d+) [ap]m, \d+', expect(name + r'\s+\d+:\d+')[0])
+        scroll_to(card(name))
+        m = re.search(r'(\d+):(\d+)(?:\s[ap]m)?\sto\s(\d+):(\d+)\s[ap]m', expect(card(name))[0])
         a, b, c, d = map(int, m.groups())
         start, end = a % 12 * 60 + b, c % 12 * 60 + d
         return start, end if end > start else end + 720
+
     return {name: minutes(name) for name in ('Report', 'Photos')}
 
 
@@ -650,6 +700,7 @@ if sys.argv[4:] == ['tablet']:
     step('Type and write with a pen on a tablet', lambda: type_on_real_tablet(0))
     step('The same with the tablet turned', lambda: type_on_real_tablet(1))
     step('Eight strokes from long to very short', short_strokes)
+    step('Plan two tasks and slide one above the other with the pen', slide_with_the_pen)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)
@@ -661,7 +712,7 @@ step('A reminder comes back after the app was force-stopped', forced_stop)
 step('Save a backup, remove something, and bring it back', backup_and_back)
 step('A reminder survives a restart of the device, without opening the app', restarted_by_a_person)
 step('A sudden power cut minutes after installing', power_cut)
-step('Plan two tasks, close the app and find the same plan', plan_tasks)
+step('Plan two tasks, close the app, find the same plan and slide one above the other', plan_tasks)
 step('Tablet size', tablet_size)
 step('Type and write with a pen on a phone', type_on_phone)
 step('Type and write with a pen on a tablet held sideways', type_on_tablet)

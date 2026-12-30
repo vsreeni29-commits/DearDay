@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show debugDisableShadows;
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,6 +11,13 @@ void shot(String name, Size size, DateTime now, {double text = 1, Future<void> F
   testWidgets(name, (tester) async {
     final app = await startApp(tester, size: size, now: now, textScale: text, pixelRatio: 2);
     await steps?.call(app);
+    // Tests draw shadows as hard edges. On a picture they look as they do on a device.
+    debugDisableShadows = false;
+    for (final o in tester.allRenderObjects) {
+      o.markNeedsPaint();
+    }
+    await tester.pump();
     await savePicture(tester, '$folder/$name.png');
+    debugDisableShadows = true;
   });
 }

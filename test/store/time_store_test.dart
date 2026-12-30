@@ -2,6 +2,7 @@ import 'package:dear_day/activity/rules/model.dart';
 import 'package:dear_day/activity/store.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/time/rules/day_plan.dart';
 import 'package:dear_day/time/rules/plan.dart';
 import 'package:dear_day/time/store.dart';
 import 'package:drift/native.dart';
@@ -18,7 +19,6 @@ void main() {
   tearDown(() => db.close());
 
   Future<List<Task>> on(Day day) async => (await store.read(day)).tasks;
-  Future<List<String>> names(Day day) async => [for (final t in await on(day)) t.name];
   Future<void> addAll(Day day, List<String> all) async {
     for (final n in all) {
       await store.add(day, d(n), start: 540);
@@ -64,17 +64,35 @@ void main() {
     expect((await store.read(mon)).setup, setup.from(630));
   });
 
-  test('dragging changes the order, and finished tasks keep their places', () async {
-    await addAll(mon, ['A', 'B', 'C', 'D']);
-    final [a, b, c, e] = await on(mon);
-    await store.reorder(mon, [e.id, a.id, b.id, c.id]);
-    expect(await names(mon), ['D', 'A', 'B', 'C']);
-    await store.tick(a, done: true, minute: 600);
-    await store.reorder(mon, [c.id, e.id, b.id]);
-    expect(await names(mon), ['C', 'A', 'D', 'B']);
-    await store.remove(e);
-    await addAll(mon, ['E']);
-    expect(await names(mon), ['C', 'A', 'B', 'E'], reason: 'a new task is the least important until it is dragged');
+  test('a whole day is saved at once: order, own starts and finished tasks, but nothing else', () async {
+    await addAll(mon, ['A', 'B', 'C']);
+    final [a, b, c] = await on(mon);
+    final day = DayPlan(day: mon, tasks: [c.startingAt(900), a.hold(540, 20), b], setup: const PlanDay(start: 530, pause: 5), limit: 1740);
+    await store.tick(a, done: true, minute: 560);
+    await store.arrange(day);
+    final now = await store.read(mon);
+    expect(
+      [for (final t in now.tasks) (t.name, t.at, t.heldFrom, t.heldLength)],
+      [('C', 900, null, null), ('A', null, 540, 20), ('B', null, null, null)],
+    );
+    expect(now.tasks[1].done, isTrue, reason: 'a tick from a moment ago is not lost');
+    expect(now.setup, const PlanDay(start: 530, pause: 5));
+  });
+
+  test('a task that is not stored yet is added with the day, one from another day comes with what was entered', () async {
+    await addAll(mon, ['A']);
+    await addAll(tue, ['B']);
+    final a = (await on(mon)).single, b = (await on(tue)).single;
+    await store.leave([b]);
+    final n = Task(id: 'new', day: mon, name: 'N', emoji: '⭐', colour: 2, guess: const Guess(20, 30, 70), at: 700);
+    final changed = Task(id: b.id, day: mon, name: 'B2', emoji: '⭐', colour: 2, guess: const Guess(1, 2, 3));
+    await store.arrange(
+      DayPlan(day: mon, tasks: [a, n, changed], setup: const PlanDay(start: 540), limit: 1740),
+      put: [n, changed],
+    );
+    expect([for (final t in await on(mon)) (t.name, t.at, t.length)], [('A', null, 30), ('N', 700, 35), ('B2', null, 2)]);
+    expect(await on(tue), isEmpty);
+    expect([for (final t in await store.watchLeftovers(tue).first) t.name], ['A', 'N', 'B2'], reason: 'moved by hand, so offered again');
   });
 
   test('unfinished tasks from earlier days are offered until they are brought or left', () async {
@@ -86,37 +104,23 @@ void main() {
     expect([for (final t in await left(tue)) t.name], ['Old', 'A', 'C']);
     expect([for (final t in await left(mon)) t.name], ['Old'], reason: 'today is not over yet');
 
-    final [old, a, c] = await left(tue);
-    await store.move([a], tue, start: 540);
+    final [old, _, c] = await left(tue);
     await store.leave([old, c]);
-    expect(await left(tue), isEmpty);
-    expect(await names(tue), ['T', 'A']);
-    expect(await names(mon), ['B', 'C']);
-    expect([for (final t in await left(tue.add(1))) t.name], ['T', 'A'], reason: 'what was brought and not finished is offered again');
+    expect([for (final t in await left(tue)) t.name], ['A']);
+    expect([for (final t in await left(tue.add(1))) t.name], ['A', 'T']);
   });
 
-  test('bringing tasks to a day without a plan gives it a start time', () async {
-    await addAll(mon, ['A']);
-    await store.move(await on(mon), tue, start: 510);
-    expect((await store.read(tue)).setup, const PlanDay(start: 510));
-    await store.move([], tue.add(1), start: 510);
-    expect((await store.read(tue.add(1))).setup, isNull);
-  });
-
-  test('planning the rest holds finished tasks, and taking a tick away lets go', () async {
+  test('taking a tick away lets a finished task go, but keeps its time', () async {
     await addAll(mon, ['A', 'B']);
-    await store.tick((await on(mon)).first, done: true, minute: 600);
-    final before = await store.read(mon);
-    final rest = restFromNow(tasks: before.tasks, setup: before.setup!, limit: 5000, now: 600)!;
-    await store.planRest(mon, before.setup!, rest);
-    var now = await store.read(mon);
-    expect(now.setup!.start, 600);
-    expect((now.tasks[0].heldFrom, now.tasks[0].heldLength, now.tasks[1].heldFrom), (540, 30, null));
-    final plan = layOut(tasks: now.tasks, setup: now.setup!, limit: 5000);
-    expect([for (final s in plan.slots) (s.task.name, s.from)], [('A', 540), ('B', 600)]);
-    await store.tick(now.tasks[0], done: false, minute: 610);
-    now = await store.read(mon);
-    expect((now.tasks[0].heldFrom, now.tasks[0].heldLength), (null, null));
+    final [a, b] = await on(mon);
+    await store.tick(a, done: true, minute: 600);
+    await store.arrange(DayPlan(day: mon, tasks: [a.hold(540, 30), b], setup: const PlanDay(start: 600), limit: 1740));
+    await store.tick((await on(mon)).first, done: false, minute: 610);
+    final now = (await on(mon)).first;
+    expect((now.done, now.at, now.heldFrom, now.heldLength), (false, 540, null, null));
+    await store.tick(b, done: true, minute: 640);
+    await store.tick((await on(mon)).last, done: false, minute: 641);
+    expect((await on(mon)).last.at, isNull);
   });
 
   for (final timeFirst in [true, false]) {

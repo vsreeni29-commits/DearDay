@@ -103,12 +103,7 @@ Future<void> _tasks(TimeStore store, Schedule schedule, Day today, DateTime now)
   await store.setUp(today, const PlanDay(start: 510, pause: 5));
 
   final day = await store.read(today), minute = minuteOn(today, now);
-  final plan = layOut(
-    tasks: day.tasks,
-    setup: day.setup!,
-    busy: busyFrom(schedule, today),
-    limit: 2 * minutesInDay + schedule.parts.morning,
-  );
+  final plan = layOut(tasks: day.tasks, setup: day.setup!, busy: busyFrom(schedule, today), limit: minutesInDay + schedule.parts.morning);
   final over = [
     for (final s in plan.slots)
       if (s.to <= minute) s,

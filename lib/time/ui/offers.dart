@@ -6,8 +6,11 @@ import '../../app/emoji.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
+import '../rules/day_plan.dart';
 import '../rules/plan.dart';
 import '../state.dart';
+import 'questions.dart';
+import 'task_sheet.dart' show doesNotFit;
 
 /// Something the app offers. Nothing happens until a button is pressed.
 class _Offer extends StatelessWidget {
@@ -73,8 +76,8 @@ class RestOffer extends ConsumerWidget {
       text: rest.why == Why.late ? 'Running late' : 'Finished early',
       buttons: {
         'Plan the rest from now': () async {
-          await ref.read(timeStore).planRest(plan.day, plan.setup, rest);
-          if (context.mounted) say(context, 'What is left now starts from ${clock(rest.start)}.');
+          await ref.read(timeStore).arrange(rest.after);
+          if (context.mounted) say(context, 'What is left now starts from ${clock(rest.after.setup.start)}.');
         },
       },
     );
@@ -99,10 +102,8 @@ class LeftoverOffer extends ConsumerWidget {
   }
 }
 
-Future<void> bringToday(WidgetRef ref, List<Task> tasks) {
-  final today = ref.read(todayProvider);
-  return ref.read(timeStore).move(tasks, today, start: firstStart(today, ref.read(nowSource)(), ref.read(partsProvider)));
-}
+/// They go into the next free slots from now on.
+Future<void> bringToday(WidgetRef ref, List<Task> tasks) => ref.read(planner).bring(tasks, ref.read(todayProvider));
 
 class _Leftovers extends ConsumerStatefulWidget {
   const _Leftovers({required this.tasks});
@@ -119,8 +120,9 @@ class _LeftoversState extends ConsumerState<_Leftovers> {
       for (final t in widget.tasks)
         if (chosen.contains(t.id)) t,
     ];
+    final store = ref.read(timeStore);
     await bringToday(ref, bring);
-    await ref.read(timeStore).leave([
+    await store.leave([
       for (final t in widget.tasks)
         if (!chosen.contains(t.id)) t,
     ]);
@@ -151,6 +153,58 @@ class _LeftoversState extends ConsumerState<_Leftovers> {
             subtitle: Text('${t.day.shortLabel}, ${lengthLabel(t.length)}', style: anek(16, color: s.soft)),
           ),
       ],
+    );
+  }
+}
+
+/// Tasks for which the day has no room any more. Shows the first two. The others follow when those have moved,
+/// and are in the list.
+class DoesNotFit extends ConsumerWidget {
+  const DoesNotFit({super.key, required this.plan});
+  final DayPlan plan;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = SkyScope.of(context), next = plan.day.add(1).weekdayName;
+    final all = [
+      for (final t in plan.plan.unplaced)
+        if (!t.done) t,
+    ];
+    if (all.isEmpty) return const SizedBox();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+      padding: const EdgeInsets.fromLTRB(18, 12, 10, 8),
+      decoration: BoxDecoration(
+        border: Border.all(color: Theme.of(context).colorScheme.error, width: 2),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: Text(doesNotFit(plan), style: anek(20, weight: 700, color: s.ink)),
+          ),
+          for (final t in all.take(2))
+            // The button moves below the name when there is no room beside it.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 6, 8, 6),
+                  child: Text('${t.name}, ${lengthLabel(t.length)}', style: anek(18, weight: 550, color: s.ink, height: 1.25)),
+                ),
+                TextButton(
+                  key: ValueKey('next-day-${t.id}'),
+                  onPressed: () => moveToNextDay(context, ref, t),
+                  child: Text('Move to $next', style: anek(18, weight: 750, color: s.ink)),
+                ),
+              ],
+            ),
+          if (all.length > 2) Text('and ${all.length - 2} more', style: anek(16, color: s.soft)),
+        ],
+      ),
     );
   }
 }

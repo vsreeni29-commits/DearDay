@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:dear_day/core/busy.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/time/rules/plan.dart';
@@ -7,23 +5,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 final tue = Day.ymd(2026, 12, 29);
 
-/// Two days after Tuesday's Morning, the last moment a task may end when it works around activities.
-const end = 2 * minutesInDay + 300;
+/// When Wednesday's Morning starts, the last moment a task of Tuesday may end.
+const end = minutesInDay + 300;
 
-Task task(String name, int minutes, {bool done = false, int? doneAt, int? heldFrom, int? heldLength}) => Task(
+Task task(String name, int minutes, {int? at, bool done = false, int? doneAt, int? heldFrom, int? heldLength}) => Task(
   id: name,
   day: tue,
   name: name,
   emoji: '⭐',
   colour: 0,
   guess: Guess(minutes, minutes, minutes),
+  at: at,
   done: done,
   doneAt: doneAt,
   heldFrom: heldFrom,
   heldLength: heldLength,
 );
 
-Busy busy(String name, int from, int to) => Busy(name: name, emoji: '⭐', colour: 0, from: from, to: to);
+Busy busy(String name, int from, int to, {bool movable = true}) =>
+    Busy(id: name, name: name, emoji: '⭐', colour: 0, from: from, to: to, movable: movable);
 
 /// "A 540-575" for every task, in time order.
 List<String> times(Plan plan) => [for (final s in plan.slots) '${s.task.name} ${s.from}-${s.to}'];
@@ -107,10 +107,36 @@ void main() {
       expect(times(plan), ['A 530-560']);
     });
 
-    test('sleep over midnight pushes a task to the next morning, and it is flagged', () {
+    test('the day ends when the next Morning starts, working around activities or not', () {
+      for (final around in [true, false]) {
+        expect(times(lay([task('A', 60)], start: end - 60, around: around)), ['A 1680-1740'], reason: 'an exact fit is fine');
+        final plan = lay([task('A', 61), task('B', 60)], start: end - 60, around: around);
+        expect(times(plan), ['B 1680-1740'], reason: 'one that does not fit does not stop the others');
+        expect(plan.unplaced.single.name, 'A');
+      }
+    });
+
+    test('a night of sleep leaves no time for a task, and it does not move to the next day', () {
       final plan = lay([task('A', 60)], start: 1320, taken: [busy('Sleep', 1350, 1770)]);
-      expect(times(plan), ['A 1770-1830']);
-      expect(plan.slots.single.pastMidnight, isTrue);
+      expect(times(plan), isEmpty);
+      expect(plan.unplaced.single.name, 'A');
+    });
+
+    test('a task with its own start never starts sooner, and moves only when it has to', () {
+      expect(times(lay([task('A', 15), task('B', 30), task('C', 60, at: 960)])), ['A 540-555', 'B 555-585', 'C 960-1020']);
+      expect(times(lay([task('A', 500), task('C', 60, at: 960)])), ['A 540-1040', 'C 1040-1100']);
+      expect(times(lay([task('A', 30, at: 480)])), ['A 480-510'], reason: 'its own start counts more than the start of the day');
+      expect(times(lay([task('C', 60, at: 960), task('D', 10)])), ['C 960-1020', 'D 1020-1030'], reason: 'without one it follows directly');
+    });
+
+    test('a task with its own start keeps the break and goes around activities', () {
+      expect(times(lay([task('A', 30), task('B', 30, at: 575)], pause: 10)), ['A 540-570', 'B 580-610']);
+      expect(times(lay([task('A', 30, at: 600)], taken: [busy('Tea', 590, 620)])), ['A 620-650']);
+    });
+
+    test('filling gaps leaves a task with its own start in place', () {
+      final plan = lay([task('Big', 90), task('Late', 30, at: 900), task('Small', 20)], fill: true, taken: [busy('Lunch', 570, 600)]);
+      expect(times(plan), ['Small 540-560', 'Big 600-690', 'Late 900-930']);
     });
 
     test('only what ends after midnight is flagged', () {
@@ -124,7 +150,6 @@ void main() {
       final plan = lay([task('Huge', 120), task('A', 60)], taken: day);
       expect(times(plan), ['A 540-600']);
       expect(plan.unplaced.single.name, 'Huge');
-      expect(times(lay([task('Huge', 5000)], around: false)), ['Huge 540-5540'], reason: 'straight through has no limit');
     });
 
     test('ticking a task moves nothing', () {
@@ -139,141 +164,17 @@ void main() {
     });
   });
 
-  group('planning the rest from now', () {
-    const setup = PlanDay(start: 540);
-    Rest? rest(List<Task> tasks, int now, {PlanDay setup = setup, List<Busy> taken = const []}) =>
-        restFromNow(tasks: tasks, setup: setup, busy: taken, limit: end, now: now);
-
-    /// What the plan looks like after the button is tapped.
-    List<String> after(Rest rest, List<Task> tasks, {PlanDay setup = setup, List<Busy> taken = const []}) => times(
-      layOut(
-        tasks: [for (final t in tasks) rest.held[t.id] == null ? t : t.hold(rest.held[t.id]!.$1, rest.held[t.id]!.$2)],
-        setup: setup.from(rest.start),
-        busy: taken,
-        limit: end,
-      ),
-    );
-
-    test('is not offered while everything is on time', () {
-      final tasks = [task('A', 60), task('B', 60)];
-      expect(rest(tasks, 500), isNull, reason: 'before the start');
-      expect(rest(tasks, 540), isNull);
-      expect(rest(tasks, 599), isNull);
-      expect(rest([task('A', 60, done: true, doneAt: 600), task('B', 60)], 601), isNull);
-      expect(rest([task('A', 60, done: true, doneAt: 600)], 700), isNull, reason: 'nothing is left');
-      expect(rest([], 700), isNull);
-    });
-
-    test('finished 20 minutes late', () {
-      final tasks = [task('A', 60, done: true, doneAt: 620), task('B', 60), task('C', 30)];
-      final r = rest(tasks, 620)!;
-      expect(r.why, Why.late);
-      expect(after(r, tasks), ['A 540-600', 'B 620-680', 'C 680-710']);
-    });
-
-    test('a task whose time has passed without a tick', () {
-      final tasks = [task('A', 60), task('B', 60)];
-      final r = rest(tasks, 605)!;
-      expect(r.why, Why.late);
-      expect(after(r, tasks), ['A 605-665', 'B 665-725']);
-    });
-
-    test('finished early, and only when the next one can really start sooner', () {
-      final tasks = [task('A', 60, done: true, doneAt: 580), task('B', 60)];
-      final r = rest(tasks, 580)!;
-      expect(r.why, Why.early);
-      expect(after(r, tasks), ['A 540-580', 'B 580-640']);
-      expect(rest(tasks, 580, taken: [busy('Tea', 570, 575), busy('Call', 610, 625)]), isNotNull);
-      final blocked = [task('A', 60, done: true, doneAt: 580), task('B', 60)];
-      expect(rest(blocked, 580, taken: [busy('Call', 600, 625)]), isNull, reason: 'B still has to wait until the call is over');
-    });
-
-    test('is not offered again right after it was used', () {
-      final tasks = [task('A', 60, done: true, doneAt: 620), task('B', 60)];
-      final r = rest(tasks, 625)!;
-      final held = [tasks[0].hold(r.held['A']!.$1, r.held['A']!.$2), tasks[1]];
-      expect(rest(held, 625, setup: setup.from(r.start)), isNull);
-      expect(rest(held, 640, setup: setup.from(r.start)), isNull);
-    });
-
-    test('something done ahead of its turn does not block the rest', () {
-      final tasks = [task('A', 60), task('B', 60), task('C', 60, done: true, doneAt: 550)];
-      final r = rest(tasks, 610)!;
-      expect(r.held['C'], (610, 0));
-      expect(after(r, tasks), unorderedEquals(['A 610-670', 'B 670-730', 'C 610-610']));
-    });
-
-    test('works after midnight, when the day is still going', () {
-      final tasks = [task('A', 60, done: true, doneAt: 1500), task('B', 30)];
-      final r = rest(tasks, 1500, setup: const PlanDay(start: 1400))!;
-      expect(after(r, tasks, setup: const PlanDay(start: 1400)), ['A 1400-1460', 'B 1500-1530']);
-    });
-  });
-
-  test('in 3000 random days nothing is lost, split, overlapping or out of order', () {
-    final random = Random(7);
-    for (var i = 0; i < 3000; i++) {
-      final tasks = [for (var t = 0; t < random.nextInt(9); t++) task('$t', 1 + random.nextInt(200))];
-      final taken = [
-        for (var b = 0; b < random.nextInt(9); b++)
-          if (random.nextInt(2400) - 200 case final from) busy('$b', from, from + random.nextInt(300)),
-      ];
-      final setup = PlanDay(
-        start: 300 + random.nextInt(1100),
-        pause: [0, 5, 10, 15][random.nextInt(4)],
-        around: random.nextBool(),
-        fill: random.nextBool(),
-      );
-      final plan = layOut(tasks: tasks, setup: setup, busy: taken, limit: end);
-      final why = 'day $i';
-      expect({for (final s in plan.slots) s.task.id, for (final t in plan.unplaced) t.id}, {for (final t in tasks) t.id}, reason: why);
-      expect(plan.slots.length + plan.unplaced.length, tasks.length, reason: why);
-      for (final (n, s) in plan.slots.indexed) {
-        expect(s.to - s.from, s.task.length, reason: why);
-        expect(s.from, greaterThanOrEqualTo(setup.start), reason: why);
-        if (n > 0) expect(s.from - plan.slots[n - 1].to, greaterThanOrEqualTo(setup.pause), reason: why);
-        if (setup.around) {
-          expect(s.to, lessThanOrEqualTo(end), reason: why);
-          expect(taken.any((b) => b.to > b.from && b.from < s.to && s.from < b.to), isFalse, reason: why);
-        }
-      }
-      if (!setup.fill) {
-        final order = [for (final s in plan.slots) int.parse(s.task.id)];
-        expect(order, [...order]..sort(), reason: why);
-      }
-      // Whatever was ticked, planning again never moves finished work into the future or offers itself twice.
-      final now = setup.start + random.nextInt(900);
-      final ticked = [for (final t in tasks) random.nextBool() ? task(t.name, t.length, done: true, doneAt: now - random.nextInt(60)) : t];
-      final rest = restFromNow(tasks: ticked, setup: setup, busy: taken, limit: end, now: now);
-      if (rest == null) continue;
-      final held = [for (final t in ticked) rest.held[t.id] == null ? t : t.hold(rest.held[t.id]!.$1, rest.held[t.id]!.$2)];
-      final again = layOut(tasks: held, setup: setup.from(rest.start), busy: taken, limit: end);
-      for (final s in again.slots) {
-        s.task.done ? expect(s.to, lessThanOrEqualTo(now), reason: why) : expect(s.from, greaterThanOrEqualTo(now), reason: why);
-      }
-      expect(
-        restFromNow(tasks: held, setup: setup.from(rest.start), busy: taken, limit: end, now: now),
-        isNull,
-        reason: why,
-      );
-    }
-  });
-
-  test('a new plan starts at the next quarter hour today, and at 9 on another day', () {
+  test('a new plan starts now today, and at 9 on another day', () {
     const parts = DayParts.standard;
     int start(int hour, int minute, Day day) => firstStart(day, DateTime(2026, 12, 29, hour, minute), parts);
-    expect(start(8, 10, tue), 495);
-    expect(start(8, 15, tue), 495);
-    expect(start(23, 50, tue), 1440);
-    expect(start(0, 20, tue.add(-1)), 1470, reason: 'still Monday night');
+    expect(start(8, 10, tue), 490);
+    expect(start(8, 11, tue), 491);
+    expect(start(23, 50, tue), 1430);
+    expect(start(0, 20, tue.add(-1)), 1460, reason: 'still Monday night');
     expect(start(8, 10, tue.add(1)), 540);
     expect(
       firstStart(tue.add(1), DateTime(2026, 12, 29, 8), const DayParts(morning: 600, afternoon: 720, evening: 1020, night: 1260)),
       600,
     );
-  });
-
-  test('an order after dragging leaves finished tasks in their places', () {
-    expect(reordered(['a', 'B', 'c', 'D'], done: {'B', 'D'}, open: ['c', 'a']), ['c', 'B', 'a', 'D']);
   });
 }

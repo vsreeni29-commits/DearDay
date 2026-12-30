@@ -6,8 +6,9 @@ import '../../app/controls.dart';
 import '../../app/emoji.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
+import '../rules/day_plan.dart';
 import '../rules/plan.dart';
-import '../state.dart';
+import 'questions.dart';
 import 'task_editor.dart';
 import 'task_sheet.dart';
 
@@ -63,6 +64,12 @@ class _TasksPaneState extends ConsumerState<TasksPane> {
   /// The order just dragged, until it comes back from storage.
   List<String>? _dragged;
 
+  Future<void> _drag(String id, int to) async {
+    final plan = widget.plan;
+    final done = await rearrange(context, ref, plan, ({move = const {}, keep = const {}}) => plan.drag(id, to, move: move, keep: keep));
+    if (!done && mounted) setState(() => _dragged = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final sky = SkyScope.of(context), plan = widget.plan;
@@ -93,7 +100,9 @@ class _TasksPaneState extends ConsumerState<TasksPane> {
                   ? 'Nothing here yet'
                   : open.isEmpty
                   ? 'All ${done.length == 1 ? 'done' : '${done.length} done'}'
-                  : 'Most important first',
+                  : open.length == 1
+                  ? '1 to do'
+                  : '${open.length} to do. Long press and slide one to change the order',
               trailing: !widget.withAdd
                   ? null
                   : PillButton(
@@ -128,10 +137,9 @@ class _TasksPaneState extends ConsumerState<TasksPane> {
               child: SkyScope(sky: sky, child: child),
             ),
             onReorderItem: (from, to) {
-              final ids = [for (final t in open) t.id];
-              ids.insert(to, ids.removeAt(from));
-              setState(() => _dragged = ids);
-              ref.read(timeStore).reorder(plan.day, ids);
+              final ids = [for (final t in open) t.id], id = ids.removeAt(from);
+              setState(() => _dragged = [...ids]..insert(to, id));
+              _drag(id, to);
             },
           ),
         ),
@@ -173,10 +181,36 @@ class _TaskRow extends ConsumerWidget {
     final line = t.done
         ? realLine(t)
         : slot == null
-        ? '${lengthLabel(t.length)}, no free time that long'
+        ? '${doesNotFit(plan)}, ${lengthLabel(t.length)}'
         : current
         ? 'Now, until ${clock(slot.to)}'
-        : '${slotTimes(plan.day, slot.from, slot.to)}, ${lengthLabel(t.length)}';
+        : '${clockRange(slot.from, slot.to)}, ${lengthLabel(t.length)}';
+    // A long press anywhere here lifts it too, not only on the handle.
+    final words = Row(
+      children: [
+        EmojiTile(emoji: t.emoji, colour: t.colour),
+        const SizedBox(width: 12),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.name,
+                  style: wholeWords(context, t.name, anek(20, weight: current ? 700 : 650, color: ink, height: 1.15), box.maxWidth),
+                ),
+                const SizedBox(height: 2),
+                // Keeps a number on the same line as its unit.
+                Text(
+                  line.replaceAll(RegExp(' (?=min|hr)'), '\u00a0'),
+                  style: wholeWords(context, line, anek(16, color: soft), box.maxWidth),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Material(
@@ -204,26 +238,8 @@ class _TaskRow extends ConsumerWidget {
                   )
                 else
                   const SizedBox(width: 12),
-                EmojiTile(emoji: t.emoji, colour: t.colour),
-                const SizedBox(width: 12),
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, box) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          t.name,
-                          style: wholeWords(context, t.name, anek(20, weight: current ? 700 : 650, color: ink, height: 1.15), box.maxWidth),
-                        ),
-                        const SizedBox(height: 2),
-                        // Keeps a number on the same line as its unit.
-                        Text(
-                          line.replaceAll(RegExp(' (?=min|hr)'), '\u00a0'),
-                          style: wholeWords(context, line, anek(16, color: soft), box.maxWidth),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: index == null ? words : ReorderableDelayedDragStartListener(index: index!, child: words),
                 ),
                 const SizedBox(width: 6),
                 TickButton(

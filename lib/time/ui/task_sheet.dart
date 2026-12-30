@@ -7,11 +7,16 @@ import '../../app/length_field.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
+import '../rules/day_plan.dart';
 import '../rules/plan.dart';
 import '../state.dart';
+import 'questions.dart';
 import 'task_editor.dart';
 
 void toggleTask(WidgetRef ref, Task t) => ref.read(timeStore).tick(t, done: !t.done, minute: minuteOn(t.day, ref.read(nowSource)()));
+
+/// "Does not fit today"
+String doesNotFit(DayPlan day) => day.now != null ? 'Does not fit today' : 'Does not fit on ${day.day.weekdayName}';
 
 /// "Took 50 min, estimate 35 min"
 String realLine(Task t) => t.realLength == null
@@ -48,11 +53,9 @@ class _TaskSheet extends ConsumerWidget {
                   children: [
                     Semantics(header: true, child: Text(t.name, style: text.headlineSmall)),
                     const SizedBox(height: 2),
-                    if (slot != null)
+                    if (plan != null)
                       Text(
-                        slot.from >= minutesInDay
-                            ? slotTimes(t.day, slot.from, slot.to)
-                            : '${t.day.shortLabel}, ${clockRange(slot.from, slot.to)}',
+                        slot == null ? doesNotFit(plan) : '${t.day.shortLabel}, ${clockRange(slot.from, slot.to)}',
                         style: text.bodyMedium,
                       ),
                     Text(
@@ -71,6 +74,19 @@ class _TaskSheet extends ConsumerWidget {
             icon: Icon(t.done ? Icons.undo_rounded : Icons.check_rounded),
             label: Text(t.done ? 'Mark as not done' : 'Mark as done'),
           ),
+          if (!t.done && plan != null && slot == null) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const ValueKey('task-next-day'),
+              onPressed: () async {
+                final root = Navigator.of(context).context;
+                Navigator.pop(context);
+                await moveToNextDay(root, ref, t);
+              },
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: Text('Move to ${t.day.add(1).weekdayName}'),
+            ),
+          ],
           if (t.done) ...[
             const SizedBox(height: 18),
             LengthField(
@@ -109,7 +125,7 @@ class _TaskSheet extends ConsumerWidget {
                       answers: {true: 'Remove it'},
                     );
                     if (yes != true) return;
-                    await store.remove(t);
+                    await ref.read(planner).remove(t);
                     if (context.mounted) Navigator.pop(context);
                   },
                   icon: Icon(Icons.delete_rounded, color: Theme.of(context).colorScheme.error),

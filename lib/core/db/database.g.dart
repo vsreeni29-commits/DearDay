@@ -4007,6 +4007,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<int> at = GeneratedColumn<int>(
+    'at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _doneMeta = const VerificationMeta('done');
   @override
   late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
@@ -4088,6 +4097,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     optimistic,
     likely,
     pessimistic,
+    at,
     done,
     doneAt,
     realLength,
@@ -4189,6 +4199,9 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     } else if (isInserting) {
       context.missing(_pessimisticMeta);
     }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    }
     if (data.containsKey('done')) {
       context.handle(
         _doneMeta,
@@ -4278,6 +4291,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.int,
         data['${effectivePrefix}pessimistic'],
       )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}at'],
+      ),
       done: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}done'],
@@ -4325,6 +4342,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   final int optimistic;
   final int likely;
   final int pessimistic;
+
+  /// Its own start. Empty when it follows directly after the one before it.
+  final int? at;
   final bool done;
   final int? doneAt;
   final int? realLength;
@@ -4347,6 +4367,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     required this.optimistic,
     required this.likely,
     required this.pessimistic,
+    this.at,
     required this.done,
     this.doneAt,
     this.realLength,
@@ -4368,6 +4389,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     map['optimistic'] = Variable<int>(optimistic);
     map['likely'] = Variable<int>(likely);
     map['pessimistic'] = Variable<int>(pessimistic);
+    if (!nullToAbsent || at != null) {
+      map['at'] = Variable<int>(at);
+    }
     map['done'] = Variable<bool>(done);
     if (!nullToAbsent || doneAt != null) {
       map['done_at'] = Variable<int>(doneAt);
@@ -4398,6 +4422,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       optimistic: Value(optimistic),
       likely: Value(likely),
       pessimistic: Value(pessimistic),
+      at: at == null && nullToAbsent ? const Value.absent() : Value(at),
       done: Value(done),
       doneAt: doneAt == null && nullToAbsent
           ? const Value.absent()
@@ -4432,6 +4457,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       optimistic: serializer.fromJson<int>(json['optimistic']),
       likely: serializer.fromJson<int>(json['likely']),
       pessimistic: serializer.fromJson<int>(json['pessimistic']),
+      at: serializer.fromJson<int?>(json['at']),
       done: serializer.fromJson<bool>(json['done']),
       doneAt: serializer.fromJson<int?>(json['doneAt']),
       realLength: serializer.fromJson<int?>(json['realLength']),
@@ -4455,6 +4481,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'optimistic': serializer.toJson<int>(optimistic),
       'likely': serializer.toJson<int>(likely),
       'pessimistic': serializer.toJson<int>(pessimistic),
+      'at': serializer.toJson<int?>(at),
       'done': serializer.toJson<bool>(done),
       'doneAt': serializer.toJson<int?>(doneAt),
       'realLength': serializer.toJson<int?>(realLength),
@@ -4476,6 +4503,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     int? optimistic,
     int? likely,
     int? pessimistic,
+    Value<int?> at = const Value.absent(),
     bool? done,
     Value<int?> doneAt = const Value.absent(),
     Value<int?> realLength = const Value.absent(),
@@ -4494,6 +4522,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     optimistic: optimistic ?? this.optimistic,
     likely: likely ?? this.likely,
     pessimistic: pessimistic ?? this.pessimistic,
+    at: at.present ? at.value : this.at,
     done: done ?? this.done,
     doneAt: doneAt.present ? doneAt.value : this.doneAt,
     realLength: realLength.present ? realLength.value : this.realLength,
@@ -4518,6 +4547,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       pessimistic: data.pessimistic.present
           ? data.pessimistic.value
           : this.pessimistic,
+      at: data.at.present ? data.at.value : this.at,
       done: data.done.present ? data.done.value : this.done,
       doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
       realLength: data.realLength.present
@@ -4545,6 +4575,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('optimistic: $optimistic, ')
           ..write('likely: $likely, ')
           ..write('pessimistic: $pessimistic, ')
+          ..write('at: $at, ')
           ..write('done: $done, ')
           ..write('doneAt: $doneAt, ')
           ..write('realLength: $realLength, ')
@@ -4568,6 +4599,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     optimistic,
     likely,
     pessimistic,
+    at,
     done,
     doneAt,
     realLength,
@@ -4590,6 +4622,7 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.optimistic == this.optimistic &&
           other.likely == this.likely &&
           other.pessimistic == this.pessimistic &&
+          other.at == this.at &&
           other.done == this.done &&
           other.doneAt == this.doneAt &&
           other.realLength == this.realLength &&
@@ -4610,6 +4643,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<int> optimistic;
   final Value<int> likely;
   final Value<int> pessimistic;
+  final Value<int?> at;
   final Value<bool> done;
   final Value<int?> doneAt;
   final Value<int?> realLength;
@@ -4629,6 +4663,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.optimistic = const Value.absent(),
     this.likely = const Value.absent(),
     this.pessimistic = const Value.absent(),
+    this.at = const Value.absent(),
     this.done = const Value.absent(),
     this.doneAt = const Value.absent(),
     this.realLength = const Value.absent(),
@@ -4649,6 +4684,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     required int optimistic,
     required int likely,
     required int pessimistic,
+    this.at = const Value.absent(),
     this.done = const Value.absent(),
     this.doneAt = const Value.absent(),
     this.realLength = const Value.absent(),
@@ -4676,6 +4712,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<int>? optimistic,
     Expression<int>? likely,
     Expression<int>? pessimistic,
+    Expression<int>? at,
     Expression<bool>? done,
     Expression<int>? doneAt,
     Expression<int>? realLength,
@@ -4696,6 +4733,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (optimistic != null) 'optimistic': optimistic,
       if (likely != null) 'likely': likely,
       if (pessimistic != null) 'pessimistic': pessimistic,
+      if (at != null) 'at': at,
       if (done != null) 'done': done,
       if (doneAt != null) 'done_at': doneAt,
       if (realLength != null) 'real_length': realLength,
@@ -4718,6 +4756,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<int>? optimistic,
     Value<int>? likely,
     Value<int>? pessimistic,
+    Value<int?>? at,
     Value<bool>? done,
     Value<int?>? doneAt,
     Value<int?>? realLength,
@@ -4738,6 +4777,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       optimistic: optimistic ?? this.optimistic,
       likely: likely ?? this.likely,
       pessimistic: pessimistic ?? this.pessimistic,
+      at: at ?? this.at,
       done: done ?? this.done,
       doneAt: doneAt ?? this.doneAt,
       realLength: realLength ?? this.realLength,
@@ -4784,6 +4824,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (pessimistic.present) {
       map['pessimistic'] = Variable<int>(pessimistic.value);
     }
+    if (at.present) {
+      map['at'] = Variable<int>(at.value);
+    }
     if (done.present) {
       map['done'] = Variable<bool>(done.value);
     }
@@ -4822,6 +4865,7 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('optimistic: $optimistic, ')
           ..write('likely: $likely, ')
           ..write('pessimistic: $pessimistic, ')
+          ..write('at: $at, ')
           ..write('done: $done, ')
           ..write('doneAt: $doneAt, ')
           ..write('realLength: $realLength, ')
@@ -8004,6 +8048,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   required int optimistic,
   required int likely,
   required int pessimistic,
+  Value<int?> at,
   Value<bool> done,
   Value<int?> doneAt,
   Value<int?> realLength,
@@ -8024,6 +8069,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<int> optimistic,
   Value<int> likely,
   Value<int> pessimistic,
+  Value<int?> at,
   Value<bool> done,
   Value<int?> doneAt,
   Value<int?> realLength,
@@ -8093,6 +8139,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<int> get pessimistic => $composableBuilder(
     column: $table.pessimistic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get at => $composableBuilder(
+    column: $table.at,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8191,6 +8242,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get done => $composableBuilder(
     column: $table.done,
     builder: (column) => ColumnOrderings(column),
@@ -8268,6 +8324,9 @@ class $$TasksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
   GeneratedColumn<bool> get done =>
       $composableBuilder(column: $table.done, builder: (column) => column);
 
@@ -8330,6 +8389,7 @@ class $$TasksTableTableManager
                 Value<int> optimistic = const Value.absent(),
                 Value<int> likely = const Value.absent(),
                 Value<int> pessimistic = const Value.absent(),
+                Value<int?> at = const Value.absent(),
                 Value<bool> done = const Value.absent(),
                 Value<int?> doneAt = const Value.absent(),
                 Value<int?> realLength = const Value.absent(),
@@ -8349,6 +8409,7 @@ class $$TasksTableTableManager
                 optimistic: optimistic,
                 likely: likely,
                 pessimistic: pessimistic,
+                at: at,
                 done: done,
                 doneAt: doneAt,
                 realLength: realLength,
@@ -8370,6 +8431,7 @@ class $$TasksTableTableManager
                 required int optimistic,
                 required int likely,
                 required int pessimistic,
+                Value<int?> at = const Value.absent(),
                 Value<bool> done = const Value.absent(),
                 Value<int?> doneAt = const Value.absent(),
                 Value<int?> realLength = const Value.absent(),
@@ -8389,6 +8451,7 @@ class $$TasksTableTableManager
                 optimistic: optimistic,
                 likely: likely,
                 pessimistic: pessimistic,
+                at: at,
                 done: done,
                 doneAt: doneAt,
                 realLength: realLength,

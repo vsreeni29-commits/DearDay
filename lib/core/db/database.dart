@@ -118,6 +118,9 @@ class Tasks extends Table with Record {
   IntColumn get optimistic => integer()();
   IntColumn get likely => integer()();
   IntColumn get pessimistic => integer()();
+
+  /// Its own start. Empty when it follows directly after the one before it.
+  IntColumn get at => integer().nullable()();
   BoolColumn get done => boolean().withDefault(const Constant(false))();
   IntColumn get doneAt => integer().nullable()();
   IntColumn get realLength => integer().nullable()();
@@ -155,7 +158,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 2;
+  static const version = 3;
 
   @override
   int get schemaVersion => version;
@@ -172,6 +175,8 @@ class AppDatabase extends _$AppDatabase {
         await m.create(tasksDay);
         await m.createTable(planDays);
       }
+      // Version 3: a task can have its own start.
+      if (from < 3) await m.alterTable(TableMigration(tasks, newColumns: [tasks.at]));
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
