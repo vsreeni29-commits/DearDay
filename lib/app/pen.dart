@@ -40,7 +40,9 @@ class NumberOrPen extends TextInputType {
 /// While a page asks for it, the pen comes first. As long as it is on the screen or just above it, and
 /// half a second longer, no finger or wrist does anything. What a wrist had already begun is broken off.
 mixin PenFirst on GestureBinding {
-  static bool wanted = false;
+  /// The page that asked last. An older one that is still closing no longer counts.
+  static Object? page;
+  static bool get wanted => page != null;
 
   final _touching = <int, PointerDownEvent>{}, _ignored = <int>{};
   Timer? _near;

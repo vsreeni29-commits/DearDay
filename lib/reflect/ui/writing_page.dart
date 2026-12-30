@@ -75,7 +75,7 @@ class _WritingPageState extends ConsumerState<WritingPage> {
 
   /// Whether a stylus was ever used here. A finger then only moves the page.
   late bool _stylus = _saved.containsKey(SettingsStore.stylusUsed);
-  bool _fingerAnyway = false, _open = false, _away = false;
+  bool _fingerAnyway = false, _open = false, _away = false, _leaving = false;
   Tool _tool = Tool.words;
   int _lines = 1;
   Timer? _fillSoon;
@@ -101,12 +101,12 @@ class _WritingPageState extends ConsumerState<WritingPage> {
       });
     }
     _focus.addListener(() => _focus.hasFocus ? null : _fillLater());
-    PenFirst.wanted = true;
+    PenFirst.page = this;
   }
 
   @override
   void dispose() {
-    PenFirst.wanted = false;
+    if (PenFirst.page == this) PenFirst.page = null;
     _fillSoon?.cancel();
     _life.dispose();
     model.dispose();
@@ -198,6 +198,9 @@ class _WritingPageState extends ConsumerState<WritingPage> {
 
   /// Stays on the page when it cannot be saved, unless the owner gives it up.
   Future<void> _leave() async {
+    // Pressed twice, it would also close what is under the page.
+    if (_leaving) return;
+    _leaving = true;
     await model.saveNow();
     if (!mounted) return;
     if (model.failed) {
@@ -207,6 +210,7 @@ class _WritingPageState extends ConsumerState<WritingPage> {
         body: 'Saving did not work. Check that the device has free space, then press Done again.',
         answers: {true: 'Leave and lose the last changes'},
       );
+      if (yes != true) _leaving = false;
       if (yes != true || !mounted) return;
     }
     Navigator.of(context).pop();
@@ -298,7 +302,8 @@ class _WritingPageState extends ConsumerState<WritingPage> {
     );
 
     return PopScope(
-      canPop: !model.failed,
+      // Back saves first, like Done.
+      canPop: false,
       onPopInvokedWithResult: (left, _) => left ? null : _leave(),
       child: CallbackShortcuts(
         bindings: {

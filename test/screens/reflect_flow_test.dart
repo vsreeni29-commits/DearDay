@@ -268,4 +268,34 @@ void main() {
     await done(app);
     expect(find.byType(WritingPage), findsNothing);
   }, variant: android);
+
+  testWidgets('pressing Done twice, or Done and Back, closes only the page', (tester) async {
+    final app = await empty(tester);
+    await writeNew(app);
+    await tester.enterText(words, 'Once');
+    await tester.pump();
+    final button = tester.getCenter(find.byKey(const ValueKey('done')));
+    await tester.tapAt(button);
+    await tester.tapAt(button);
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    expect(find.byType(WritingPage), findsNothing);
+    expect(find.byKey(const ValueKey('write')), findsOneWidget);
+    expect((await saved(app)).single.text, 'Once');
+  }, variant: android);
+
+  testWidgets('going back right after writing says so when saving fails', (tester) async {
+    final app = await empty(tester);
+    await writeNew(app);
+    await tester.runAsync(() => app.db.customStatement('ALTER TABLE reflections RENAME TO gone'));
+    await tester.enterText(words, 'Still here');
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    expect(find.text('This page is not saved'), findsOneWidget);
+    expect(find.byType(WritingPage), findsOneWidget);
+    await app.tap(find.text('Leave and lose the last changes'));
+    expect(find.byType(WritingPage), findsNothing);
+    await tester.runAsync(() => app.db.customStatement('ALTER TABLE gone RENAME TO reflections'));
+  }, variant: android);
 }

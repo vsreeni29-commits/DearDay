@@ -272,6 +272,18 @@ void main() {
     expect(find.text('Books'), findsWidgets, reason: 'it stays on its own day');
   });
 
+  testWidgets('pressing the button twice brings the unfinished tasks once and closes only that form', (tester) async {
+    final app = await open(tester, prepare: (db) => addTasks(db, [task('Bill', 10), task('Books', 20)], day: tue.add(-1)));
+    await app.tapText('Choose');
+    final button = tester.getCenter(find.text('Bring all to today'));
+    await tester.tapAt(button);
+    await tester.tapAt(button);
+    await app.settle();
+    expect(find.text('Unfinished tasks'), findsNothing);
+    expect(find.byKey(const ValueKey('add-task')), findsWidgets);
+    expect([for (final t in await on(app, tue)) t.name], ['Bill', 'Books']);
+  });
+
   testWidgets('all unfinished tasks can be brought at once, and a finished one is not offered', (tester) async {
     final app = await open(
       tester,

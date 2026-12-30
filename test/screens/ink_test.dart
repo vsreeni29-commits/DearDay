@@ -1,9 +1,14 @@
+import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:dear_day/app/home.dart';
 import 'package:dear_day/app/pen.dart';
+import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/reflect/rules/ink.dart';
 import 'package:dear_day/reflect/rules/reflection.dart';
+import 'package:dear_day/reflect/rules/span.dart';
 import 'package:dear_day/reflect/ui/tools.dart';
+import 'package:dear_day/reflect/ui/writing_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -183,6 +188,24 @@ void main() {
     await tester.tapAt(tester.getCenter(find.byKey(const ValueKey('rail-Time'))));
     await app.settle();
     expect(find.byKey(const ValueKey('add-task')), findsWidgets, reason: 'right after the pen');
+  }, variant: android);
+
+  testWidgets('the pen comes first on a page that is opened while another one is closing', (tester) async {
+    final app = await open(tester);
+    await app.type('words', 'First');
+    final closing = ModalRoute.of(tester.element(words))!;
+    await tester.tap(find.byKey(const ValueKey('done')));
+    for (var i = 0; i < 50 && closing.isCurrent; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump(const Duration(milliseconds: 5));
+    }
+    expect(closing.isCurrent, isFalse);
+    expect(find.byType(WritingPage), findsOneWidget, reason: 'it is still closing');
+    final next = Reflection(id: 'next', day: Day.ymd(2026, 12, 29), span: const Span(600, 660));
+    unawaited(openReflection(tester.element(find.byType(Home, skipOffstage: false)), next));
+    await app.settle();
+    expect(find.byType(WritingPage), findsOneWidget);
+    expect(PenFirst.wanted, isTrue);
   }, variant: android);
 
   testWidgets('the text pen writes on the line it touches, and its handwriting is not kept as ink', (tester) async {

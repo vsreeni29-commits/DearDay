@@ -114,8 +114,12 @@ class _Leftovers extends ConsumerStatefulWidget {
 
 class _LeftoversState extends ConsumerState<_Leftovers> {
   late final Set<String> chosen = {for (final t in widget.tasks) t.id};
+  bool saving = false;
 
   Future<void> _save() async {
+    // Pressed twice, it would also close what is under the form.
+    if (saving) return;
+    saving = true;
     final bring = [
       for (final t in widget.tasks)
         if (chosen.contains(t.id)) t,
