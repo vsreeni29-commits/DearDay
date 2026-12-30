@@ -2,9 +2,9 @@
 
 **Date:** 30 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `1a46952`
+**Inspected source revision:** `9b6ce3d`
 **Latest owner request:** Step 1 is accepted. Go on for the tablet first, and keep the phone and Windows versions working. The details of Step 2 are settled in `docs/DECISIONS.md` section 4b.
-**Last completed action:** the answers for Step 2 were recorded. No Step 2 code exists yet. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae` (same app code as `1a46952`).
+**Last completed action:** Step 2 is built and passes all tests here. The private preview shows it. The accepted Step 1 is the test APK and Windows app from the full run of `23963ae`.
 
 ## Where each step stands
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
-| 2 Time (PERT) | No. All details are settled, building starts | No | No | No |
+| 2 Time (PERT) | Yes | Automated here, all pass. GitHub run under way | No | No |
 | 3 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -48,6 +48,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `9b6ce3d` | `flutter analyze` and all 325 tests here: Step 1's own, the planning rules, the update of Step 1 data, every Time page at 10 screen sizes with normal and double text, dragging, ticking, midnight, leftovers, keyboard and pen in the minutes boxes, stars clear of the date | Pass. Pictures looked at |
+| Same | Browser preview used at phone and tablet size: a task added, ticked and planned again, no outside requests | Pass |
 | `99e172e` | `flutter analyze` and all 134 tests here, 31 of them for the keyboard and the pen | Pass. The tablet case and the pen cases failed before the changes |
 | `1a46952` | `flutter analyze` and all 165 tests here. New: a 7:5 tablet screen of 2800 by 1980 pixels at two display sizes held both ways, and no word cut in two on any tested screen, at normal and double text size | Pass. Pictures looked at |
 | Same | Everything on GitHub (`23963ae`): 165 tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with 16 pen strokes | Pass |
@@ -74,6 +76,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
+- Found and corrected in Step 2: Activity and Time listened to the database with the same words, and the database library then gave both one shared signal, so an open page could miss its own changes. Each now names its tables (`AppDatabase.onChange`). Use that for every new module.
 - The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite. The real APK and Windows app are built and tried out by GitHub Actions.
 - The cloud session's network does not allow the address GitHub serves finished files from, so the pictures taken on the emulators have not been looked at. The written results in the logs have.
 - By its published source, Android 10 saves which apps are used about every 20 minutes and at a normal shutdown. In one emulator run the power was cut before the first save after installing, and it held a reminder back. After a normal restart it did not. Android 16 never did. Opening the app should release the reminder, which was not tried.
@@ -88,4 +91,4 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Write the Step 2 plan in `docs/superpowers/plans/`, then build it with rule tests first. Stop after its demo. Do not start Step 3.**
+**Finish the GitHub run of Step 2 (plan: `docs/superpowers/plans/2026-12-30-step-2-time.md`), show the demo, ask for acceptance of Step 2 and stop. Do not start Step 3.**
