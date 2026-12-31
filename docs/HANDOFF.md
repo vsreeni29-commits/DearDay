@@ -2,9 +2,9 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `a66b41c`. Commits after it change only these records, one test, the device check and the pictures
+**Inspected source revision:** `bffe9a7`. Commits after it change only these records and the device check
 **Latest owner request (31 Dec 2026):** after testing the first version of Step 5 on the tablet: "there are some huge gaps in it". Goals has to work from the recurring payments and the real spending in Money, ask by which month and year something is wanted, and say how much to save each month for it. The whole request and the owner's four answers are in `docs/DECISIONS.md` section 4i
-**Last completed action:** The corrections to Step 5 are built (`a66b41c`) and the demo is shown again. The owner has not accepted Step 5 yet. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
+**Last completed action:** The corrections to Step 5 are built (`bffe9a7`) and the demo is shown again. The owner has not accepted Step 5 yet. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
 
 ## Where each step stands
 
@@ -52,7 +52,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
-| `a66b41c`, the corrections to Step 5 | `flutter analyze` and all 1,478 tests here. New: what is left each month, everyday spending from Money, amounts for a wished month, the earliest possible month, the three ways to close a loan sooner, payments of Money tagged to goals, the order that works the amounts out again, the update from database versions 1 to 6, the RD's questions, every form at the tested screen sizes with normal and double text, and one story over two months from the first form to the closed loan (`test/screens/goals_path_test.dart`) | Pass. Tablet pictures held both ways and in the four skies looked at |
+| `bffe9a7`, the corrections to Step 5 | `flutter analyze` and all 1,478 tests here. New: what is left each month, everyday spending from Money, amounts for a wished month, the earliest possible month, the three ways to close a loan sooner, payments of Money tagged to goals, the order that works the amounts out again, the update from database versions 1 to 6, the RD's questions, every form at the tested screen sizes with normal and double text, and one story over two months from the first form to the closed loan (`test/screens/goals_path_test.dart`) | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: the question answered, a little more tried out, a goal by a wished month, a loan with its EMI chosen from Money and closed sooner, the set-aside line in Money, no outside requests | Pass |
 | `4a02092`, Step 5 with the keyboard correction | `flutter analyze` and all 1,351 tests here. New for Step 5: the forecast with savings, loans, freed money and the order of the list, the smallest amount for a wished date, loans and their EMIs in Money, the monthly question with all its answers and "Undo", what was really spent, the update from older data, every Goals page at the tested screen sizes with normal and double text, stars clear of the title, and the keyboard that stays away after choosing a day, a time or a month (3 of these 4 failed before) | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a question answered, "What if I add a little more?", a new goal, the loan form, the set-aside line in Money, no outside requests | Pass |
@@ -119,6 +119,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 - Open, phone only, since Step 1: a message such as "Saved. ... Undo" lies over the tabs at the bottom for up to 8 seconds, or until it is slid away. The tablet is not affected. Moving the tabs out of the page would also change how the page moves with the keyboard, so it was left as it is.
 - Found and corrected in the corrections to Step 5: on the day a loan was paid back, "Every month" still took its EMI off although that money already counted for the next goal, and said that something was missing (`eachMonth` in `link.dart`).
 - Found and corrected in the corrections to Step 5: before Money knew a full month, the forms counted everyday spending as nothing. They ask for a rough amount now (`GoalForm` in `fields.dart`).
+- Found and corrected with it: with one goal left, the list said that freed money goes to the next one to be added, although this goal was getting it.
 - A bank's charge for paying a loan back early is not known to the app and not counted. The form says so.
 - Found and corrected in Step 5: a message at the bottom of the page could lie over the Save button of a form that was opened right after it, in every module, and Save then did nothing. Opening a form or a sheet puts the old message away now (`openPanel` and `openSheet` in `controls.dart`).
 - Found by the emulator check and corrected in Step 5: after choosing a day, a time or a month the keyboard came back and lay over the rest of the form, in every module. The pickers put it away for good now (`endTyping` in `controls.dart`). Call that in any new picker.
