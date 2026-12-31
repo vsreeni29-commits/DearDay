@@ -2,7 +2,7 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** the commit after `332f03b`, which gives the chart two columns. The commits before it are fully checked up to `2aa9620`
+**Inspected source revision:** `cb2f2c4`. Commits after it change only these records and the pictures
 **Latest owner request (31 Dec 2026):** the chart in Money gets **two columns instead of three: money in, green, and money out, one column made of debit, blue, with the credit card, red, on top**, so that it shows whether more was spent than came in, growing with every entry. To be written into all the documents, so that it is never forgotten. Before that, on the same day: "remaining everything is perfect" about the three corrections to Step 4. Answers in `docs/DECISIONS.md` section 4g, plan in `docs/superpowers/plans/2026-12-31-step-4-corrections.md`. Step 4 is not accepted yet, no explicit yes was given.
 **Last completed action:** the demo of the three corrections to Step 4 was shown on 31 Dec 2026: tablet pictures held both ways, the updated private preview, the test APK and a checklist. The version to test is the test APK from the full run of `2aa9620`. It replaces the one of `958fa80` and also holds the correction to Step 3. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
@@ -51,8 +51,11 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `cb2f2c4`, the chart with two columns | `flutter analyze` and all 1,146 tests here. New: the credit card on top of debit, both by the same measure as money in, their sum equal to money out above the list, no card bill counted twice, a month that turns from more in to more out while entries are made, money that came back, a very small part that can still be seen | Pass. Tablet pictures held both ways and in the four skies looked at |
+| Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size, no outside requests | Pass |
 | `1e90129`, the green column | `flutter analyze` and all 1,144 tests here. New: the three columns by the same measure and in their order, the numbers below them, a column that grows with an income, a chart with income only, contrast of the three colours on every ground. The colours were also checked for eyes that do not see red and green | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size, no outside requests | Pass |
+| Same | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 and with the one for Money | Pass |
 | `2aa9620`, the corrections to Step 4 | `flutter analyze` and all 1,140 tests here. New: a card with one number only, the closing balances against random entries, the owner's example of 20 by card and 30 by debit, money in and out by hand and by sentence, the switch and its totals, 5,000 incomes put together at random, entries saved within one second, every form at 10 screen sizes with normal and double text, contrast in the four skies | Pass. Tablet pictures held both ways looked at, also at a larger display size |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a card purchase and an income, each with its closing balance, the switch, the bill paid, a search, no outside requests | Pass |
 | Same | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 and with the one for Money. New: a card set up with one number only and lowered by a spoken purchase, an income by sentence and by hand, the closing balances, the switch | Pass |
@@ -131,7 +134,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Finish the chart with two columns: whole suite, push, GitHub's run, private preview. Then show it, ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
+**Read the result of GitHub's run of `cb2f2c4`. Then show the chart with two columns, ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
 
 ## Text to paste into a new session
 

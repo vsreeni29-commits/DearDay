@@ -19,6 +19,18 @@ void main() {
   shot('money-tablet-upright', squareTablet.flipped, tuesday(19, 30), steps: openMoney);
   shot('money-tablet-morning', squareTablet, tuesday(9, 30), steps: openMoney);
   shot('money-tablet-night', squareTablet, tuesday(22, 10), steps: openMoney);
+  // More goes out than came in, most of it by credit card.
+  for (final (name, size) in [('money-overspent', squareTablet), ('money-overspent-upright', squareTablet.flipped)]) {
+    shot(
+      name,
+      size,
+      tuesday(19, 30),
+      steps: (a) async {
+        await say(a, '62,000 for shoes by credit card');
+        await a.tapText('Save');
+      },
+    );
+  }
   shot(
     'money-check',
     squareTablet,
