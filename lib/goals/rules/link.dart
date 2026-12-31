@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../core/day_time.dart';
 import '../../core/reminders.dart';
 import '../../money/rules/categories.dart';
@@ -180,10 +182,7 @@ class EachMonth {
 
 EachMonth eachMonth(GoalPlan plan, Iterable<Repeat> repeats, Map<String, Set<int>> used) {
   var income = 0, emis = 0, others = 0, savings = 0;
-  final ours = {
-    for (final s in plan.all)
-      if (s.goal case Loan(:final repeat?)) repeat,
-  };
+  final ours = _emisOf(plan);
   for (final r in repeats) {
     if (nextDue(r, used[r.id] ?? const {}, plan.today) == null) continue;
     if (r.kind == Kind.income) {
@@ -201,6 +200,29 @@ EachMonth eachMonth(GoalPlan plan, Iterable<Repeat> repeats, Map<String, Set<int
   }
   return EachMonth(income: income, emis: emis, savings: savings, others: others);
 }
+
+/// What was really spent in a month besides EMIs and goals: the average of the last three whole months, in whole rupees. [last] is
+/// the latest of them. A month is whole when Money knows it from its first day on, by the first balance [from] or else by the first
+/// entry. Null as long as there is none.
+({int each, int months, int last})? reallySpent(GoalPlan plan, Iterable<Entry> entries, {Day? from}) {
+  final begin = from ?? entries.map((e) => e.day).fold<Day?>(null, (a, b) => a == null || b < a ? b : a);
+  if (begin == null) return null;
+  final first = begin == begin.firstOfMonth ? monthOf(begin) : monthOf(begin) + 1, last = monthOf(plan.today) - 1;
+  final months = math.min(3, last - first + 1);
+  if (months < 1) return null;
+  final emis = _emisOf(plan);
+  final sum = entries
+      .where((e) => monthOf(e.day) > last - months && monthOf(e.day) <= last)
+      .where((e) => e.category != loanCategory && !emis.contains(e.repeat))
+      .fold(0, (sum, e) => sum + (e.kind == Kind.spent ? e.amount : (e.kind == Kind.refund ? -e.amount : 0)));
+  return (each: (sum / months / 100).round() * 100, months: months, last: last);
+}
+
+/// The EMIs of loans, by their numbers in Money.
+Set<String> _emisOf(GoalPlan plan) => {
+  for (final s in plan.all)
+    if (s.goal case Loan(:final repeat?)) repeat,
+};
 
 /// "Car", "Car and Trip", "Car, Trip and Phone".
 String namesOf(Iterable<String> names) {

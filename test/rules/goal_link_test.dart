@@ -244,6 +244,57 @@ void main() {
     });
   });
 
+  group('What was really spent', () {
+    Entry spent(Day day, int amount, {String? category, Kind kind = Kind.spent, Side side = Side.debit, String? repeat, String? goal}) =>
+        Entry(
+          id: '$day$amount$kind',
+          day: day,
+          kind: kind,
+          side: side,
+          amount: amount,
+          category: category ?? '',
+          repeat: repeat,
+          goal: goal,
+        );
+    ({int each, int months, int last})? real(List<Entry> entries, Day today, {Day? from}) =>
+        reallySpent(plan([home(), car()], today: today), entries, from: from);
+
+    test('is the average of the last three whole months', () {
+      final entries = [
+        spent(d(2027, 1, 9), 900000),
+        spent(d(2027, 2, 9), 1000000),
+        spent(d(2027, 3, 9), 1500000),
+        spent(d(2027, 4, 9), 3500000),
+        spent(d(2027, 5, 2), 7000000),
+      ];
+      expect(real(entries, d(2027, 5, 10), from: d(2027, 1, 1)), (each: 2000000, months: 3, last: m(2027, 4)));
+    });
+    test('counts debit and credit card, but no card bill, no EMI, no extra payment and nothing that went to a goal', () {
+      final entries = [
+        spent(d(2027, 2, 3), 100000),
+        spent(d(2027, 2, 4), 200000, side: Side.card),
+        spent(d(2027, 2, 5), 1500000, category: loanCategory),
+        spent(d(2027, 2, 6), 400000, category: 'other', repeat: 'emi'),
+        spent(d(2027, 2, 7), 5000000, category: loanCategory, goal: 'home'),
+        spent(d(2027, 2, 8), 1250000, kind: Kind.saved, goal: 'car'),
+        spent(d(2027, 2, 9), 200000, kind: Kind.bill),
+        spent(d(2027, 2, 10), 50000, kind: Kind.refund),
+        spent(d(2027, 2, 1), 8500000, kind: Kind.income),
+      ];
+      expect(real(entries, d(2027, 3, 10), from: d(2027, 2, 1)), (each: 250000, months: 1, last: m(2027, 2)));
+    });
+    test('leaves out a month that Money knows only a part of', () {
+      final entries = [spent(d(2027, 1, 20), 900000), spent(d(2027, 2, 9), 1000000)];
+      expect(real(entries, d(2027, 3, 1), from: d(2027, 1, 15))!.months, 1);
+      expect(real(entries, d(2027, 3, 1))!.months, 1); // without a first balance, the first entry says when it began
+      expect(real(entries, d(2027, 2, 20), from: d(2027, 1, 15)), isNull);
+      expect(real(const [], d(2027, 2, 20)), isNull);
+    });
+    test('counts a month without spending, and gives whole rupees', () {
+      expect(real([spent(d(2027, 2, 9), 10000)], d(2027, 5, 1), from: d(2027, 2, 1)), (each: 3300, months: 3, last: m(2027, 4)));
+    });
+  });
+
   group('What is written into Money', () {
     test('for a goal kept elsewhere and for an extra payment', () {
       final day = d(2027, 1, 2);

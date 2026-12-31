@@ -319,6 +319,7 @@ class EveryMonth extends ConsumerWidget {
     final s = SkyScope.of(context), plan = ref.watch(goalPlanProvider), book = ref.watch(bookProvider).value;
     if (plan == null || book == null) return const SizedBox.shrink();
     final m = eachMonth(plan, book.repeats, book.used);
+    final real = reallySpent(plan, book.entries, from: book.accounts.from);
     Widget line(String label, String amount, String key, {bool strong = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Wrap(
@@ -379,6 +380,17 @@ class EveryMonth extends ConsumerWidget {
                     : '${rupees(m.others)} of it goes to rent and other things that repeat. ${rupees(m.free)} is for everything else.',
                 key: const ValueKey('each-others'),
                 style: anek(17, color: s.soft, height: 1.3),
+              ),
+            if (m.left >= 0 && real != null && real.each > 0)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Besides EMIs you really spent ${rupees(real.each)} a month '
+                  'in ${real.months == 1 ? monthLabel(real.last) : 'the last ${real.months} months'}. '
+                  '${real.each > m.left ? 'That is ${rupees(real.each - m.left)} more than what is left.' : 'That leaves ${rupees(m.left - real.each)}.'}',
+                  key: const ValueKey('each-real'),
+                  style: anek(17, color: s.soft, height: 1.3),
+                ),
               ),
           ],
         ],

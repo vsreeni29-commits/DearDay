@@ -72,7 +72,7 @@ class _GoalsListState extends ConsumerState<GoalsList> {
                 ? 'Nothing left to reach'
                 : open.length == 1
                 ? 'Freed money goes to the next one you add'
-                : 'Freed money goes to the highest one. Long press and slide one to change the order',
+                : 'Freed money goes to the highest one. Long press and slide to change the order',
           ),
         ),
         SliverPadding(

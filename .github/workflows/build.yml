@@ -67,6 +67,7 @@ jobs:
           - { api: 29, model: pixel_6 }
           - { api: 36, model: pixel_tablet, only: tablet }
           - { api: 36, model: pixel_tablet, only: money }
+          - { api: 36, model: pixel_tablet, only: goals }
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }

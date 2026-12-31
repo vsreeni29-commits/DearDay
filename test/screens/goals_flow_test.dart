@@ -676,6 +676,28 @@ void main() {
       await app.tap('more-other');
     });
 
+    testWidgets('compares what is left with what was really spent', (tester) async {
+      Future<App> spending(int each) => open(
+        tester,
+        askDay: 2,
+        prepare: (goals, money) async {
+          await money.saveRepeat(salary());
+          await money.saveAccounts(Accounts(from: Day.ymd(2026, 10, 1), bank: 5000000));
+          await goals.save(car());
+          for (final month in [10, 11]) {
+            await money.save(Entry(id: 'e$month', day: Day.ymd(2026, month, 1), kind: Kind.spent, amount: each * month, title: 'Shopping'));
+          }
+        },
+      );
+      await spending(400000);
+      expect(textOf('each-real'), 'Besides EMIs you really spent ₹42,000 a month in the last 2 months. That leaves ₹30,500.');
+      await spending(800000);
+      expect(
+        textOf('each-real'),
+        'Besides EMIs you really spent ₹84,000 a month in the last 2 months. That is ₹11,500 more than what is left.',
+      );
+    });
+
     testWidgets('asks for the salary when Money does not know it', (tester) async {
       final app = await open(tester, askDay: 2, prepare: (goals, _) => goals.save(car()));
       await app.tap('goals-salary');
