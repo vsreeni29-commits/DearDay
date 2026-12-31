@@ -2,9 +2,9 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `958fa80`. Commits after it change only these records
+**Inspected source revision:** `2aa9620`. Commits after it change only these records
 **Latest owner request (31 Dec 2026):** three corrections to Step 4 after testing it: the credit card's available balance must go down with every use, income must have its own way in, apart from the expenses, and every transaction must show the balance before and after it. The rest is fine. Answers in `docs/DECISIONS.md` section 4g, plan in `docs/superpowers/plans/2026-12-31-step-4-corrections.md`. Step 4 is not accepted yet.
-**Last completed action:** the demo of Step 4 was shown on 31 Dec 2026: tablet pictures held both ways, the private preview, the test APK and a checklist. The version to test is the test APK from the full run of `958fa80`. It also holds the correction to Step 3. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
+**Last completed action:** the three corrections are built and pushed as `2aa9620`, all tests here pass, the private preview is updated. GitHub's emulator checks of `2aa9620` were still running when this was written. The version the owner tested before was the one from the full run of `958fa80`. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
 ## Where each step stands
 
@@ -14,7 +14,7 @@
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
-| 4 Expense | Yes, corrections being built | Automated, all pass before the corrections | Yes, on 31 Dec 2026 | No. The owner asked for three corrections, section 4g |
+| 4 Expense | Yes, with the three corrections | Automated, see below | Yes, on 31 Dec 2026, before the corrections | No. The owner asked for three corrections, section 4g |
 | 5 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -51,6 +51,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `2aa9620`, the corrections to Step 4 | `flutter analyze` and all 1,140 tests here. New: a card with one number only, the closing balances against random entries, the owner's example of 20 by card and 30 by debit, money in and out by hand and by sentence, the switch and its totals, 5,000 incomes put together at random, entries saved within one second, every form at 10 screen sizes with normal and double text, contrast in the four skies | Pass. Tablet pictures held both ways looked at, also at a larger display size |
+| Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a card purchase and an income, each with its closing balance, the switch, the bill paid, a search, no outside requests | Pass |
 | `958fa80`, same app code as `f8cc04b` | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 and with the one for Money | Pass |
 | `08bfbd1`, the correction to Step 3 | `flutter analyze` and all 647 tests here. New: a hand that taps, rests, presses long or slides between the words, at three tablet sizes and up to 12 seconds after the pen, two quick taps, a pen right below the cursor, moving the page after writing, a space behind the last word | Pass. 13 of the new tests failed before the change |
 | Same | GitHub, full run: tests, Windows, APK, tablet emulator held both ways with a hand touching the page while the pen is with the keyboard | The app did it right both ways: the next word went behind the first, and two quick taps moved to a lower line. The check itself called that wrong, because it did not expect the empty lines below. The check is corrected and runs again with the next push |
@@ -108,6 +110,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 - Found and corrected in Step 3: the side menu did not fit above the open keyboard on the tablet once it had three entries. It scrolls now.
 - Found and corrected in Step 4: closing the page while listening left the microphone on until the next sound, because an `async*` stream stops only at its next event (`DeviceSpeech.listen`). And a search field inside a lazy list lost its words when it was scrolled away (`_block` in `money_home.dart`).
 - Found by the emulator check and corrected in Step 4: an answer was lost without a word when the page behind the question was built anew meanwhile, because its button was gone. The open keyboard does that on the tablet held sideways, turning the tablet does it too. A written sentence in Money, a chosen date at the top of Activity and Reflect, and the time for a new reflection were affected. Go on with `lasting(context)` from `controls.dart` after a question, and read what is needed from `ref` before it. `test/screens/turned_test.dart` guards it.
+- Found by the owner and corrected in Step 4: the card's balance did not move when only its limit was written at the start, because "nothing written" was not taken as "nothing owed" (`balancesOn`). No test had tried that.
+- Found and corrected with it: two entries saved within the same second had no fixed order, so their closing balances could swap. They follow the order of saving now (`MoneyStore`).
 - Android's own source and its shell commands for speech could not be read from here. The emulator check uses a pretend recogniser (`tool/pen_keyboard/PretendEar.java`). Whether the owner's tablet has speech that works without internet is only known after trying it there.
 - The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite. The real APK and Windows app are built and tried out by GitHub Actions.
 - The cloud session's network does not allow the address GitHub serves finished files from, so the pictures taken on the emulators have not been looked at. The written results in the logs have.
@@ -124,7 +128,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Build the corrections of section 4g by the plan `2026-12-31-step-4-corrections.md`, tests first. Then show them: tablet pictures held both ways, the preview, the test APK and a checklist. Ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
+**Read the results of GitHub's emulator checks of `2aa9620`. Then show the corrections: tablet pictures held both ways, the preview, the test APK and a checklist. Ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
 
 ## Text to paste into a new session
 

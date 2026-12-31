@@ -16,8 +16,8 @@
 
 ## Tasks, each with its tests first
 
-- [ ] **1. Card:** `ledger.dart` (`balancesOn`, `cardFrom`), `accounts_form.dart`, `summary.dart`.
-- [ ] **2. Closing balances:** `ledger.dart` (`closingsOf`), a provider, a third line in `MoneyLine`.
-- [ ] **3. Money in and out:** `Way` in `ledger.dart`, buttons on the page, the choice on top of the form, the switch and totals above the list, income kinds, sentences.
+- [x] **1. Card:** `ledger.dart` (`balancesOn`, `cardFrom`), `accounts_form.dart`, `summary.dart`.
+- [x] **2. Closing balances:** `ledger.dart` (`closingsOf`), a provider, a third line in `MoneyLine`.
+- [x] **3. Money in and out:** `Way` in `ledger.dart`, buttons on the page, the choice on top of the form, the switch and totals above the list, income kinds, sentences.
 - [ ] **4. Checks:** all sizes with normal and double text, contrast in the four skies, the whole suite, tablet pictures both ways, browser preview, the emulator check for Money with a card without an amount owed.
 - [ ] **5. Demo** and the owner's acceptance.

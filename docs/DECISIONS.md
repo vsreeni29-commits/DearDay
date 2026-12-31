@@ -262,8 +262,14 @@ The owner was not asked about these one by one. They are listed in the Step 4 de
 
 | Area | What was built |
 |---|---|
-| Starting | The bank balance, the card's limit and what is owed are written once. Entries of that day and later change them, earlier ones do not. Every part can be left out and added later |
-| Putting a balance right | Changes the balance only, never the entries |
+| Starting | The bank balance, what is available on the card and its limit are written once. Entries of that day and later change them, earlier ones do not. Every part can be left out and added later. One number alone for the card means that nothing was owed at the start |
+| Putting a balance right | Changes the balance only, never the entries. The closing balances on the entries move with it, because the first balance was not right |
+| Closing balance | Is worked out from the entries each time and not stored, so it follows when an earlier entry is changed or deleted. Entries from before the first balance and those still to come have none. Paying the card bill shows both, the bank and what is available on the card |
+| Money in and money out | Money that came back counts as money in. The card bill is listed under money out, but its amount stands apart, because its purchases were counted when they were made. What is still to come is not in the totals |
+| The switch above the list | Works for a month and for a search. It goes back to "All" when it would hide an entry that was just saved |
+| Kinds of income | Salary, freelance and business, rent received, something sold, interest, gift, other, and the owner's own |
+| Income in a sentence | "Cash in 500 from Ravi", "income of 2,000", "sold old phone for 5,000", "client paid me 15,000" are money in. "Petrol money in cash 300" stays an expense |
+| Two entries within one second | Keep the order in which they were saved |
 | What counts as debit | Bank purchases, cash taken out and card bills paid. A card bill is shown separately and is not counted as buying again. UPI, net banking and the like are debit unless "credit card" is said |
 | An entry for a later day | Is in the list as "To come" and changes the balance on its day |
 | A sentence | Is always shown for checking first. Nothing said about the day means now. After midnight the calendar day counts. A time without "am" or "pm" is guessed from what is likely and marked. "Card" alone, two amounts, or no clear category are asked |
