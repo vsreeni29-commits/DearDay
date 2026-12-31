@@ -110,6 +110,7 @@ void main() => testWidgets('a loan closed by an RD and a car, over two months', 
   // The last EMI is over, and what it frees is meant for the car.
   expect((textOf('each-left'), textOf('each-goals'), textOf('each-free')), ('₹45,000', '−₹40,000', '₹5,000'));
   expect(find.byKey(const ValueKey('each-short')), findsNothing);
+  expect(find.text('Freed money goes to Car'), findsOneWidget);
 
   await on(9, 5);
   expect(find.text('🚗 Did you save ₹40,000 for Car? ₹30,000 of it is freed money.'), findsOneWidget);

@@ -106,7 +106,7 @@ class _GoalsListState extends ConsumerState<GoalsList> {
               open.isEmpty
                   ? 'Nothing left to reach'
                   : open.length == 1
-                  ? 'Freed money goes to the next one you add'
+                  ? 'Freed money goes to ${now.of(open.single.goal.id).reached == alone.of(open.single.goal.id).reached ? 'the next one you add' : open.single.goal.name}'
                   : 'Freed money goes to the highest one. Long press and slide to change the order',
             ].join(' '),
           ),
