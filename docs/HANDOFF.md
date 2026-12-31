@@ -2,9 +2,9 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `cb2f2c4`. Commits after it change only these records and the pictures
+**Inspected source revision:** `de99b06`. Commits after it change only these records and the pictures
 **Latest owner request (31 Dec 2026):** "I approve the changes. Go ahead and move to the next step or the next module." This accepts Step 4 with its corrections and the chart with two columns, and opens Step 5, Goals
-**Last completed action:** the acceptance of Step 4 was recorded. The accepted Step 4 is the app of `cb2f2c4`. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction
+**Last completed action:** Step 5, Goals, is built and tested here. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
 
 ## Where each step stands
 
@@ -15,14 +15,14 @@
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
-| 5 Goals | No, being planned | No | No | No |
+| 5 Goals | Yes | Here, all pass. GitHub's run is under way | No | No |
 | 6 and 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
 ## Approval boundary
 
-Step 5, Goals, is the only authorized scope, planning and building. Not authorized: Step 6 or later, a public release, merging or force-pushing. The work of Step 5 may be committed and pushed to this branch without asking each time. That permission ends with Step 5
+Step 5, Goals, is the only authorized scope. Not authorized: Step 6 or later, a public release, merging or force-pushing. The work of Step 5 may be committed and pushed to this branch without asking each time. That permission ends with Step 5
 
 ## Local only, not in Git
 
@@ -38,13 +38,13 @@ Flutter 3.50.4 stable (Dart 3.14.4) is needed and is not part of the repository.
 |---|---|
 | Get packages | `flutter pub get --enforce-lockfile` |
 | Check the code | `flutter analyze` |
-| All tests | `flutter test`, about 5 minutes in two halves. Not more than 4 test processes at once here, the compiler runs out of memory |
+| All tests | `flutter test`, about 6 minutes in two halves. Not more than 4 test processes at once here, the compiler runs out of memory |
 | Screenshots | `flutter test -j 2 --dart-define=SHOTS=<folder> tool/shots` |
 | Database code after a table change | `dart run build_runner build` |
 | Browser preview with samples | `tool/build_preview.sh <folder>` |
 | App icon files | `python3 tool/build_icons.py` |
 | The parchment's pictures | `python3 tool/build_parchment.py` |
-| Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch. `tool/device_check.py` runs in four emulators: Android 16 and 10 phones, the Android 16 tablet with the checks of Steps 1 to 3 (`tablet`), and the same tablet with Money (`money`) |
+| Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch. `tool/device_check.py` runs in five emulators: Android 16 and 10 phones, and the Android 16 tablet with the checks of Steps 1 to 3 (`tablet`), with Money (`money`) and with Goals (`goals`) |
 
 Without the owner's signing key the APK is a separate app called "Dear Day Test" (`com.dearday.dear_day.test`). With the four `DEAR_DAY_KEY...` settings it becomes "Dear Day" (`com.dearday.dear_day`).
 
@@ -110,6 +110,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
+- Found and corrected in Step 5: a message at the bottom of the page could lie over the Save button of a form that was opened right after it, in every module, and Save then did nothing. Opening a form or a sheet puts the old message away now (`openPanel` and `openSheet` in `controls.dart`).
+- Found and corrected in Step 5: with five tabs, "Activity" was cut in two on a small phone with double text.
 - Found and corrected in Step 2: Activity and Time listened to the database with the same words, and the database library then gave both one shared signal, so an open page could miss its own changes. Each now names its tables (`AppDatabase.onChange`). Use that for every new module.
 - Found and corrected in the corrections to Step 2: on Windows, Flutter made buttons 40 to 44 high, below the 48 the project requires, also in Step 1. The tests missed it because the app keeps its look between the tests of one file. Windows sizes now have files of their own.
 - Found and corrected in Step 3: Android lets a pen write only in the view that has its attention, and Flutter asks for that only when it raises the keyboard. `MainActivity` now asks for it whenever the app's window comes to the front.
@@ -131,12 +133,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. None for Goals. The answers are in `docs/DECISIONS.md` section 4h
+1. Does the owner accept Step 5, Goals? The answers it was built from are in `docs/DECISIONS.md` section 4h, my own choices in section 7e
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Write the plan of Step 5 from the answers in `docs/DECISIONS.md` section 4h, then build it with tests first. Show it and stop. Do not start Step 6, Food, before the owner accepts Step 5.**
+**Finish the checks of Step 5 on GitHub, show the demo, and stop. The owner's explicit acceptance is needed. Do not start Step 6, Food, before it.**
 
 ## Text to paste into a new session
 

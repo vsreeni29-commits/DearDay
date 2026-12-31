@@ -302,6 +302,31 @@ The owner was not asked about these one by one. They are listed in the Step 4 de
 | Speech | Only Android's recogniser that works on the device itself, in Indian English, or another English if the device has no Indian one. The microphone is asked for at the first press on "Speak" and stops as soon as the page is closed or the app is left. Android marks this way of calling it as outdated for a future version, so it must be looked at again then |
 | Permission | The app may now ask for the microphone. It still has no internet permission |
 
+## 7e. Choices made while building Step 5
+
+The owner was not asked about these one by one. They are listed in the Step 5 demo and can change if the owner asks.
+
+| Area | What was built |
+|---|---|
+| Order of a month | On the 1st, savings with a rate earn. On its due day a loan grows by its interest and its EMI is paid. On the owner's day the monthly amounts and the freed money go to the goals |
+| Freed money | Goes on from the month after a goal is reached. What the highest open goal does not need goes to the next one in the same month. What the last payment of a goal leaves over moves on in the same month too, unless a loan's last EMI comes after the owner's day |
+| A month without an answer | Is not counted as saved. Older months are asked first, because the later ones depend on them. "Yes to all of them" answers several at once |
+| The question | Has the answers "Yes", "Another amount" and "No". It says how much of the amount is freed money. Every answer can be taken back with "Undo", and the message says what became of the date |
+| The day of the question | Chosen with the first goal, the payday is proposed. In a short month it is the last day. A small sign on the Goals tab shows that something is asked. A reminder at 9 in the morning of that day is off at first and can be switched on |
+| Colours, emoji and order | A new goal goes to the end of the list and gets the first colour no goal has yet. The emoji is proposed from the name |
+| Wished date | The smallest whole amount of rupees a month that is enough, with the freed money on the way. The form also says what it would be without that. The amount then stays. When the date slips, the page of the goal offers the new amount or the new date |
+| Loans | Interest is the balance times the yearly rate, by twelve, on each due day, rounded to the paisa. At most 60 percent a year. An EMI that does not cover the interest never ends, and the app says so. A forecast looks 50 years ahead |
+| A loan and its EMI in Money | Are one thing. A new amount or day in one place is the new one in the other. The last EMI is only as high as what is still owed, and nothing enters itself after it, also when the app was closed for months |
+| Correcting an amount | What is owed or saved can be put right with the pencil on the page of the goal. For a loan and for money kept elsewhere the new amount is true from that day on, so questions from before it are not asked any more. For money in the bank account the difference is an entry of that day |
+| "What if I add a little more?" | Tries out an amount with the new date, and for a loan the interest that is saved. Nothing changes until "Add it every month from now on" is pressed |
+| Money kept elsewhere | Entries "Saved for Car" and "Back from Car" in Money. They change the available balance and stand under "All" only: not in money in, not in money out, not in the chart |
+| A saving goal that is reached | Can be put away once its money was used. For money kept elsewhere the app asks whether it was spent or came back. Its monthly amount goes on to the next goal either way |
+| "Where the money goes" | Every month as a picture, one band for each goal, the highest on the list at the bottom. Its six colours were calculated so that any two can be told apart also by eyes that do not see red and green, and they have a contrast of at least 3 to 1 on the dark ground of all four skies. The same stands below it in words |
+| The road | The goals as stops in the order they are reached, where the other pages have their days |
+| "Every month" | Comes in, EMIs, goals, and what is left. Below it rent and other things that repeat, and what was really spent besides EMIs in the last whole months, three at most. This is the link "real spending" of the specification. It compares only and does not move a date |
+| Rounding on the page | The list shows whole rupees, what is saved rounded down and what is owed rounded up. The page of a goal shows the paise |
+| Backup and update | Goals are in the backup. Entries of Steps 1 to 4 are kept by the update |
+
 ## 8. Superseded
 
 | Old position | Replaced by |
