@@ -105,12 +105,11 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. More choices for Step 4 will be asked in short multiple-choice questions before it is planned.
-2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
+1. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Finish the correction to Step 3 by section 4e: first a test that fails, then the change, then all checks and a new test APK. After that ask what is still open for Step 4, write its plan in `docs/superpowers/plans/` and build it up to its demo. Do not start Step 5 before the owner accepts Step 4.**
+**Read the GitHub result of the correction to Step 3 (section 4e) and give the owner its test APK. Then build Step 4 by `docs/superpowers/plans/2026-12-31-step-4-expense.md`, task by task, with rule tests first, up to its demo. Do not start Step 5 before the owner accepts Step 4.**
 
 ## Text to paste into a new session
 

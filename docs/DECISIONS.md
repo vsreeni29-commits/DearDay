@@ -122,6 +122,10 @@ The owner wrote with the text pen and the hand kept moving the cursor to other l
 |---|---|
 | Which days make one money month | The calendar month, from the 1st to its last day |
 | A bill whose amount changes, such as electricity | On its due date it waits at the top of Expense with last month's amount filled in. The balance changes only when the owner confirms it |
+| Speech when the tablet cannot do it offline | Speech is understood **only on the tablet**. If that is not possible there, the app says so, and the same sentence can be typed or written with the stylus and is understood in the same way. Nothing spoken is ever sent to Google or anyone else |
+| Cash taken from the bank | Counts as spent at once, as one entry "Cash". What the cash is used for is not tracked |
+| Credit card bill | The owner enters the due date once. A reminder comes 3 days before with the amount owed. The bank balance changes only when the owner confirms the payment. No statement day |
+| Payday on a Saturday or Sunday | The salary is added on the chosen date anyway. One single salary can be moved to another day |
 
 ## 5. Reproducing the chosen design
 
