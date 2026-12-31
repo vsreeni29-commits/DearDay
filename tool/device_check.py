@@ -1,11 +1,12 @@
 """Installs the finished APK on a running Android and uses it like a person would.
 
-    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet]
+    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet | money]
 
 It checks saving, reminders while the app is closed, reminders after a restart, that a
 finished activity does not remind, a backup that is saved and brought back, a plan for the
 day's tasks, typing and writing with a pen, and a reflection with words and a drawing. The test keyboard comes from tool/pen_keyboard/build.sh.
 With "tablet" it only checks typing, writing, sliding and drawing, on an emulator that is a tablet.
+With "money" it only checks the Money page there, also by speech, with a pretend recogniser.
 It changes the clock and restarts the device, so only run it on an emulator.
 """
 import re
@@ -722,6 +723,108 @@ def hand_beside_the_pen(x, y, lower):
         time.sleep(1)
 
 
+def fill(texts):
+    """Types into the fields from top to bottom."""
+    for i, words in enumerate(texts):
+        touch(fields()[i])
+        shell(f"input text '{words.replace(' ', '%s')}'")
+        time.sleep(1)
+        hide_keyboard()
+
+
+def open_money():
+    shell(f'am force-stop {APP}')
+    open_app()
+    tap('^Money$')
+
+
+def set_up_money():
+    open_money()
+    tap('^Set up$')
+    expect('', kind='EditText')
+    fill(('50000', '100000', '10000'))
+    picture('money-set-up')
+    tap('^Save$')
+    expect('₹50,000')
+    expect('₹90,000')
+
+
+def write_money(words, then):
+    """A written sentence is shown for checking, saved, and still there after the app was stopped."""
+    open_money()
+    speaks = find('^Speak$', wait=2)
+    tap('^Speak$' if speaks else '^Write$')
+    # The first press asks for the microphone. Writing works all the same when that is refused.
+    if speaks and find('record audio', wait=4):
+        tap("^Don.t allow$")
+        expect('may not use the microphone')
+    fill((words,))
+    tap('^Check it$')
+    expect('Is this right')
+    picture('money-check')
+    tap('^Save$')
+    expect(then)
+    open_money()
+    expect(then)
+    picture('money')
+
+
+def speak_money():
+    """The real way from the microphone button to the entry. Only what is heard is pretended."""
+    use_test_keyboard()
+    shell('pm grant com.dearday.penkeyboard android.permission.RECORD_AUDIO')
+    print('    this Android understands speech by itself:', can_hear())
+    open_money()
+    if not find('^Speak$', wait=5):
+        # Tells Android that its own recogniser is the pretended one.
+        print('    ', shell('cmd overlay fabricate --target android --name Ear android:string/config_defaultOnDeviceSpeechRecognitionService '
+                            '0x03 com.dearday.penkeyboard/.PretendEar; cmd overlay enable --user 0 com.android.shell:Ear', check=False))
+        time.sleep(5)
+        print('    and now:', can_hear())
+        open_money()
+        expect('^Speak$')
+    shell('settings delete global pretend_ear')
+    can_hear()
+    tap('^Speak$')
+    if find('record audio', wait=4):
+        tap('^While using the app$')
+    expect('Nothing was heard')
+    picture('money-nothing-heard')
+    can_hear()
+    shell("settings put global pretend_ear '400 rupees for petrol by credit card'")
+    tap('^Speak$')
+    expect('Is this right')
+    picture('money-heard')
+    expect('Petrol')
+    tap('^Save$')
+    expect('₹89,600')
+    heard = shell('logcat -d -v raw -s PretendEar:I', check=False)
+    print('    the pretend recogniser says:', heard.splitlines())
+    if 'listens in en-IN, offline true' not in heard:
+        fail('It was not asked for Indian English on the device')
+
+
+def can_hear():
+    """Makes the pretended recogniser Android's own for one minute."""
+    said = shell('am instrument --no-hidden-api-checks -w com.dearday.penkeyboard/.UsePretendEar', check=False)
+    return ' '.join(re.findall(r'INSTRUMENTATION_RESULT: (.*)', said)) or said
+
+
+def money_on_real_tablet():
+    shell('settings put system accelerometer_rotation 0; settings put system user_rotation 0')
+    time.sleep(4)
+    print('    screen', size())
+    set_up_money()
+    write_money('250 for lunch by debit card', '₹49,750')
+
+
+def money_turned():
+    shell('settings put system user_rotation 1')
+    time.sleep(4)
+    print('    screen', size())
+    write_money('1,250 for shoes yesterday by debit card', '₹48,500')
+
+
 def use_test_keyboard():
     keyboard = 'com.dearday.penkeyboard/.PenKeyboard'
     if keyboard.split('/')[0] not in shell('pm list packages'):
@@ -816,6 +919,13 @@ if sys.argv[4:] == ['tablet']:
     step('Plan two tasks and slide one above the other with the pen', slide_with_the_pen)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
+if sys.argv[4:] == ['money']:
+    use_test_keyboard()
+    step('The first balances and a written sentence', money_on_real_tablet)
+    step('Another one with the tablet turned', money_turned)
+    step('A spoken sentence', speak_money)
+    step('No crash was logged', no_crash)
+    raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)
 step('Add an activity with a reminder', first_activity)
 step('The reminder comes at its minute while the app is closed', reminder_while_closed)
@@ -829,6 +939,8 @@ step('Plan two tasks, close the app, find the same plan and slide one above the 
 step('Tablet size', tablet_size)
 step('Type and write with a pen on a phone', type_on_phone)
 step('Write and draw a reflection, stop the app, find it again', lambda: reflect('phone'))
+step('The first balances of Money', set_up_money)
+step('A written sentence becomes an entry', lambda: write_money('250 for lunch by debit card', '₹49,750'))
 step('Type and write with a pen on a tablet held sideways', type_on_tablet)
 step('No crash was logged', no_crash)
 if problems:

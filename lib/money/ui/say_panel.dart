@@ -165,8 +165,15 @@ class _SayPanelState extends ConsumerState<SayPanel> {
           onSubmitted: _use,
         ),
         const SizedBox(height: 18),
+        if (!device.available) ...[
+          Text(
+            'This device cannot turn speech into text without internet, so Dear Day does not listen here.',
+            style: anek(17, weight: 600, color: s.ink, height: 1.35),
+          ),
+          const SizedBox(height: 14),
+        ],
         Text(
-          'Say how much, what for, when, and whether it was debit or credit card:\n'
+          '${device.available ? 'Say' : 'Write'} how much, what for, when, and whether it was debit or credit card:\n'
           '“1,250 for shoes yesterday evening by credit card”\n'
           '“Salary came, 85,000”\n'
           '“Took out 2,000 from the ATM”',

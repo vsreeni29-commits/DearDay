@@ -326,6 +326,7 @@ void main() {
       final app = await open(tester);
       await app.tap('speak');
       expect(find.byKey(const ValueKey('listen')), findsNothing);
+      expect(find.textContaining('does not listen here'), findsOneWidget);
       expect(find.byKey(const ValueKey('sentence')), findsOneWidget);
     });
   });

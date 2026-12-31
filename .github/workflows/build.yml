@@ -66,6 +66,7 @@ jobs:
           - { api: 36, model: pixel_6 }
           - { api: 29, model: pixel_6 }
           - { api: 36, model: pixel_tablet, only: tablet }
+          - { api: 36, model: pixel_tablet, only: money }
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -97,7 +98,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: android-${{ matrix.api }}-${{ matrix.model }}-pictures
+          name: android-${{ matrix.api }}-${{ matrix.model }}-${{ matrix.only || 'all' }}-pictures
           path: |
             pictures
             emulator.log

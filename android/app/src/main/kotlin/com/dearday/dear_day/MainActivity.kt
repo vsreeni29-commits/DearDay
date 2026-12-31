@@ -9,8 +9,11 @@ import io.flutter.plugin.common.MethodChannel
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
+    private var speech: Speech? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        speech = Speech(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dear_day/reminders").setMethodCallHandler { call, result ->
             if (call.method == "setAgain") {
                 // The reminder package can do this after a restart of the device. Here it is asked to.
@@ -31,5 +34,15 @@ class MainActivity : FlutterActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) findViewById<View>(FLUTTER_VIEW_ID)?.requestFocus()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        speech?.onPermission(requestCode, grantResults)
+    }
+
+    override fun onStop() {
+        speech?.onHidden()
+        super.onStop()
     }
 }

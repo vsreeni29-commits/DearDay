@@ -11,6 +11,7 @@ ALLOWED = {
     'android.permission.RECEIVE_BOOT_COMPLETED',  # reminders survive a restart
     'android.permission.SCHEDULE_EXACT_ALARM',  # reminders at the exact minute
     'android.permission.USE_EXACT_ALARM',
+    'android.permission.RECORD_AUDIO',  # saying what was spent, understood on the device
 }
 tools = sorted((Path(os.environ['ANDROID_HOME']) / 'build-tools').iterdir())[-1]
 apk = sys.argv[1]
