@@ -18,10 +18,12 @@ Evidence labels: **commit** means it is recorded in the plan at that commit. **o
 | 2026-12-30 | Step 3 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 3 ends |
 | 2026-12-31 | **Step 3, Reflections, accepted with one correction** (section 4e). "Other features are fine. And we can just make this one change and we can proceed to step 4." This also opens Step 4 for planning and building | owner answer | Accepting Step 4 or later, merging, or a release |
 | 2026-12-31 | Step 4 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 4 ends |
+| 2026-12-31 | **Step 4, Expense, accepted** with the corrections of section 4g and the chart with two columns. "I approve the changes. Go ahead and move to the next step or the next module." This also opens Step 5 for planning and building | owner answer | Accepting Step 5 or later, merging, or a release |
+| 2026-12-31 | Step 5 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 5 ends |
 
 **Working agreement (2026-12-29, owner answer):** never assume. Ask when something is unclear or forgotten. When earlier context has been lost or a new session starts, tell the owner, say what is missing, and give them text to paste. On 2026-12-31 the owner asked again that the latest change always goes into these documents, so nothing is lost when a conversation is shortened. The text to paste is kept in `docs/HANDOFF.md`.
 
-Steps 4 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
+Steps 5 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
 
 **The owner's device (2026-12-30, owner answer):** a OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16, which is Android 16. "We are purely developing it for" this tablet. The owner asked for this to be recorded here. **Tablet first, keep the others:** everything is designed, shown and checked for this tablet. The phone and Windows versions keep working through automatic tests and need no review by the owner.
 
@@ -129,7 +131,7 @@ The owner wrote with the text pen and the hand kept moving the cursor to other l
 
 ## 4g. Corrections to Step 4 after the owner's test (2026-12-31, owner request and answers)
 
-The owner tested Step 4 on the tablet: "remaining of things are fine", with one fault and two additions. Step 4 is not accepted yet.
+The owner tested Step 4 on the tablet: "remaining of things are fine", with one fault and two additions. **Accepted on 2026-12-31:** "I approve the changes. Go ahead and move to the next step or the next module."
 
 | Topic | Decision |
 |---|---|
@@ -139,6 +141,18 @@ The owner tested Step 4 on the tablet: "remaining of things are fine", with one 
 | The list | One list by day as on a bank statement, money in green with a plus. A switch shows all, only money in or only money out, each with its total |
 | Words | The owner left the choice of words to the app: "Money in" and "Money out". "Cash out" would be mixed up with taking cash from the bank |
 | The chart (owner, 2026-12-31, in two requests; the second one counts) | **Two columns for every month: money in, and money out.** Money in is green. Money out is one column made of debit, blue, with the credit card, red, on top of it, each as high as its share, growing with every entry. The purpose: to see at once whether more was spent than came in. The first request had been three columns side by side. The owner asked for it to be in all the documents, so that it is never forgotten |
+
+## 4h. Step 5 choices, Goals (2026-12-31, owner answers)
+
+| Question | Decision |
+|---|---|
+| How the app knows that the monthly amount was really saved | It asks once a month, on a day the owner chooses: "Did you save ₹12,500 for the car?" The answer is yes, another amount, or not this month. The forecast follows what really happened |
+| Loan EMIs | Count by themselves on the due date. A failed or an extra payment is corrected by hand |
+| Extra money on a loan | The EMI stays the same and the loan ends sooner |
+| Who gets the money that a finished goal or loan frees | Always the highest goal on the list that is not reached yet, not the one below the finished one |
+| What is entered for a saving goal | Either the monthly amount, and the app shows the date, or the wished date, and the app shows the monthly amount it needs. Chosen for each goal |
+| Link with Money | Now, in Step 5, not in the last step. A loan can be filled in from an EMI that Money already has, and Goals shows what is left of the salary after EMIs and savings. Nothing is typed twice |
+| Where saved money is kept | Chosen for each goal. **In the same bank account:** the available balance stays, and Money shows how much of it is set aside for goals. **Somewhere else**, such as a fixed deposit: the available balance goes down with an entry "Saved for Car", which is not spending and is not in money out |
 
 ## 5. Reproducing the chosen design
 

@@ -3,8 +3,8 @@
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `cb2f2c4`. Commits after it change only these records and the pictures
-**Latest owner request (31 Dec 2026):** the chart in Money gets **two columns instead of three: money in, green, and money out, one column made of debit, blue, with the credit card, red, on top**, so that it shows whether more was spent than came in, growing with every entry. To be written into all the documents, so that it is never forgotten. Before that, on the same day: "remaining everything is perfect" about the three corrections to Step 4. Answers in `docs/DECISIONS.md` section 4g, plan in `docs/superpowers/plans/2026-12-31-step-4-corrections.md`. Step 4 is not accepted yet, no explicit yes was given.
-**Last completed action:** the demo of the three corrections to Step 4 was shown on 31 Dec 2026: tablet pictures held both ways, the updated private preview, the test APK and a checklist. The version to test is the test APK from the full run of `2aa9620`. It replaces the one of `958fa80` and also holds the correction to Step 3. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
+**Latest owner request (31 Dec 2026):** "I approve the changes. Go ahead and move to the next step or the next module." This accepts Step 4 with its corrections and the chart with two columns, and opens Step 5, Goals
+**Last completed action:** the acceptance of Step 4 was recorded. The accepted Step 4 is the app of `cb2f2c4`. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction
 
 ## Where each step stands
 
@@ -14,14 +14,15 @@
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
-| 4 Expense | Yes, with the three corrections and the chart with two columns | See the results below | Yes, twice, the second time with the corrections. The chart with two columns not yet | No. The owner tried the corrections: "remaining everything is perfect" |
-| 5 to 7 | No | No | No | No |
+| 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
+| 5 Goals | No, being planned | No | No | No |
+| 6 and 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
 ## Approval boundary
 
-The correction to Step 3 and Step 4 are the only authorized scope, planning and building. Not authorized: Step 5 or later, a public release, merging or force-pushing. This work may be committed and pushed to this branch without asking each time. That permission ends with Step 4.
+Step 5, Goals, is the only authorized scope, planning and building. Not authorized: Step 6 or later, a public release, merging or force-pushing. The work of Step 5 may be committed and pushed to this branch without asking each time. That permission ends with Step 5
 
 ## Local only, not in Git
 
@@ -53,6 +54,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `cb2f2c4`, the chart with two columns | `flutter analyze` and all 1,146 tests here. New: the credit card on top of debit, both by the same measure as money in, their sum equal to money out above the list, no card bill counted twice, a month that turns from more in to more out while entries are made, money that came back, a very small part that can still be seen | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size, no outside requests | Pass |
+| Same as the line above for `cb2f2c4` | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 and with the one for Money | Pass |
 | `1e90129`, the green column | `flutter analyze` and all 1,144 tests here. New: the three columns by the same measure and in their order, the numbers below them, a column that grows with an income, a chart with income only, contrast of the three colours on every ground. The colours were also checked for eyes that do not see red and green | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size, no outside requests | Pass |
 | Same | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 and with the one for Money | Pass |
@@ -129,12 +131,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 4 with the corrections and the chart with two columns? Only an explicit yes opens Step 5.
+1. None for Goals. The answers are in `docs/DECISIONS.md` section 4h
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Read the result of GitHub's run of `cb2f2c4`. Then show the chart with two columns, ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
+**Write the plan of Step 5 from the answers in `docs/DECISIONS.md` section 4h, then build it with tests first. Show it and stop. Do not start Step 6, Food, before the owner accepts Step 5.**
 
 ## Text to paste into a new session
 
