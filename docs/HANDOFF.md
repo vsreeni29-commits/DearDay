@@ -1,9 +1,9 @@
 # Handoff snapshot
 
-**Date:** 30 December 2026
+**Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `8566470`
-**Latest owner request:** accepted Step 2 on 30 Dec 2026 and asked to go on to Step 3, Reflections. Their first answers are in `docs/DECISIONS.md` section 4d.
+**Latest owner request (31 Dec 2026):** accepted Step 3 with one correction: accidental touches of the hand must not move the cursor while the text pen writes. Then go on to Step 4, Expense. Their answers are in `docs/DECISIONS.md` sections 4e and 4f.
 **Last completed action:** Step 3 is built and its demo was shown on 30 Dec 2026: tablet pictures held both ways, the private preview, the test APK and a checklist. The version to test is the test APK and Windows app from the full run of `8566470`. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
 ## Where each step stands
@@ -13,14 +13,15 @@
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
-| 3 Reflections | Yes | Automated, all pass | Yes | **No, waiting for the owner** |
-| 4 to 7 | No | No | No | No |
+| 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction that is being made |
+| 4 Expense | No | No | No | No |
+| 5 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
 ## Approval boundary
 
-Step 3 is the only authorized scope, planning and building. Not authorized: Step 4 or later, a public release, merging or force-pushing. Step 3 work may be committed and pushed to this branch without asking each time. That permission ends with Step 3.
+The correction to Step 3 and Step 4 are the only authorized scope, planning and building. Not authorized: Step 5 or later, a public release, merging or force-pushing. This work may be committed and pushed to this branch without asking each time. That permission ends with Step 4.
 
 ## Local only, not in Git
 
@@ -102,9 +103,13 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 3, Reflections, or what should change? Asked with the demo on 30 Dec 2026.
+1. More choices for Step 4 will be asked in short multiple-choice questions before it is planned.
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Wait for the owner's answer on Step 3. Until then only correct what they find in it, with a test for each fault. Do not start Step 4 before the owner accepts Step 3.**
+**Finish the correction to Step 3 by section 4e: first a test that fails, then the change, then all checks and a new test APK. After that ask what is still open for Step 4, write its plan in `docs/superpowers/plans/` and build it up to its demo. Do not start Step 5 before the owner accepts Step 4.**
+
+## Text to paste into a new session
+
+`Resume Dear Day. Repository vsreeni29-commits/DearDay, branch claude/lucid-tesla-jgy7la, latest revision. Read CLAUDE.md and follow its resume procedure.`

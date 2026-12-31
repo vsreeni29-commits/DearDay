@@ -19,10 +19,10 @@ Records can be out of date. Compare them with Git and the files before acting. A
 ## Approval gates
 
 - One step at a time. Only the owner's explicit acceptance of a step opens the next one. Never infer acceptance from silence, a reset, "continue", a demo or passing checks.
-- The plan, D1 to D8, Step 0 and Step 1 are approved. Do not ask for them again.
+- The plan, D1 to D8 and Steps 0 to 3 are approved. Do not ask for them again.
 - Ask before committing or pushing, before any release, and before anything destructive. Never force-push, merge, reset, stash or wipe the owner's work.
 - Do not guess. Ask short multiple-choice questions, only for real gaps.
-- When earlier context was summarized or a new session starts, tell the owner, say what is missing or uncertain, and give them the resume text to paste.
+- When earlier context was summarized or a new session starts, tell the owner, say what is missing or uncertain, and give them the resume text to paste. It is kept at the end of the handoff.
 
 ## Building rules
 
@@ -50,7 +50,7 @@ More commands are in the handoff.
 
 ## Keeping the records fresh
 
-Refresh the relevant records after every significant decision, correction, code change, test, demo or blocker, and before a planned pause or compaction. Do not wait for a context warning. Update entries in place.
+The owner asked twice for this: the latest change always goes into the documents, so nothing is lost when a conversation is shortened. Refresh the relevant records after every significant decision, correction, code change, test, demo or blocker, and before a planned pause or compaction. Do not wait for a context warning. Update entries in place.
 
 **"Checkpoint Dear Day"**: check for interrupted operations before retrying them. Refresh the records. Review the diff, unrelated staged changes and outgoing commits. Ask once before committing and pushing unless that is already authorized, and publish only the reviewed files on the confirmed branch. Verify the remote commit and read the records back. Check that the state can be rebuilt from the saved files and Git alone. Then stop.
 
