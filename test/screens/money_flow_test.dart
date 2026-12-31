@@ -370,43 +370,94 @@ void main() {
     Entry income(String id, int rupees, {int month = 12, int day = 1}) =>
         Entry(id: id, day: Day.ymd(2026, month, day), kind: Kind.income, amount: rupees * 100, category: salaryCategory, title: 'Salary');
 
-    testWidgets('shows money in, debit and credit card side by side, all by the same measure', (tester) async {
+    testWidgets('has two columns, money in and money out, with the credit card on top of debit', (tester) async {
       final app = await open(
         tester,
         prepare: (s) async {
           await s.save(income('pay', 8000));
           await s.save(income('before', 4000, month: 11));
-          await s.save(spent('books', 'Books', 2000, day: 22));
+          await s.save(spent('books', 'Books', 3000, day: 22));
           await s.save(spent('shoes', 'Shoes', 1000, side: Side.card, day: 21));
+          await s.save(Entry(id: 'bill', day: Day.ymd(2026, 12, 5), kind: Kind.bill, amount: 90000, category: billCategory));
         },
       );
       final whole = high('bar-in', 12);
       expect(whole, greaterThan(100));
-      expect(high('bar-debit', 12), closeTo(whole / 4, .5));
-      expect(high('bar-card', 12), closeTo(whole / 8, .5));
-      expect(high('bar-in', 11), closeTo(whole / 2, .5));
-      expect((high('bar-debit', 11), high('bar-card', 11)), (0, 0));
-      double left(String bar) => tester.getTopLeft(find.byKey(ValueKey('$bar-${Day.ymd(2026, 12, 1).number}'))).dx;
-      expect(left('bar-in') < left('bar-debit') && left('bar-debit') < left('bar-card'), isTrue);
-      expect(find.text('Money in and out'), findsOneWidget);
-      expect((textOf('chart-in'), textOf('chart-debit'), textOf('chart-card')), ('Money in ₹8,000', 'Debit ₹2,000', 'Credit card ₹1,000'));
-      expect(find.bySemanticsLabel('December 2026: money in ₹8,000, debit ₹2,000, credit card ₹1,000'), findsOneWidget);
+      expect(high('bar-out', 12), closeTo(whole / 2, .5), reason: 'the card bill is not added again');
+      expect(high('bar-debit', 12) / high('bar-card', 12), closeTo(3, .01));
+      expect((high('bar-in', 11), high('bar-out', 11)), (whole / 2, 0));
+      Rect at(String bar) => tester.getRect(find.byKey(ValueKey('$bar-${Day.ymd(2026, 12, 1).number}')));
+      expect(
+        (at('bar-card').top, at('bar-debit').bottom),
+        (at('bar-out').top, at('bar-in').bottom),
+        reason: 'red above blue, on one ground',
+      );
+      expect(at('bar-debit').top - at('bar-card').bottom, 2);
+      expect((at('bar-card').left, at('bar-card').width), (at('bar-debit').left, at('bar-in').width));
+      expect(at('bar-in').right, lessThan(at('bar-out').left));
+
+      expect((textOf('chart-in'), textOf('chart-out')), ('Money in ₹8,000', 'Money out ₹4,000'));
+      expect((textOf('chart-debit'), textOf('chart-card')), ('Debit ₹3,000', 'Credit card ₹1,000'));
+      expect(textOf('chart-out'), textOf('sum-out'), reason: 'the same number as above the list');
+      expect(textOf('chart-more'), 'December: ₹4,000 more came in than went out');
+      expect(textOf('chart-bill'), 'Debit is without the card bill of ₹900, because its purchases are counted already.');
+      expect(find.bySemanticsLabel('December 2026: money in ₹8,000, money out ₹4,000, debit ₹3,000, credit card ₹1,000'), findsOneWidget);
       await app.tap('use-${Day.ymd(2026, 11, 1).number}');
-      expect((textOf('chart-in'), textOf('chart-debit')), ('Money in ₹4,000', 'Debit ₹0'), reason: 'pressing a month shows its numbers');
+      expect((textOf('chart-in'), textOf('chart-out')), ('Money in ₹4,000', 'Money out ₹0'), reason: 'pressing a month shows its numbers');
+      expect(textOf('chart-more'), 'November: ₹4,000 more came in than went out');
     });
 
-    testWidgets('grows with an income that is entered', (tester) async {
-      final app = await open(tester, prepare: (s) => s.save(spent('books', 'Books', 2000, day: 22)));
-      expect((textOf('chart-in'), high('bar-in', 12)), ('Money in ₹0', 0));
-      await sentence(app, 'cash in 4000 from freelance work');
+    testWidgets('shows at once when more goes out than came in', (tester) async {
+      final app = await open(tester, prepare: (s) => s.save(income('pay', 3000)));
+      expect((textOf('chart-more'), high('bar-out', 12)), ('December: ₹3,000 more came in than went out', 0));
+      await sentence(app, '2000 for books by debit card');
       await app.tapText('Save');
-      expect(textOf('chart-in'), 'Money in ₹4,000');
-      expect(high('bar-in', 12), closeTo(high('bar-debit', 12) * 2, .5));
+      expect(textOf('chart-more'), 'December: ₹1,000 more came in than went out');
+      expect(high('bar-out', 12) / high('bar-in', 12), closeTo(2 / 3, .01));
+      await sentence(app, '1000 for shoes by credit card');
+      await app.tapText('Save');
+      expect(textOf('chart-more'), 'December: as much came in as went out');
+      await sentence(app, '3000 for medicine by credit card');
+      await app.tapText('Save');
+      expect(textOf('chart-more'), 'December: ₹3,000 more went out than came in');
+      expect(high('bar-in', 12) / high('bar-out', 12), closeTo(1 / 2, .01));
+      expect(high('bar-card', 12) / high('bar-debit', 12), closeTo(2, .01));
     });
 
-    testWidgets('is there as soon as something came in, also before anything was spent', (tester) async {
-      await open(tester, prepare: (s) => s.save(income('pay', 8000)));
-      expect(textOf('chart-in'), 'Money in ₹8,000');
+    testWidgets('what came back is money in and does not shrink what went out', (tester) async {
+      await open(
+        tester,
+        prepare: (s) async {
+          await s.save(spent('shoes', 'Shoes', 1000, side: Side.card, day: 21));
+          await s.save(spent('books', 'Books', 200, day: 21));
+          await s.save(
+            Entry(
+              id: 'back',
+              day: Day.ymd(2026, 12, 22),
+              kind: Kind.refund,
+              amount: 40000,
+              side: Side.card,
+              category: 'shopping',
+              title: 'Shoes',
+            ),
+          );
+        },
+      );
+      expect((textOf('chart-in'), textOf('chart-out')), ('Money in ₹400', 'Money out ₹1,200'));
+      expect((textOf('sum-in'), textOf('sum-out')), ('Money in ₹400', 'Money out ₹1,200'));
+      expect(find.textContaining('83% of December went on the credit card'), findsOneWidget, reason: 'the share that the column shows');
+    });
+
+    testWidgets('a very small part can still be seen', (tester) async {
+      await open(
+        tester,
+        prepare: (s) async {
+          await s.save(income('pay', 90000));
+          await s.save(spent('books', 'Books', 40000, day: 22));
+          await s.save(spent('tea', 'Tea', 10, side: Side.card, day: 21));
+        },
+      );
+      expect(high('bar-card', 12), greaterThanOrEqualTo(3));
     });
 
     test('its three colours stand out from every ground', () {

@@ -119,7 +119,7 @@ Phone: tabs along the bottom. Tablet and Windows: tabs down the side, with more 
 - Voice uses the device's own speech recognition. On some devices that service may send audio to its maker (such as Google) unless the offline language pack is installed. The app requests offline recognition where available.
 - Salary is logged automatically on the payday, which can be edited. EMIs, rent and subscriptions are logged automatically on their due dates. The app cannot see the bank, so a failed payment has to be corrected by hand.
 - Search, and filter by date, amount range, category and debit or credit.
-- Debit versus credit usage by month, to support the goal of living on the debit side only.
+- Debit versus credit usage by month, to support the goal of living on the debit side only. Changed by the owner on 31 December 2026: one chart with two columns for every month, money in (green) and money out (debit in blue, with the credit card in red on top), so that it is seen at once whether more was spent than came in.
 
 ### Module 5: Goal seeker
 

@@ -167,7 +167,7 @@ Map<String, Closing> closingsOf(Accounts accounts, List<Entry> entries, Day toda
 /// How much was used, usually in one month.
 @immutable
 class Use {
-  const Use({this.bank = 0, this.bills = 0, this.credit = 0, this.income = 0, this.back = 0});
+  const Use({this.bank = 0, this.bills = 0, this.credit = 0, this.income = 0, this.back = 0, this.backToCard = 0});
 
   factory Use.of(Iterable<Entry> entries) => entries.fold(const Use(), (u, e) => u.and(e));
 
@@ -184,6 +184,9 @@ class Use {
   /// What came back, to the bank or the card. [bank] and [credit] are without it.
   final int back;
 
+  /// The part of [back] that went to the card.
+  final int backToCard;
+
   /// Everything that left the bank, card bills included.
   int get debit => bank + bills;
 
@@ -193,7 +196,11 @@ class Use {
   int get moneyIn => income + back;
 
   /// Everything that was bought, also what came back later.
-  int get moneyOut => all + back;
+  int get moneyOut => outByDebit + outByCard;
+
+  /// The two parts of [moneyOut].
+  int get outByDebit => bank + back - backToCard;
+  int get outByCard => credit + backToCard;
 
   Use and(Entry e) {
     final spent = switch (e.kind) {
@@ -207,6 +214,7 @@ class Use {
       bills: bills + (e.kind == Kind.bill ? e.amount : 0),
       income: income + (e.kind == Kind.income ? e.amount : 0),
       back: back + (e.kind == Kind.refund ? e.amount : 0),
+      backToCard: backToCard + (e.kind == Kind.refund && e.onCard ? e.amount : 0),
     );
   }
 }

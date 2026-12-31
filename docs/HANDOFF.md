@@ -2,8 +2,8 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `1e90129`. Commits after it change only these records
-**Latest owner request (31 Dec 2026):** after testing the three corrections to Step 4: "remaining everything is perfect", and one addition, a green column in the chart for the money that came in each month, beside debit and credit card. Their message ended in the middle of a sentence, after "it's basically an overall chart. So". Answers in `docs/DECISIONS.md` section 4g, plan in `docs/superpowers/plans/2026-12-31-step-4-corrections.md`. Step 4 is not accepted yet, no explicit yes was given.
+**Inspected source revision:** the commit after `332f03b`, which gives the chart two columns. The commits before it are fully checked up to `2aa9620`
+**Latest owner request (31 Dec 2026):** the chart in Money gets **two columns instead of three: money in, green, and money out, one column made of debit, blue, with the credit card, red, on top**, so that it shows whether more was spent than came in, growing with every entry. To be written into all the documents, so that it is never forgotten. Before that, on the same day: "remaining everything is perfect" about the three corrections to Step 4. Answers in `docs/DECISIONS.md` section 4g, plan in `docs/superpowers/plans/2026-12-31-step-4-corrections.md`. Step 4 is not accepted yet, no explicit yes was given.
 **Last completed action:** the demo of the three corrections to Step 4 was shown on 31 Dec 2026: tablet pictures held both ways, the updated private preview, the test APK and a checklist. The version to test is the test APK from the full run of `2aa9620`. It replaces the one of `958fa80` and also holds the correction to Step 3. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
 ## Where each step stands
@@ -14,7 +14,7 @@
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
-| 4 Expense | Yes, with the three corrections | Automated, all pass | Yes, twice, the second time with the corrections | No. Waiting for the owner's test of the corrections |
+| 4 Expense | Yes, with the three corrections and the chart with two columns | See the results below | Yes, twice, the second time with the corrections. The chart with two columns not yet | No. The owner tried the corrections: "remaining everything is perfect" |
 | 5 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -126,12 +126,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 4 with the corrections? Only an explicit yes opens Step 5.
+1. Does the owner accept Step 4 with the corrections and the chart with two columns? Only an explicit yes opens Step 5.
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Read the result of GitHub's run of `1e90129`. Then show the green column, ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
+**Finish the chart with two columns: whole suite, push, GitHub's run, private preview. Then show it, ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
 
 ## Text to paste into a new session
 

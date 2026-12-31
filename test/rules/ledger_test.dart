@@ -142,6 +142,18 @@ void main() {
   });
 
   group('How much was used', () {
+    test('what went out is made of debit and credit card, each purchase once and no bill', () {
+      final u = Use.of([
+        entry(jan, Kind.spent, 3000),
+        entry(jan, Kind.spent, 1000, side: Side.card),
+        entry(jan, Kind.bill, 900),
+        entry(jan, Kind.refund, 200),
+        entry(jan, Kind.refund, 100, side: Side.card),
+        entry(jan, Kind.income, 9000),
+      ]);
+      expect((u.outByDebit, u.outByCard, u.moneyOut), (300000, 100000, 400000), reason: 'what came back is money in');
+      expect(u.moneyIn - u.moneyOut, 930000 - 400000);
+    });
     test("the owner's rule: a purchase by card, and its bill the month after", () {
       final january = Use.of([entry(jan, Kind.spent, 1000, side: Side.card), entry(jan, Kind.spent, 300)]);
       expect((january.debit, january.credit, january.all), (30000, 100000, 130000));

@@ -30,6 +30,7 @@ Records can be out of date. Compare them with Git and the files before acting. A
 - For each step show tablet screenshots held both ways, a private preview with sample data, a test APK and a device checklist. Say what was tested automatically and what only the owner can test: stylus feel, speech, reminders, installing, battery.
 - Keep calculation rules free of screens and database code. Modules use small interfaces and never read each other's tables. Records have permanent IDs and edit times. Database migrations are versioned and tested.
 - Money is in whole paise. Text is English.
+- The chart in Money has two columns for every month: money in (green) and money out (debit in blue, with the credit card in red on top). The owner chose this on 31 December 2026. Details in `docs/DECISIONS.md` section 4g.
 - System text scaling, touch targets of at least 48 dp, WCAG AA contrast in every theme.
 - Everything stays on the device. No account, server, cloud sync or paid service. Flag anything that could send personal data before enabling it.
 - No polling, permanent background service, location tracking or endless animation.
