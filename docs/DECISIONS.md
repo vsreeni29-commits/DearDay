@@ -171,6 +171,15 @@ The owner tested Goals on the tablet and found "some huge gaps in it". Step 5 is
 | Priority | The order of the list, changed by sliding. The highest goal gets its money first |
 | When spending goes up | The month and year of the goals move later by themselves, following what is logged in Money |
 
+The details, asked as multiple-choice questions on the same day:
+
+| Question | Owner's answer |
+|---|---|
+| How the spending besides recurring payments is worked out | The average of the last three full months. If the running month is already higher than that, the running month counts, so the dates move at once. Until there is one full month, the owner enters a rough amount |
+| Whether the bank balance of today counts | The owner says how much of it. When a goal is added, the app shows what is available, and the owner chooses how much of it goes to this goal. The rest is not touched |
+| How saving in an RD is entered in Money | The app asks once a month whether it was saved, as before, and enters it after the yes. It does not enter itself |
+| What a lump sum does to a loan | The EMI stays the same and the loan ends sooner |
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:

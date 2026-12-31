@@ -138,12 +138,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Details of the corrections to Step 5 that the request leaves open. They are asked as multiple-choice questions, and the answers go into `docs/DECISIONS.md` section 4i
+1. None for the corrections to Step 5. The owner answered the open details on 31 December 2026, see `docs/DECISIONS.md` section 4i
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Settle the open details with the owner, then build the corrections to Step 5 from `docs/DECISIONS.md` section 4i, tests first, and show the demo again. The owner's explicit acceptance is needed. Do not start Step 6, Food, before it.**
+**Build the corrections to Step 5 from `docs/DECISIONS.md` section 4i, tests first, and show the demo again. The owner's explicit acceptance is needed. Do not start Step 6, Food, before it.**
 
 ## Text to paste into a new session
 
