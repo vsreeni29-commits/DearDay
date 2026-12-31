@@ -2,9 +2,9 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `f8cc04b` and the commit after it, which changes only the emulator check and these records
+**Inspected source revision:** `958fa80`. Commits after it change only these records
 **Latest owner request (31 Dec 2026):** accepted Step 3 with one correction: accidental touches of the hand must not move the cursor while the text pen writes. Then go on to Step 4, Expense. Their answers are in `docs/DECISIONS.md` sections 4e and 4f.
-**Last completed action:** the correction to Step 3 passed every check on GitHub (`4b85939`). Step 4 is built: storage, the Money page, its forms, what repeats, the card bill and speech. The private preview holds it. Being done now: the last emulator run, then the demo. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
+**Last completed action:** the demo of Step 4 was shown on 31 Dec 2026: tablet pictures held both ways, the private preview, the test APK and a checklist. The version to test is the test APK from the full run of `958fa80`. It also holds the correction to Step 3. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
 ## Where each step stands
 
@@ -14,7 +14,7 @@
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
-| 4 Expense | Yes | Here all pass, on GitHub not finished | No | No |
+| 4 Expense | Yes | Automated, all pass | Yes | No, waiting for the owner |
 | 5 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -51,6 +51,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `958fa80`, same app code as `f8cc04b` | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 and with the one for Money | Pass |
 | `08bfbd1`, the correction to Step 3 | `flutter analyze` and all 647 tests here. New: a hand that taps, rests, presses long or slides between the words, at three tablet sizes and up to 12 seconds after the pen, two quick taps, a pen right below the cursor, moving the page after writing, a space behind the last word | Pass. 13 of the new tests failed before the change |
 | Same | GitHub, full run: tests, Windows, APK, tablet emulator held both ways with a hand touching the page while the pen is with the keyboard | The app did it right both ways: the next word went behind the first, and two quick taps moved to a lower line. The check itself called that wrong, because it did not expect the empty lines below. The check is corrected and runs again with the next push |
 | `4b85939`, the correction to Step 3 with the corrected check | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with a hand beside the pen | Pass |
@@ -118,11 +119,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
+1. Does the owner accept Step 4? Only an explicit yes opens Step 5.
+2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Read the GitHub result of Step 4's emulator checks and correct what they find. Then update the private preview, and show the demo of Step 4: tablet pictures held both ways, the preview, the test APK (it also holds the correction to Step 3) and a checklist. Ask for acceptance and stop. Do not start Step 5 before the owner accepts Step 4.**
+**Wait for the owner's test of Step 4. Correct what they report within Step 4, with a test for each reported bug. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
 
 ## Text to paste into a new session
 

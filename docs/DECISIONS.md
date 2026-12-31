@@ -159,7 +159,7 @@ Sources, best first:
 
 Questions 2 and 3, about handwriting on the writing pages, are answered in section 4d.
 
-**Later steps:** salary and due-date timing cases (Step 4), and the choice of on-device food photo model from measured results (Step 6).
+**Later steps:** the choice of on-device food photo model from measured results (Step 6).
 
 ## 7. Choices made while building Step 1
 
