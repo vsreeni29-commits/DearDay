@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:flutter/foundation.dart';
 
 const minutesInDay = 1440;
@@ -61,6 +63,15 @@ class Day implements Comparable<Day> {
   int get hashCode => number.hashCode;
   @override
   String toString() => shortLabel;
+}
+
+/// Months counted from the year 0, so they can be compared and added.
+int monthOf(Day day) => day.year * 12 + day.month - 1;
+
+/// Day 31 of a shorter month is its last day.
+Day dayIn(int month, int dayOfMonth) {
+  final first = Day.ymd(month ~/ 12, month % 12 + 1, 1), length = first.monthsLater(1).number - first.number;
+  return first.add(min(dayOfMonth, length) - 1);
 }
 
 enum DayPart {

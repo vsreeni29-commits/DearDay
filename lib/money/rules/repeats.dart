@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:flutter/foundation.dart';
 
 import '../../core/day_time.dart';
@@ -7,14 +5,7 @@ import '../../core/reminders.dart';
 import 'ledger.dart';
 import 'money.dart';
 
-/// Months counted from the year 0, so they can be compared and added.
-int monthOf(Day day) => day.year * 12 + day.month - 1;
-
-/// Day 31 of a shorter month is its last day.
-Day dayIn(int month, int dayOfMonth) {
-  final first = Day.ymd(month ~/ 12, month % 12 + 1, 1), length = first.monthsLater(1).number - first.number;
-  return first.add(min(dayOfMonth, length) - 1);
-}
+export '../../core/day_time.dart' show dayIn, monthOf;
 
 /// Something that comes again, such as a salary, an EMI or a subscription.
 @immutable
