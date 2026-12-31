@@ -154,6 +154,23 @@ The owner tested Step 4 on the tablet: "remaining of things are fine", with one 
 | Link with Money | Now, in Step 5, not in the last step. A loan can be filled in from an EMI that Money already has, and Goals shows what is left of the salary after EMIs and savings. Nothing is typed twice |
 | Where saved money is kept | Chosen for each goal. **In the same bank account:** the available balance stays, and Money shows how much of it is set aside for goals. **Somewhere else**, such as a fixed deposit: the available balance goes down with an entry "Saved for Car", which is not spending and is not in money out |
 
+## 4i. Corrections to Step 5 after the owner's test (2026-12-31, owner request)
+
+The owner tested Goals on the tablet and found "some huge gaps in it". Step 5 is **not accepted**. Where this section and 4h differ, this one counts. The owner asked for it to be in all the documents, so that it is never forgotten.
+
+**The purpose, in the owner's sense:** the owner does not know how much to save. The owner says what is wanted and by which month and year. The app says how much has to be saved each month, from the money that is really left, and keeps that true as life goes on.
+
+| Topic | What the owner asked for |
+|---|---|
+| Recurring payments of Money in Goals | Every recurring payment that Money already has is offered in a list in Goals and can be tagged as the EMI of a loan or as the payment for a goal. Nothing is typed twice. Cause of the gap: the loan form only offered payments of the category "EMI and loans" |
+| A loan, first question | "If I pay the EMIs alone, when is this loan closed?" The app answers this first, from what is owed and the tagged EMI |
+| A loan, second question | "By which month and year do I want it closed?" The app says how much extra that needs, on top of the EMI |
+| Ways to pay the extra | Every month to the loan. Or into a separate RD or FD that is paid to the loan once a year. Or into an RD until the chosen month, which then closes the loan |
+| A saving goal | The app asks by which month and year it should be reached. No day is needed. It answers with the amount to save each month. Simpler than a loan, otherwise the same |
+| What the amount is based on | What is left each month: what comes in, less EMIs, less all other recurring payments, less what is really spent besides. That last part, with the credit card in it, changes from month to month and is not known ahead |
+| Priority | The order of the list, changed by sliding. The highest goal gets its money first |
+| When spending goes up | The month and year of the goals move later by themselves, following what is logged in Money |
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:

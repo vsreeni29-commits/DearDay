@@ -129,6 +129,11 @@ Phone: tabs along the bottom. Tablet and Windows: tabs down the side, with more 
 - Example: a 15,000 EMI ends in December 2028. A 6,00,000 car goal at 12,500 a month from January 2027 would finish in December 2030. With the freed 15,000 added from January 2029, it finishes in **November 2029**.
 - Forecasts are calculated month by month and are exact for the numbers entered. A bank's own figures can differ slightly because of its rounding, day counting or charges.
 - Savings are assumed to earn no interest unless a rate is entered.
+- Changed by the owner on 31 December 2026, after testing Step 5. The owner says what is wanted and by which month and year, and the app says how much to save each month:
+  - Every recurring payment in Money is offered in Goals and can be tagged as the EMI of a loan or as the payment for a goal.
+  - A loan first shows when it is closed by its EMIs alone, then how much extra closes it by the month the owner chooses. The extra is paid every month, or saved in an RD or FD and paid once a year, or saved in an RD until that month.
+  - The amounts come from what is really left: what comes in, less EMIs, other recurring payments and what is really spent besides. The highest goal gets its money first.
+  - When more is spent, the dates move later by themselves.
 
 ### Module 6: Food log
 
@@ -157,7 +162,7 @@ Facts checked on 29 December 2026 by opening the actual data:
 | Time to Activity | Send a PERT plan to the day's calendar |
 | Activity to Reflections | Write a reflection for an activity's time range |
 | Activity to Food | Open the food log from a meal activity |
-| Expense to Goals | Salary, EMIs and real spending feed the forecast |
+| Expense to Goals | Salary, every recurring payment, EMIs and real spending feed the forecast and move its dates |
 
 ## 5. How each module gets approved
 

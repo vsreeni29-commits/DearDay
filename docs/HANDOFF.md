@@ -3,8 +3,8 @@
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `4a02092`. Commits after it change only these records and the pictures
-**Latest owner request (31 Dec 2026):** "I approve the changes. Go ahead and move to the next step or the next module." This accepts Step 4 with its corrections and the chart with two columns, and opens Step 5, Goals
-**Last completed action:** Step 5, Goals, is built, passed every check here and on GitHub, and its demo was sent to the owner on 31 December 2026. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
+**Latest owner request (31 Dec 2026):** after testing Step 5 on the tablet: "there are some huge gaps in it". Goals has to work from the recurring payments and the real spending in Money, ask by which month and year something is wanted, and say how much to save each month for it. The whole request is in `docs/DECISIONS.md` section 4i. Step 5 is not accepted
+**Last completed action:** The owner's corrections to Step 5 are written into the records. Nothing of them is built yet. The first version of Step 5 is `4a02092`, it passed every check and the owner tested it. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
 
 ## Where each step stands
 
@@ -15,7 +15,7 @@
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
-| 5 Goals | Yes | Automated, all pass | Yes | No, waiting for the owner |
+| 5 Goals | First version yes, the corrections in section 4i not yet | First version: automated, all pass | First version, once | **No.** The owner tested it on 31 Dec 2026 and asked for corrections |
 | 6 and 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -138,12 +138,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 5, Goals? The answers it was built from are in `docs/DECISIONS.md` section 4h, my own choices in section 7e
+1. Details of the corrections to Step 5 that the request leaves open. They are asked as multiple-choice questions, and the answers go into `docs/DECISIONS.md` section 4i
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Wait for the owner's answer to the demo of Step 5. Make the corrections the owner asks for. The owner's explicit acceptance is needed. Do not start Step 6, Food, before it.**
+**Settle the open details with the owner, then build the corrections to Step 5 from `docs/DECISIONS.md` section 4i, tests first, and show the demo again. The owner's explicit acceptance is needed. Do not start Step 6, Food, before it.**
 
 ## Text to paste into a new session
 
