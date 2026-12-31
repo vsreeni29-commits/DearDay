@@ -175,6 +175,57 @@ class Strokes extends Table with Record {
   BlobColumn get points => blob()();
 }
 
+/// One thing that happened to the money. Balances are not kept anywhere, they are always added up from these.
+@DataClassName('MoneyRow')
+@TableIndex(name: 'money_entries_day', columns: {#day})
+class MoneyEntries extends Table with Record {
+  /// The calendar date.
+  IntColumn get day => integer()();
+  IntColumn get minute => integer().nullable()();
+
+  /// The names in `lib/money/rules/ledger.dart`.
+  TextColumn get kind => text()();
+  TextColumn get side => text()();
+
+  /// In paise, never below zero.
+  IntColumn get amount => integer()();
+  TextColumn get category => text()();
+  TextColumn get title => text()();
+
+  /// The repeat that entered it, which may be gone by now.
+  TextColumn get repeat => text().nullable()();
+}
+
+/// A salary, an EMI, a subscription.
+@DataClassName('MoneyRepeatRow')
+class MoneyRepeats extends Table with Record {
+  TextColumn get title => text()();
+  TextColumn get category => text()();
+  TextColumn get kind => text()();
+  TextColumn get side => text()();
+  IntColumn get amount => integer()();
+  IntColumn get dayOfMonth => integer()();
+
+  /// Every how many months, counted from [month].
+  IntColumn get every => integer()();
+  IntColumn get month => integer()();
+  IntColumn get since => integer()();
+  IntColumn get until => integer().nullable()();
+  BoolColumn get varies => boolean()();
+}
+
+/// The months of a repeat that are settled, so nothing can enter itself twice.
+@DataClassName('MoneyDueRow')
+class MoneyDues extends Table with Record {
+  TextColumn get repeatId => text().references(MoneyRepeats, #id, onDelete: KeyAction.cascade)();
+  IntColumn get period => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {repeatId, period},
+  ];
+}
+
 @DataClassName('SettingRow')
 class Settings extends Table {
   TextColumn get key => text()();
@@ -186,13 +237,16 @@ class Settings extends Table {
 }
 
 @DriftDatabase(
-  tables: [Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays, Reflections, Strokes],
+  tables: [
+    Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays, Reflections, Strokes, //
+    MoneyEntries, MoneyRepeats, MoneyDues,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 4;
+  static const version = 5;
 
   @override
   int get schemaVersion => version;
@@ -219,6 +273,14 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(strokes);
         await customStatement('DROP INDEX IF EXISTS strokes_reflection');
         await m.create(strokesReflection);
+      }
+      // Version 5, Step 4: only new tables.
+      if (from < 5) {
+        await m.createTable(moneyEntries);
+        await customStatement('DROP INDEX IF EXISTS money_entries_day');
+        await m.create(moneyEntriesDay);
+        await m.createTable(moneyRepeats);
+        await m.createTable(moneyDues);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

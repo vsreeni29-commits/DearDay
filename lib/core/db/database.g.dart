@@ -6462,6 +6462,1800 @@ class StrokesCompanion extends UpdateCompanion<StrokeRow> {
   }
 }
 
+class $MoneyEntriesTable extends MoneyEntries
+    with TableInfo<$MoneyEntriesTable, MoneyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MoneyEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minuteMeta = const VerificationMeta('minute');
+  @override
+  late final GeneratedColumn<int> minute = GeneratedColumn<int>(
+    'minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sideMeta = const VerificationMeta('side');
+  @override
+  late final GeneratedColumn<String> side = GeneratedColumn<String>(
+    'side',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repeatMeta = const VerificationMeta('repeat');
+  @override
+  late final GeneratedColumn<String> repeat = GeneratedColumn<String>(
+    'repeat',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    day,
+    minute,
+    kind,
+    side,
+    amount,
+    category,
+    title,
+    repeat,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'money_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MoneyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('minute')) {
+      context.handle(
+        _minuteMeta,
+        minute.isAcceptableOrUnknown(data['minute']!, _minuteMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('side')) {
+      context.handle(
+        _sideMeta,
+        side.isAcceptableOrUnknown(data['side']!, _sideMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sideMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('repeat')) {
+      context.handle(
+        _repeatMeta,
+        repeat.isAcceptableOrUnknown(data['repeat']!, _repeatMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MoneyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MoneyRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      minute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minute'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      side: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}side'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      repeat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat'],
+      ),
+    );
+  }
+
+  @override
+  $MoneyEntriesTable createAlias(String alias) {
+    return $MoneyEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class MoneyRow extends DataClass implements Insertable<MoneyRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// The calendar date.
+  final int day;
+  final int? minute;
+
+  /// The names in `lib/money/rules/ledger.dart`.
+  final String kind;
+  final String side;
+
+  /// In paise, never below zero.
+  final int amount;
+  final String category;
+  final String title;
+
+  /// The repeat that entered it, which may be gone by now.
+  final String? repeat;
+  const MoneyRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.day,
+    this.minute,
+    required this.kind,
+    required this.side,
+    required this.amount,
+    required this.category,
+    required this.title,
+    this.repeat,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['day'] = Variable<int>(day);
+    if (!nullToAbsent || minute != null) {
+      map['minute'] = Variable<int>(minute);
+    }
+    map['kind'] = Variable<String>(kind);
+    map['side'] = Variable<String>(side);
+    map['amount'] = Variable<int>(amount);
+    map['category'] = Variable<String>(category);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || repeat != null) {
+      map['repeat'] = Variable<String>(repeat);
+    }
+    return map;
+  }
+
+  MoneyEntriesCompanion toCompanion(bool nullToAbsent) {
+    return MoneyEntriesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      day: Value(day),
+      minute: minute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(minute),
+      kind: Value(kind),
+      side: Value(side),
+      amount: Value(amount),
+      category: Value(category),
+      title: Value(title),
+      repeat: repeat == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeat),
+    );
+  }
+
+  factory MoneyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MoneyRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      day: serializer.fromJson<int>(json['day']),
+      minute: serializer.fromJson<int?>(json['minute']),
+      kind: serializer.fromJson<String>(json['kind']),
+      side: serializer.fromJson<String>(json['side']),
+      amount: serializer.fromJson<int>(json['amount']),
+      category: serializer.fromJson<String>(json['category']),
+      title: serializer.fromJson<String>(json['title']),
+      repeat: serializer.fromJson<String?>(json['repeat']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'day': serializer.toJson<int>(day),
+      'minute': serializer.toJson<int?>(minute),
+      'kind': serializer.toJson<String>(kind),
+      'side': serializer.toJson<String>(side),
+      'amount': serializer.toJson<int>(amount),
+      'category': serializer.toJson<String>(category),
+      'title': serializer.toJson<String>(title),
+      'repeat': serializer.toJson<String?>(repeat),
+    };
+  }
+
+  MoneyRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? day,
+    Value<int?> minute = const Value.absent(),
+    String? kind,
+    String? side,
+    int? amount,
+    String? category,
+    String? title,
+    Value<String?> repeat = const Value.absent(),
+  }) => MoneyRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    day: day ?? this.day,
+    minute: minute.present ? minute.value : this.minute,
+    kind: kind ?? this.kind,
+    side: side ?? this.side,
+    amount: amount ?? this.amount,
+    category: category ?? this.category,
+    title: title ?? this.title,
+    repeat: repeat.present ? repeat.value : this.repeat,
+  );
+  MoneyRow copyWithCompanion(MoneyEntriesCompanion data) {
+    return MoneyRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      day: data.day.present ? data.day.value : this.day,
+      minute: data.minute.present ? data.minute.value : this.minute,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      side: data.side.present ? data.side.value : this.side,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      category: data.category.present ? data.category.value : this.category,
+      title: data.title.present ? data.title.value : this.title,
+      repeat: data.repeat.present ? data.repeat.value : this.repeat,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('minute: $minute, ')
+          ..write('kind: $kind, ')
+          ..write('side: $side, ')
+          ..write('amount: $amount, ')
+          ..write('category: $category, ')
+          ..write('title: $title, ')
+          ..write('repeat: $repeat')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    day,
+    minute,
+    kind,
+    side,
+    amount,
+    category,
+    title,
+    repeat,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoneyRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.day == this.day &&
+          other.minute == this.minute &&
+          other.kind == this.kind &&
+          other.side == this.side &&
+          other.amount == this.amount &&
+          other.category == this.category &&
+          other.title == this.title &&
+          other.repeat == this.repeat);
+}
+
+class MoneyEntriesCompanion extends UpdateCompanion<MoneyRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> day;
+  final Value<int?> minute;
+  final Value<String> kind;
+  final Value<String> side;
+  final Value<int> amount;
+  final Value<String> category;
+  final Value<String> title;
+  final Value<String?> repeat;
+  final Value<int> rowid;
+  const MoneyEntriesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.day = const Value.absent(),
+    this.minute = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.side = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.category = const Value.absent(),
+    this.title = const Value.absent(),
+    this.repeat = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoneyEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int day,
+    this.minute = const Value.absent(),
+    required String kind,
+    required String side,
+    required int amount,
+    required String category,
+    required String title,
+    this.repeat = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       kind = Value(kind),
+       side = Value(side),
+       amount = Value(amount),
+       category = Value(category),
+       title = Value(title);
+  static Insertable<MoneyRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? day,
+    Expression<int>? minute,
+    Expression<String>? kind,
+    Expression<String>? side,
+    Expression<int>? amount,
+    Expression<String>? category,
+    Expression<String>? title,
+    Expression<String>? repeat,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (day != null) 'day': day,
+      if (minute != null) 'minute': minute,
+      if (kind != null) 'kind': kind,
+      if (side != null) 'side': side,
+      if (amount != null) 'amount': amount,
+      if (category != null) 'category': category,
+      if (title != null) 'title': title,
+      if (repeat != null) 'repeat': repeat,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoneyEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? day,
+    Value<int?>? minute,
+    Value<String>? kind,
+    Value<String>? side,
+    Value<int>? amount,
+    Value<String>? category,
+    Value<String>? title,
+    Value<String?>? repeat,
+    Value<int>? rowid,
+  }) {
+    return MoneyEntriesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      day: day ?? this.day,
+      minute: minute ?? this.minute,
+      kind: kind ?? this.kind,
+      side: side ?? this.side,
+      amount: amount ?? this.amount,
+      category: category ?? this.category,
+      title: title ?? this.title,
+      repeat: repeat ?? this.repeat,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (minute.present) {
+      map['minute'] = Variable<int>(minute.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (side.present) {
+      map['side'] = Variable<String>(side.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (repeat.present) {
+      map['repeat'] = Variable<String>(repeat.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('minute: $minute, ')
+          ..write('kind: $kind, ')
+          ..write('side: $side, ')
+          ..write('amount: $amount, ')
+          ..write('category: $category, ')
+          ..write('title: $title, ')
+          ..write('repeat: $repeat, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MoneyRepeatsTable extends MoneyRepeats
+    with TableInfo<$MoneyRepeatsTable, MoneyRepeatRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MoneyRepeatsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sideMeta = const VerificationMeta('side');
+  @override
+  late final GeneratedColumn<String> side = GeneratedColumn<String>(
+    'side',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayOfMonthMeta = const VerificationMeta(
+    'dayOfMonth',
+  );
+  @override
+  late final GeneratedColumn<int> dayOfMonth = GeneratedColumn<int>(
+    'day_of_month',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _everyMeta = const VerificationMeta('every');
+  @override
+  late final GeneratedColumn<int> every = GeneratedColumn<int>(
+    'every',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _monthMeta = const VerificationMeta('month');
+  @override
+  late final GeneratedColumn<int> month = GeneratedColumn<int>(
+    'month',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sinceMeta = const VerificationMeta('since');
+  @override
+  late final GeneratedColumn<int> since = GeneratedColumn<int>(
+    'since',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _untilMeta = const VerificationMeta('until');
+  @override
+  late final GeneratedColumn<int> until = GeneratedColumn<int>(
+    'until',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _variesMeta = const VerificationMeta('varies');
+  @override
+  late final GeneratedColumn<bool> varies = GeneratedColumn<bool>(
+    'varies',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("varies" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    title,
+    category,
+    kind,
+    side,
+    amount,
+    dayOfMonth,
+    every,
+    month,
+    since,
+    until,
+    varies,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'money_repeats';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MoneyRepeatRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('side')) {
+      context.handle(
+        _sideMeta,
+        side.isAcceptableOrUnknown(data['side']!, _sideMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sideMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('day_of_month')) {
+      context.handle(
+        _dayOfMonthMeta,
+        dayOfMonth.isAcceptableOrUnknown(
+          data['day_of_month']!,
+          _dayOfMonthMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dayOfMonthMeta);
+    }
+    if (data.containsKey('every')) {
+      context.handle(
+        _everyMeta,
+        every.isAcceptableOrUnknown(data['every']!, _everyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_everyMeta);
+    }
+    if (data.containsKey('month')) {
+      context.handle(
+        _monthMeta,
+        month.isAcceptableOrUnknown(data['month']!, _monthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_monthMeta);
+    }
+    if (data.containsKey('since')) {
+      context.handle(
+        _sinceMeta,
+        since.isAcceptableOrUnknown(data['since']!, _sinceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sinceMeta);
+    }
+    if (data.containsKey('until')) {
+      context.handle(
+        _untilMeta,
+        until.isAcceptableOrUnknown(data['until']!, _untilMeta),
+      );
+    }
+    if (data.containsKey('varies')) {
+      context.handle(
+        _variesMeta,
+        varies.isAcceptableOrUnknown(data['varies']!, _variesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_variesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MoneyRepeatRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MoneyRepeatRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      side: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}side'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      dayOfMonth: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day_of_month'],
+      )!,
+      every: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}every'],
+      )!,
+      month: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}month'],
+      )!,
+      since: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}since'],
+      )!,
+      until: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}until'],
+      ),
+      varies: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}varies'],
+      )!,
+    );
+  }
+
+  @override
+  $MoneyRepeatsTable createAlias(String alias) {
+    return $MoneyRepeatsTable(attachedDatabase, alias);
+  }
+}
+
+class MoneyRepeatRow extends DataClass implements Insertable<MoneyRepeatRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String title;
+  final String category;
+  final String kind;
+  final String side;
+  final int amount;
+  final int dayOfMonth;
+
+  /// Every how many months, counted from [month].
+  final int every;
+  final int month;
+  final int since;
+  final int? until;
+  final bool varies;
+  const MoneyRepeatRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.title,
+    required this.category,
+    required this.kind,
+    required this.side,
+    required this.amount,
+    required this.dayOfMonth,
+    required this.every,
+    required this.month,
+    required this.since,
+    this.until,
+    required this.varies,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['title'] = Variable<String>(title);
+    map['category'] = Variable<String>(category);
+    map['kind'] = Variable<String>(kind);
+    map['side'] = Variable<String>(side);
+    map['amount'] = Variable<int>(amount);
+    map['day_of_month'] = Variable<int>(dayOfMonth);
+    map['every'] = Variable<int>(every);
+    map['month'] = Variable<int>(month);
+    map['since'] = Variable<int>(since);
+    if (!nullToAbsent || until != null) {
+      map['until'] = Variable<int>(until);
+    }
+    map['varies'] = Variable<bool>(varies);
+    return map;
+  }
+
+  MoneyRepeatsCompanion toCompanion(bool nullToAbsent) {
+    return MoneyRepeatsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      title: Value(title),
+      category: Value(category),
+      kind: Value(kind),
+      side: Value(side),
+      amount: Value(amount),
+      dayOfMonth: Value(dayOfMonth),
+      every: Value(every),
+      month: Value(month),
+      since: Value(since),
+      until: until == null && nullToAbsent
+          ? const Value.absent()
+          : Value(until),
+      varies: Value(varies),
+    );
+  }
+
+  factory MoneyRepeatRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MoneyRepeatRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      title: serializer.fromJson<String>(json['title']),
+      category: serializer.fromJson<String>(json['category']),
+      kind: serializer.fromJson<String>(json['kind']),
+      side: serializer.fromJson<String>(json['side']),
+      amount: serializer.fromJson<int>(json['amount']),
+      dayOfMonth: serializer.fromJson<int>(json['dayOfMonth']),
+      every: serializer.fromJson<int>(json['every']),
+      month: serializer.fromJson<int>(json['month']),
+      since: serializer.fromJson<int>(json['since']),
+      until: serializer.fromJson<int?>(json['until']),
+      varies: serializer.fromJson<bool>(json['varies']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'title': serializer.toJson<String>(title),
+      'category': serializer.toJson<String>(category),
+      'kind': serializer.toJson<String>(kind),
+      'side': serializer.toJson<String>(side),
+      'amount': serializer.toJson<int>(amount),
+      'dayOfMonth': serializer.toJson<int>(dayOfMonth),
+      'every': serializer.toJson<int>(every),
+      'month': serializer.toJson<int>(month),
+      'since': serializer.toJson<int>(since),
+      'until': serializer.toJson<int?>(until),
+      'varies': serializer.toJson<bool>(varies),
+    };
+  }
+
+  MoneyRepeatRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? title,
+    String? category,
+    String? kind,
+    String? side,
+    int? amount,
+    int? dayOfMonth,
+    int? every,
+    int? month,
+    int? since,
+    Value<int?> until = const Value.absent(),
+    bool? varies,
+  }) => MoneyRepeatRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    title: title ?? this.title,
+    category: category ?? this.category,
+    kind: kind ?? this.kind,
+    side: side ?? this.side,
+    amount: amount ?? this.amount,
+    dayOfMonth: dayOfMonth ?? this.dayOfMonth,
+    every: every ?? this.every,
+    month: month ?? this.month,
+    since: since ?? this.since,
+    until: until.present ? until.value : this.until,
+    varies: varies ?? this.varies,
+  );
+  MoneyRepeatRow copyWithCompanion(MoneyRepeatsCompanion data) {
+    return MoneyRepeatRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      title: data.title.present ? data.title.value : this.title,
+      category: data.category.present ? data.category.value : this.category,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      side: data.side.present ? data.side.value : this.side,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      dayOfMonth: data.dayOfMonth.present
+          ? data.dayOfMonth.value
+          : this.dayOfMonth,
+      every: data.every.present ? data.every.value : this.every,
+      month: data.month.present ? data.month.value : this.month,
+      since: data.since.present ? data.since.value : this.since,
+      until: data.until.present ? data.until.value : this.until,
+      varies: data.varies.present ? data.varies.value : this.varies,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyRepeatRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('title: $title, ')
+          ..write('category: $category, ')
+          ..write('kind: $kind, ')
+          ..write('side: $side, ')
+          ..write('amount: $amount, ')
+          ..write('dayOfMonth: $dayOfMonth, ')
+          ..write('every: $every, ')
+          ..write('month: $month, ')
+          ..write('since: $since, ')
+          ..write('until: $until, ')
+          ..write('varies: $varies')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    title,
+    category,
+    kind,
+    side,
+    amount,
+    dayOfMonth,
+    every,
+    month,
+    since,
+    until,
+    varies,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoneyRepeatRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.title == this.title &&
+          other.category == this.category &&
+          other.kind == this.kind &&
+          other.side == this.side &&
+          other.amount == this.amount &&
+          other.dayOfMonth == this.dayOfMonth &&
+          other.every == this.every &&
+          other.month == this.month &&
+          other.since == this.since &&
+          other.until == this.until &&
+          other.varies == this.varies);
+}
+
+class MoneyRepeatsCompanion extends UpdateCompanion<MoneyRepeatRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> title;
+  final Value<String> category;
+  final Value<String> kind;
+  final Value<String> side;
+  final Value<int> amount;
+  final Value<int> dayOfMonth;
+  final Value<int> every;
+  final Value<int> month;
+  final Value<int> since;
+  final Value<int?> until;
+  final Value<bool> varies;
+  final Value<int> rowid;
+  const MoneyRepeatsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.title = const Value.absent(),
+    this.category = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.side = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.dayOfMonth = const Value.absent(),
+    this.every = const Value.absent(),
+    this.month = const Value.absent(),
+    this.since = const Value.absent(),
+    this.until = const Value.absent(),
+    this.varies = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoneyRepeatsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required String title,
+    required String category,
+    required String kind,
+    required String side,
+    required int amount,
+    required int dayOfMonth,
+    required int every,
+    required int month,
+    required int since,
+    this.until = const Value.absent(),
+    required bool varies,
+    this.rowid = const Value.absent(),
+  }) : title = Value(title),
+       category = Value(category),
+       kind = Value(kind),
+       side = Value(side),
+       amount = Value(amount),
+       dayOfMonth = Value(dayOfMonth),
+       every = Value(every),
+       month = Value(month),
+       since = Value(since),
+       varies = Value(varies);
+  static Insertable<MoneyRepeatRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? title,
+    Expression<String>? category,
+    Expression<String>? kind,
+    Expression<String>? side,
+    Expression<int>? amount,
+    Expression<int>? dayOfMonth,
+    Expression<int>? every,
+    Expression<int>? month,
+    Expression<int>? since,
+    Expression<int>? until,
+    Expression<bool>? varies,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (title != null) 'title': title,
+      if (category != null) 'category': category,
+      if (kind != null) 'kind': kind,
+      if (side != null) 'side': side,
+      if (amount != null) 'amount': amount,
+      if (dayOfMonth != null) 'day_of_month': dayOfMonth,
+      if (every != null) 'every': every,
+      if (month != null) 'month': month,
+      if (since != null) 'since': since,
+      if (until != null) 'until': until,
+      if (varies != null) 'varies': varies,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoneyRepeatsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? title,
+    Value<String>? category,
+    Value<String>? kind,
+    Value<String>? side,
+    Value<int>? amount,
+    Value<int>? dayOfMonth,
+    Value<int>? every,
+    Value<int>? month,
+    Value<int>? since,
+    Value<int?>? until,
+    Value<bool>? varies,
+    Value<int>? rowid,
+  }) {
+    return MoneyRepeatsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      kind: kind ?? this.kind,
+      side: side ?? this.side,
+      amount: amount ?? this.amount,
+      dayOfMonth: dayOfMonth ?? this.dayOfMonth,
+      every: every ?? this.every,
+      month: month ?? this.month,
+      since: since ?? this.since,
+      until: until ?? this.until,
+      varies: varies ?? this.varies,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (side.present) {
+      map['side'] = Variable<String>(side.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (dayOfMonth.present) {
+      map['day_of_month'] = Variable<int>(dayOfMonth.value);
+    }
+    if (every.present) {
+      map['every'] = Variable<int>(every.value);
+    }
+    if (month.present) {
+      map['month'] = Variable<int>(month.value);
+    }
+    if (since.present) {
+      map['since'] = Variable<int>(since.value);
+    }
+    if (until.present) {
+      map['until'] = Variable<int>(until.value);
+    }
+    if (varies.present) {
+      map['varies'] = Variable<bool>(varies.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyRepeatsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('title: $title, ')
+          ..write('category: $category, ')
+          ..write('kind: $kind, ')
+          ..write('side: $side, ')
+          ..write('amount: $amount, ')
+          ..write('dayOfMonth: $dayOfMonth, ')
+          ..write('every: $every, ')
+          ..write('month: $month, ')
+          ..write('since: $since, ')
+          ..write('until: $until, ')
+          ..write('varies: $varies, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MoneyDuesTable extends MoneyDues
+    with TableInfo<$MoneyDuesTable, MoneyDueRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MoneyDuesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _repeatIdMeta = const VerificationMeta(
+    'repeatId',
+  );
+  @override
+  late final GeneratedColumn<String> repeatId = GeneratedColumn<String>(
+    'repeat_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES money_repeats (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _periodMeta = const VerificationMeta('period');
+  @override
+  late final GeneratedColumn<int> period = GeneratedColumn<int>(
+    'period',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    repeatId,
+    period,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'money_dues';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MoneyDueRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('repeat_id')) {
+      context.handle(
+        _repeatIdMeta,
+        repeatId.isAcceptableOrUnknown(data['repeat_id']!, _repeatIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_repeatIdMeta);
+    }
+    if (data.containsKey('period')) {
+      context.handle(
+        _periodMeta,
+        period.isAcceptableOrUnknown(data['period']!, _periodMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_periodMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {repeatId, period},
+  ];
+  @override
+  MoneyDueRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MoneyDueRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      repeatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat_id'],
+      )!,
+      period: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}period'],
+      )!,
+    );
+  }
+
+  @override
+  $MoneyDuesTable createAlias(String alias) {
+    return $MoneyDuesTable(attachedDatabase, alias);
+  }
+}
+
+class MoneyDueRow extends DataClass implements Insertable<MoneyDueRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String repeatId;
+  final int period;
+  const MoneyDueRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.repeatId,
+    required this.period,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['repeat_id'] = Variable<String>(repeatId);
+    map['period'] = Variable<int>(period);
+    return map;
+  }
+
+  MoneyDuesCompanion toCompanion(bool nullToAbsent) {
+    return MoneyDuesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      repeatId: Value(repeatId),
+      period: Value(period),
+    );
+  }
+
+  factory MoneyDueRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MoneyDueRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      repeatId: serializer.fromJson<String>(json['repeatId']),
+      period: serializer.fromJson<int>(json['period']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'repeatId': serializer.toJson<String>(repeatId),
+      'period': serializer.toJson<int>(period),
+    };
+  }
+
+  MoneyDueRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? repeatId,
+    int? period,
+  }) => MoneyDueRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    repeatId: repeatId ?? this.repeatId,
+    period: period ?? this.period,
+  );
+  MoneyDueRow copyWithCompanion(MoneyDuesCompanion data) {
+    return MoneyDueRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      repeatId: data.repeatId.present ? data.repeatId.value : this.repeatId,
+      period: data.period.present ? data.period.value : this.period,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyDueRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('repeatId: $repeatId, ')
+          ..write('period: $period')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, createdAt, updatedAt, repeatId, period);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MoneyDueRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.repeatId == this.repeatId &&
+          other.period == this.period);
+}
+
+class MoneyDuesCompanion extends UpdateCompanion<MoneyDueRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> repeatId;
+  final Value<int> period;
+  final Value<int> rowid;
+  const MoneyDuesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.repeatId = const Value.absent(),
+    this.period = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MoneyDuesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required String repeatId,
+    required int period,
+    this.rowid = const Value.absent(),
+  }) : repeatId = Value(repeatId),
+       period = Value(period);
+  static Insertable<MoneyDueRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? repeatId,
+    Expression<int>? period,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (repeatId != null) 'repeat_id': repeatId,
+      if (period != null) 'period': period,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MoneyDuesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? repeatId,
+    Value<int>? period,
+    Value<int>? rowid,
+  }) {
+    return MoneyDuesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      repeatId: repeatId ?? this.repeatId,
+      period: period ?? this.period,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (repeatId.present) {
+      map['repeat_id'] = Variable<String>(repeatId.value);
+    }
+    if (period.present) {
+      map['period'] = Variable<int>(period.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MoneyDuesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('repeatId: $repeatId, ')
+          ..write('period: $period, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6476,6 +8270,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PlanDaysTable planDays = $PlanDaysTable(this);
   late final $ReflectionsTable reflections = $ReflectionsTable(this);
   late final $StrokesTable strokes = $StrokesTable(this);
+  late final $MoneyEntriesTable moneyEntries = $MoneyEntriesTable(this);
+  late final $MoneyRepeatsTable moneyRepeats = $MoneyRepeatsTable(this);
+  late final $MoneyDuesTable moneyDues = $MoneyDuesTable(this);
   late final Index activitiesDay = Index(
     'activities_day',
     'CREATE INDEX activities_day ON activities (day)',
@@ -6496,6 +8293,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'strokes_reflection',
     'CREATE INDEX strokes_reflection ON strokes (reflection_id)',
   );
+  late final Index moneyEntriesDay = Index(
+    'money_entries_day',
+    'CREATE INDEX money_entries_day ON money_entries (day)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6512,11 +8313,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     planDays,
     reflections,
     strokes,
+    moneyEntries,
+    moneyRepeats,
+    moneyDues,
     activitiesDay,
     itemDaysDay,
     tasksDay,
     reflectionsDay,
     strokesReflection,
+    moneyEntriesDay,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -6554,6 +8359,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('strokes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'money_repeats',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('money_dues', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -10636,6 +12448,1114 @@ typedef $$StrokesTableProcessedTableManager =
       StrokeRow,
       PrefetchHooks Function({bool reflectionId})
     >;
+typedef $$MoneyEntriesTableCreateCompanionBuilder =
+    MoneyEntriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      required int day,
+      Value<int?> minute,
+      required String kind,
+      required String side,
+      required int amount,
+      required String category,
+      required String title,
+      Value<String?> repeat,
+      Value<int> rowid,
+    });
+typedef $$MoneyEntriesTableUpdateCompanionBuilder =
+    MoneyEntriesCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> day,
+      Value<int?> minute,
+      Value<String> kind,
+      Value<String> side,
+      Value<int> amount,
+      Value<String> category,
+      Value<String> title,
+      Value<String?> repeat,
+      Value<int> rowid,
+    });
+
+class $$MoneyEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $MoneyEntriesTable> {
+  $$MoneyEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get side => $composableBuilder(
+    column: $table.side,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repeat => $composableBuilder(
+    column: $table.repeat,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MoneyEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MoneyEntriesTable> {
+  $$MoneyEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minute => $composableBuilder(
+    column: $table.minute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get side => $composableBuilder(
+    column: $table.side,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get repeat => $composableBuilder(
+    column: $table.repeat,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MoneyEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MoneyEntriesTable> {
+  $$MoneyEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get minute =>
+      $composableBuilder(column: $table.minute, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get side =>
+      $composableBuilder(column: $table.side, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get repeat =>
+      $composableBuilder(column: $table.repeat, builder: (column) => column);
+}
+
+class $$MoneyEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MoneyEntriesTable,
+          MoneyRow,
+          $$MoneyEntriesTableFilterComposer,
+          $$MoneyEntriesTableOrderingComposer,
+          $$MoneyEntriesTableAnnotationComposer,
+          $$MoneyEntriesTableCreateCompanionBuilder,
+          $$MoneyEntriesTableUpdateCompanionBuilder,
+          (
+            MoneyRow,
+            BaseReferences<_$AppDatabase, $MoneyEntriesTable, MoneyRow>,
+          ),
+          MoneyRow,
+          PrefetchHooks Function()
+        > {
+  $$MoneyEntriesTableTableManager(_$AppDatabase db, $MoneyEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MoneyEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MoneyEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MoneyEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<int?> minute = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> side = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> repeat = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyEntriesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                minute: minute,
+                kind: kind,
+                side: side,
+                amount: amount,
+                category: category,
+                title: title,
+                repeat: repeat,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required int day,
+                Value<int?> minute = const Value.absent(),
+                required String kind,
+                required String side,
+                required int amount,
+                required String category,
+                required String title,
+                Value<String?> repeat = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyEntriesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                minute: minute,
+                kind: kind,
+                side: side,
+                amount: amount,
+                category: category,
+                title: title,
+                repeat: repeat,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MoneyEntriesTable, MoneyRow>(table),
+                  BaseReferences<_$AppDatabase, $MoneyEntriesTable, MoneyRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MoneyEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MoneyEntriesTable,
+      MoneyRow,
+      $$MoneyEntriesTableFilterComposer,
+      $$MoneyEntriesTableOrderingComposer,
+      $$MoneyEntriesTableAnnotationComposer,
+      $$MoneyEntriesTableCreateCompanionBuilder,
+      $$MoneyEntriesTableUpdateCompanionBuilder,
+      (MoneyRow, BaseReferences<_$AppDatabase, $MoneyEntriesTable, MoneyRow>),
+      MoneyRow,
+      PrefetchHooks Function()
+    >;
+typedef $$MoneyRepeatsTableCreateCompanionBuilder =
+    MoneyRepeatsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      required String title,
+      required String category,
+      required String kind,
+      required String side,
+      required int amount,
+      required int dayOfMonth,
+      required int every,
+      required int month,
+      required int since,
+      Value<int?> until,
+      required bool varies,
+      Value<int> rowid,
+    });
+typedef $$MoneyRepeatsTableUpdateCompanionBuilder =
+    MoneyRepeatsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> title,
+      Value<String> category,
+      Value<String> kind,
+      Value<String> side,
+      Value<int> amount,
+      Value<int> dayOfMonth,
+      Value<int> every,
+      Value<int> month,
+      Value<int> since,
+      Value<int?> until,
+      Value<bool> varies,
+      Value<int> rowid,
+    });
+
+final class $$MoneyRepeatsTableReferences
+    extends BaseReferences<_$AppDatabase, $MoneyRepeatsTable, MoneyRepeatRow> {
+  $$MoneyRepeatsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$MoneyDuesTable, List<MoneyDueRow>>
+  _moneyDuesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.moneyDues,
+    aliasName: 'money_repeats__id__money_dues__repeat_id',
+  );
+
+  $$MoneyDuesTableProcessedTableManager get moneyDuesRefs {
+    final manager = $$MoneyDuesTableTableManager(
+      $_db,
+      $_db.moneyDues,
+    ).filter((f) => f.repeatId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_moneyDuesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MoneyRepeatsTableFilterComposer
+    extends Composer<_$AppDatabase, $MoneyRepeatsTable> {
+  $$MoneyRepeatsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get side => $composableBuilder(
+    column: $table.side,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dayOfMonth => $composableBuilder(
+    column: $table.dayOfMonth,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get every => $composableBuilder(
+    column: $table.every,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get month => $composableBuilder(
+    column: $table.month,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get since => $composableBuilder(
+    column: $table.since,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get until => $composableBuilder(
+    column: $table.until,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get varies => $composableBuilder(
+    column: $table.varies,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> moneyDuesRefs(
+    Expression<bool> Function($$MoneyDuesTableFilterComposer f) f,
+  ) {
+    final $$MoneyDuesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.moneyDues,
+      getReferencedColumn: (t) => t.repeatId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MoneyDuesTableFilterComposer(
+            $db: $db,
+            $table: $db.moneyDues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MoneyRepeatsTableOrderingComposer
+    extends Composer<_$AppDatabase, $MoneyRepeatsTable> {
+  $$MoneyRepeatsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get side => $composableBuilder(
+    column: $table.side,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dayOfMonth => $composableBuilder(
+    column: $table.dayOfMonth,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get every => $composableBuilder(
+    column: $table.every,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get month => $composableBuilder(
+    column: $table.month,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get since => $composableBuilder(
+    column: $table.since,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get until => $composableBuilder(
+    column: $table.until,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get varies => $composableBuilder(
+    column: $table.varies,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MoneyRepeatsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MoneyRepeatsTable> {
+  $$MoneyRepeatsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get side =>
+      $composableBuilder(column: $table.side, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<int> get dayOfMonth => $composableBuilder(
+    column: $table.dayOfMonth,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get every =>
+      $composableBuilder(column: $table.every, builder: (column) => column);
+
+  GeneratedColumn<int> get month =>
+      $composableBuilder(column: $table.month, builder: (column) => column);
+
+  GeneratedColumn<int> get since =>
+      $composableBuilder(column: $table.since, builder: (column) => column);
+
+  GeneratedColumn<int> get until =>
+      $composableBuilder(column: $table.until, builder: (column) => column);
+
+  GeneratedColumn<bool> get varies =>
+      $composableBuilder(column: $table.varies, builder: (column) => column);
+
+  Expression<T> moneyDuesRefs<T extends Object>(
+    Expression<T> Function($$MoneyDuesTableAnnotationComposer a) f,
+  ) {
+    final $$MoneyDuesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.moneyDues,
+      getReferencedColumn: (t) => t.repeatId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MoneyDuesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.moneyDues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MoneyRepeatsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MoneyRepeatsTable,
+          MoneyRepeatRow,
+          $$MoneyRepeatsTableFilterComposer,
+          $$MoneyRepeatsTableOrderingComposer,
+          $$MoneyRepeatsTableAnnotationComposer,
+          $$MoneyRepeatsTableCreateCompanionBuilder,
+          $$MoneyRepeatsTableUpdateCompanionBuilder,
+          (MoneyRepeatRow, $$MoneyRepeatsTableReferences),
+          MoneyRepeatRow,
+          PrefetchHooks Function({bool moneyDuesRefs})
+        > {
+  $$MoneyRepeatsTableTableManager(_$AppDatabase db, $MoneyRepeatsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MoneyRepeatsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MoneyRepeatsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MoneyRepeatsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> side = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<int> dayOfMonth = const Value.absent(),
+                Value<int> every = const Value.absent(),
+                Value<int> month = const Value.absent(),
+                Value<int> since = const Value.absent(),
+                Value<int?> until = const Value.absent(),
+                Value<bool> varies = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyRepeatsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                title: title,
+                category: category,
+                kind: kind,
+                side: side,
+                amount: amount,
+                dayOfMonth: dayOfMonth,
+                every: every,
+                month: month,
+                since: since,
+                until: until,
+                varies: varies,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required String title,
+                required String category,
+                required String kind,
+                required String side,
+                required int amount,
+                required int dayOfMonth,
+                required int every,
+                required int month,
+                required int since,
+                Value<int?> until = const Value.absent(),
+                required bool varies,
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyRepeatsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                title: title,
+                category: category,
+                kind: kind,
+                side: side,
+                amount: amount,
+                dayOfMonth: dayOfMonth,
+                every: every,
+                month: month,
+                since: since,
+                until: until,
+                varies: varies,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MoneyRepeatsTable, MoneyRepeatRow>(table),
+                  $$MoneyRepeatsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({moneyDuesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (moneyDuesRefs) db.moneyDues],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (moneyDuesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      MoneyRepeatRow,
+                      $MoneyRepeatsTable,
+                      MoneyDueRow,
+                      $MoneyDuesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$MoneyRepeatsTableReferences
+                          ._moneyDuesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$MoneyRepeatsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).moneyDuesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'repeat_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MoneyRepeatsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MoneyRepeatsTable,
+      MoneyRepeatRow,
+      $$MoneyRepeatsTableFilterComposer,
+      $$MoneyRepeatsTableOrderingComposer,
+      $$MoneyRepeatsTableAnnotationComposer,
+      $$MoneyRepeatsTableCreateCompanionBuilder,
+      $$MoneyRepeatsTableUpdateCompanionBuilder,
+      (MoneyRepeatRow, $$MoneyRepeatsTableReferences),
+      MoneyRepeatRow,
+      PrefetchHooks Function({bool moneyDuesRefs})
+    >;
+typedef $$MoneyDuesTableCreateCompanionBuilder = MoneyDuesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  required String repeatId,
+  required int period,
+  Value<int> rowid,
+});
+typedef $$MoneyDuesTableUpdateCompanionBuilder = MoneyDuesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String> repeatId,
+  Value<int> period,
+  Value<int> rowid,
+});
+
+final class $$MoneyDuesTableReferences
+    extends BaseReferences<_$AppDatabase, $MoneyDuesTable, MoneyDueRow> {
+  $$MoneyDuesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $MoneyRepeatsTable _repeatIdTable(_$AppDatabase db) =>
+      db.moneyRepeats.createAlias('money_dues__repeat_id__money_repeats__id');
+
+  $$MoneyRepeatsTableProcessedTableManager get repeatId {
+    final $_column = $_itemColumn<String>('repeat_id')!;
+
+    final manager = $$MoneyRepeatsTableTableManager(
+      $_db,
+      $_db.moneyRepeats,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_repeatIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MoneyDuesTableFilterComposer
+    extends Composer<_$AppDatabase, $MoneyDuesTable> {
+  $$MoneyDuesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get period => $composableBuilder(
+    column: $table.period,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MoneyRepeatsTableFilterComposer get repeatId {
+    final $$MoneyRepeatsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repeatId,
+      referencedTable: $db.moneyRepeats,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MoneyRepeatsTableFilterComposer(
+            $db: $db,
+            $table: $db.moneyRepeats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MoneyDuesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MoneyDuesTable> {
+  $$MoneyDuesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get period => $composableBuilder(
+    column: $table.period,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MoneyRepeatsTableOrderingComposer get repeatId {
+    final $$MoneyRepeatsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repeatId,
+      referencedTable: $db.moneyRepeats,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MoneyRepeatsTableOrderingComposer(
+            $db: $db,
+            $table: $db.moneyRepeats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MoneyDuesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MoneyDuesTable> {
+  $$MoneyDuesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get period =>
+      $composableBuilder(column: $table.period, builder: (column) => column);
+
+  $$MoneyRepeatsTableAnnotationComposer get repeatId {
+    final $$MoneyRepeatsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.repeatId,
+      referencedTable: $db.moneyRepeats,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MoneyRepeatsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.moneyRepeats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MoneyDuesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MoneyDuesTable,
+          MoneyDueRow,
+          $$MoneyDuesTableFilterComposer,
+          $$MoneyDuesTableOrderingComposer,
+          $$MoneyDuesTableAnnotationComposer,
+          $$MoneyDuesTableCreateCompanionBuilder,
+          $$MoneyDuesTableUpdateCompanionBuilder,
+          (MoneyDueRow, $$MoneyDuesTableReferences),
+          MoneyDueRow,
+          PrefetchHooks Function({bool repeatId})
+        > {
+  $$MoneyDuesTableTableManager(_$AppDatabase db, $MoneyDuesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MoneyDuesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MoneyDuesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MoneyDuesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> repeatId = const Value.absent(),
+                Value<int> period = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyDuesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                repeatId: repeatId,
+                period: period,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required String repeatId,
+                required int period,
+                Value<int> rowid = const Value.absent(),
+              }) => MoneyDuesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                repeatId: repeatId,
+                period: period,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MoneyDuesTable, MoneyDueRow>(table),
+                  $$MoneyDuesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({repeatId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (repeatId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.repeatId,
+                        referencedTable: $$MoneyDuesTableReferences
+                            ._repeatIdTable(db),
+                        referencedColumn: $$MoneyDuesTableReferences
+                            ._repeatIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MoneyDuesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MoneyDuesTable,
+      MoneyDueRow,
+      $$MoneyDuesTableFilterComposer,
+      $$MoneyDuesTableOrderingComposer,
+      $$MoneyDuesTableAnnotationComposer,
+      $$MoneyDuesTableCreateCompanionBuilder,
+      $$MoneyDuesTableUpdateCompanionBuilder,
+      (MoneyDueRow, $$MoneyDuesTableReferences),
+      MoneyDueRow,
+      PrefetchHooks Function({bool repeatId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10662,4 +13582,10 @@ class $AppDatabaseManager {
       $$ReflectionsTableTableManager(_db, _db.reflections);
   $$StrokesTableTableManager get strokes =>
       $$StrokesTableTableManager(_db, _db.strokes);
+  $$MoneyEntriesTableTableManager get moneyEntries =>
+      $$MoneyEntriesTableTableManager(_db, _db.moneyEntries);
+  $$MoneyRepeatsTableTableManager get moneyRepeats =>
+      $$MoneyRepeatsTableTableManager(_db, _db.moneyRepeats);
+  $$MoneyDuesTableTableManager get moneyDues =>
+      $$MoneyDuesTableTableManager(_db, _db.moneyDues);
 }

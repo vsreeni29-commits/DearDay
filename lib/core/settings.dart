@@ -13,6 +13,8 @@ class SettingsStore {
 
   Future<Map<String, String>> read() async => {for (final r in await db.select(db.settings).get()) r.key: r.value};
 
+  Future<void> forget(Iterable<String> keys) => (db.delete(db.settings)..where((t) => t.key.isIn(keys))).go();
+
   Future<void> write(Map<String, String> values) => db.transaction(() async {
     for (final MapEntry(:key, :value) in values.entries) {
       await db.into(db.settings).insertOnConflictUpdate(SettingsCompanion.insert(key: key, value: value));

@@ -24,6 +24,9 @@ abstract interface class CheckedBackup {
   int get routines;
   int get tasks;
   int get reflections;
+
+  /// Entries about money.
+  int get money;
 }
 
 abstract interface class Backups {

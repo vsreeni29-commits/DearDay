@@ -11,11 +11,15 @@ import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/settings.dart';
+import 'package:dear_day/money/rules/categories.dart';
+import 'package:dear_day/money/rules/ledger.dart';
+import 'package:dear_day/money/rules/repeats.dart' as money;
+import 'package:dear_day/money/store.dart';
 import 'package:dear_day/reflect/rules/ink.dart';
 import 'package:dear_day/reflect/rules/reflection.dart';
 import 'package:dear_day/reflect/rules/span.dart';
 import 'package:dear_day/reflect/store.dart';
-import 'package:dear_day/time/rules/day_plan.dart';
+import 'package:dear_day/time/rules/day_plan.dart' hide Entry;
 import 'package:dear_day/time/rules/plan.dart';
 import 'package:dear_day/time/store.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -106,6 +110,39 @@ Future<void> fill(Device d, String name) async {
     ),
   );
   await reflect.save(Reflection(id: newId(), day: mon, span: const Span(1380, 1500), text: '$name, late'));
+  final book = MoneyStore(d.db);
+  await book.saveAccounts(Accounts(from: mon, bank: 5000050, owed: 120000, limit: 10000000, dueDay: 31));
+  await book.saveCategories([...standardCategories, const Category('own', '🐶', 'Dog')]);
+  await book.save(
+    Entry(id: newId(), day: mon, minute: 780, kind: Kind.spent, amount: 25050, side: Side.card, category: 'own', title: '$name food, ₹'),
+  );
+  final month = money.monthOf(mon);
+  await book.saveRepeat(
+    money.Repeat(
+      id: newId(),
+      title: '$name salary',
+      category: 'salary',
+      kind: Kind.income,
+      amount: 8500000,
+      dayOfMonth: 31,
+      month: month,
+      since: mon,
+    ),
+  );
+  await book.enterDue(mon.add(30));
+  await book.saveRepeat(
+    money.Repeat(
+      id: newId(),
+      title: '$name electricity',
+      category: 'bills',
+      kind: Kind.spent,
+      amount: 90000,
+      dayOfMonth: 5,
+      month: month,
+      since: mon,
+      varies: true,
+    ),
+  );
 }
 
 Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
@@ -130,7 +167,7 @@ void main() {
     final (wasA, wasB) = (await a.everything(), await b.everything());
 
     final checked = await a.backup.check(await b.backup.export());
-    expect((checked.activities, checked.routines, checked.tasks, checked.reflections), (1, 2, 4, 2));
+    expect((checked.activities, checked.routines, checked.tasks, checked.reflections, checked.money), (1, 2, 4, 2, 2));
     expect(await a.everything(), wasA, reason: 'checking, or cancelling after it, changes nothing');
     expect(a.backup.canUndo, isFalse);
 
@@ -250,11 +287,6 @@ void main() {
   // Never change this file. Every future version must still open it.
   test('a backup made by version 4 still opens', () async {
     final fixture = File('test/fixtures/backup_v4.dearday');
-    if (Platform.environment['MAKE_FIXTURE'] == '4') {
-      final d = Device();
-      await fill(d, 'Sample');
-      fixture.writeAsBytesSync(await d.backup.export());
-    }
     final a = Device();
     await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
     expect((await TimeStore(a.db).read(mon)).tasks, hasLength(3));
@@ -264,6 +296,29 @@ void main() {
     expect([for (final s in r.strokes) (s.colour, s.width, s.spots.length)], [(0, 3, 20), (1, 3, 20), (2, 3, 20)]);
     expect(r.strokes[1].spots[7], (x: 121.0, y: 242.0, p: 7 / 255));
     expect((late.text, late.span.label), ('Sample, late', '11:00 pm to 1:00 am'));
+  });
+
+  // Never change this file. Every future version must still open it.
+  test('a backup made by version 5 still opens', () async {
+    final fixture = File('test/fixtures/backup_v5.dearday');
+    if (Platform.environment['MAKE_FIXTURE'] == '5') {
+      final d = Device();
+      await fill(d, 'Sample');
+      fixture.writeAsBytesSync(await d.backup.export());
+    }
+    final a = Device();
+    await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
+    expect(await ReflectionStore(a.db).read(mon), hasLength(2));
+    final book = await MoneyStore(a.db).read(), end = mon.add(30);
+    expect(
+      [for (final e in book.entries) (e.title, e.day, e.minute, e.amount, e.side, book.category(e.category).name)],
+      [('Sample salary', Day.ymd(2027, 1, 31), null, 8500000, Side.debit, 'Salary'), ('Sample food, ₹', mon, 780, 25050, Side.card, 'Dog')],
+    );
+    final now = balancesOn(book.accounts, book.entries, end);
+    expect((now.available, now.owed, now.credit), (13500050, 145050, 9854950));
+    expect(await MoneyStore(a.db).enterDue(end), isEmpty, reason: 'the salary was entered before');
+    expect(book.waiting(end).single.repeat.title, 'Sample electricity');
+    expect(money.billDue(book.accounts, book.entries, mon), Day.ymd(2027, 1, 31));
   });
 
   test('the reminder comes after 7 days, and never for an empty app', () {

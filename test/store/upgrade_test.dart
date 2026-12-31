@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/money/rules/ledger.dart';
+import 'package:dear_day/money/store.dart';
 import 'package:dear_day/reflect/rules/reflection.dart';
 import 'package:dear_day/reflect/rules/span.dart';
 import 'package:dear_day/reflect/store.dart';
@@ -56,7 +58,7 @@ void main() {
     await db.close();
   }
 
-  for (final version in [1, 2, 3]) {
+  for (final version in [1, 2, 3, 4]) {
     test('updating from version $version keeps every entry and ends like a new installation', () async {
       final file = made(version, dir);
       final old = look(file, tables), was = look(file, (db) => rows(db, old));
@@ -80,9 +82,11 @@ void main() {
         file,
         (db) => TimeStore(db).add(const Day(1), (name: 'A', emoji: '⭐', colour: 0, guess: const Guess(1, 2, 3)), start: 540),
       );
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [1, 4, 5][version - 1]));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [1, 4, 5, 5][version - 1]));
       await open(file, (db) => ReflectionStore(db).save(const Reflection(id: 'r', day: Day(1), span: Span(1, 2), text: 'A')));
-      expect(look(file, (db) => rows(db, ['reflections']))['reflections'], hasLength(1));
+      expect(look(file, (db) => rows(db, ['reflections']))['reflections'], hasLength(version < 4 ? 1 : 3));
+      await open(file, (db) => MoneyStore(db).save(const Entry(id: 'm', day: Day(1), kind: Kind.spent, amount: 100)));
+      expect(look(file, (db) => rows(db, ['money_entries']))['money_entries'], hasLength(1));
     });
   }
 
@@ -98,13 +102,13 @@ void main() {
   test('an update that was cut off in the middle can be finished later', () async {
     final fresh = File('${dir.path}/fresh.sqlite');
     await open(fresh);
-    for (final version in [1, 2, 3]) {
+    for (final version in [1, 2, 3, 4]) {
       final file = made(version, dir);
       await open(file);
       look(file, (db) => db.userVersion = version);
       await open(file);
       expect(look(file, shape), look(fresh, shape));
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [0, 3, 4][version - 1]));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [0, 3, 4, 4][version - 1]));
     }
     final file = made(1, dir);
     await open(file);
