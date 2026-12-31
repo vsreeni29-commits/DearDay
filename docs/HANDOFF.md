@@ -111,6 +111,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 ## Known problems
 
 - Found and corrected in Step 5: a message at the bottom of the page could lie over the Save button of a form that was opened right after it, in every module, and Save then did nothing. Opening a form or a sheet puts the old message away now (`openPanel` and `openSheet` in `controls.dart`).
+- Found by the emulator check and corrected in Step 5: after choosing a day, a time or a month the keyboard came back and lay over the rest of the form, in every module. The pickers put it away for good now (`endTyping` in `controls.dart`). Call that in any new picker.
 - Found and corrected in Step 5: with five tabs, "Activity" was cut in two on a small phone with double text.
 - Found and corrected in Step 2: Activity and Time listened to the database with the same words, and the database library then gave both one shared signal, so an open page could miss its own changes. Each now names its tables (`AppDatabase.onChange`). Use that for every new module.
 - Found and corrected in the corrections to Step 2: on Windows, Flutter made buttons 40 to 44 high, below the 48 the project requires, also in Step 1. The tests missed it because the app keeps its look between the tests of one file. Windows sizes now have files of their own.

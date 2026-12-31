@@ -1,7 +1,9 @@
 import 'package:dear_day/app/controls.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'goals_checks.dart';
 import 'harness.dart';
 import 'time_checks.dart';
 
@@ -145,4 +147,52 @@ void main() {
       }, variant: TargetPlatformVariant.only(TargetPlatform.android));
     }
   }
+
+  // It would lie over the result and the fields below, and nobody types right after choosing a day.
+  group('The keyboard stays away after', () {
+    Future<void> check(WidgetTester tester, App app, String field, String words, String button, Future<void> Function() choose) async {
+      await app.type(field, words);
+      expect(tester.testTextInput.isVisible, isTrue);
+      await app.tap(button);
+      await choose();
+      await app.settle();
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.text(words), findsWidgets);
+    }
+
+    final android = TargetPlatformVariant.only(TargetPlatform.android);
+    testWidgets('a day', (tester) async {
+      final app = await startApp(tester, size: squareTablet, samples: false);
+      await openGoals(app);
+      await app.tapText('Loan');
+      await check(tester, app, 'name', 'Laptop loan', 'loan-next', () => app.tapText('OK'));
+      await check(tester, app, 'name', 'Home loan', 'loan-next', () => app.tapText('Cancel'));
+    }, variant: android);
+    testWidgets('a time', (tester) async {
+      final app = await startApp(tester, size: squareTablet, samples: false);
+      await app.tap('add');
+      await check(tester, app, 'name', 'Badminton', 'start', () => app.tapText('OK'));
+    }, variant: android);
+    testWidgets('a month', (tester) async {
+      final app = await startApp(tester, size: squareTablet, samples: false);
+      await openGoals(app);
+      await app.tapText('Saving goal');
+      await app.tapText('The date');
+      await check(tester, app, 'name', 'Car', 'goal-by', () => app.tapText('Cancel'));
+    }, variant: android);
+  });
+
+  testWidgets('choosing a day with the keys of a computer keeps their place', (tester) async {
+    final app = await startApp(tester, size: squareTablet, samples: false);
+    await openGoals(app);
+    await app.tapText('Loan');
+    final button = find.byKey(const ValueKey('loan-next'));
+    await tester.ensureVisible(button);
+    final focus = Focus.of(tester.element(find.descendant(of: button, matching: find.text('Next EMI on'))))..requestFocus();
+    await app.settle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await app.settle();
+    await app.tapText('OK');
+    expect(focus.hasPrimaryFocus, isTrue);
+  });
 }

@@ -575,7 +575,15 @@ void say(BuildContext context, String message, {VoidCallback? undo}) => Scaffold
     ),
   );
 
+/// Puts the keyboard away for good before a day, a time or a month is chosen. Otherwise it would come back afterwards and lie over
+/// the rest of the form. What was chosen with the keys of a computer keeps its place.
+void endTyping() {
+  final focus = FocusManager.instance.primaryFocus;
+  if (focus?.context?.findAncestorStateOfType<EditableTextState>() != null) focus!.unfocus();
+}
+
 Future<int?> pickTime(BuildContext context, int minute, {String? help}) async {
+  endTyping();
   final m = minute % minutesInDay;
   final t = await showTimePicker(
     context: context,
@@ -586,6 +594,7 @@ Future<int?> pickTime(BuildContext context, int minute, {String? help}) async {
 }
 
 Future<Day?> pickDay(BuildContext context, Day day, {Day? first, Day? last}) async {
+  endTyping();
   final from = first ?? day.add(-3650), to = last ?? day.add(3650);
   final shown = day < from
       ? from

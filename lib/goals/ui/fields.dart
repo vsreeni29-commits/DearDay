@@ -76,10 +76,13 @@ class _RateFieldState extends State<RateField> {
 }
 
 /// Lets the owner choose a month from [first] on. Returns null when closed.
-Future<int?> pickMonth(BuildContext context, {required int month, required int first}) => showDialog<int>(
-  context: context,
-  builder: (context) => _MonthPicker(month: month, first: first),
-);
+Future<int?> pickMonth(BuildContext context, {required int month, required int first}) {
+  endTyping();
+  return showDialog<int>(
+    context: context,
+    builder: (context) => _MonthPicker(month: month, first: first),
+  );
+}
 
 class _MonthPicker extends StatefulWidget {
   const _MonthPicker({required this.month, required this.first});
