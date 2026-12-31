@@ -7,7 +7,8 @@ import '../../app/controls.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../core/db/database.dart' show newId;
-import '../../goals/state.dart' show loanOfEmi;
+import '../../goals/rules/goal.dart' show Goal, Loan;
+import '../../goals/state.dart' show goalOfPayment;
 import '../../theme/sky.dart';
 import '../rules/categories.dart';
 import '../rules/ledger.dart';
@@ -150,8 +151,12 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
 
   bool get _repeats => every > 0;
 
-  /// The loan in Goals that this EMI belongs to.
-  String? get _loan => ref.read(loanOfEmi)[widget.repeat?.id];
+  /// The goal that this recurring payment belongs to, and its name when it is a loan. Then the loan says when the last EMI is.
+  Goal? get _goal => ref.read(goalOfPayment)[widget.repeat?.id];
+  String? get _loan => switch (_goal) {
+    Loan(:final name) => name,
+    _ => null,
+  };
 
   /// Belongs to a goal, so only how much and when can change here.
   bool get _forGoal => widget.editing?.goal != null;
@@ -345,9 +350,11 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     final sure = await askChoice(
       context,
       title: 'End ${r.title}?',
-      body: _loan == null
-          ? 'It will not enter itself any more.'
-          : 'It will not enter itself any more. $_loan stays in Goals, but no EMI is counted until you put it back there.',
+      body: switch (_goal) {
+        null => 'It will not enter itself any more.',
+        Loan(:final name) => 'It will not enter itself any more. $name stays in Goals, but no EMI is counted until you put it back there.',
+        Goal(:final name) => 'It will not enter itself any more. $name stays in Goals, but nothing goes to it by itself any more.',
+      },
       answers: const {true: 'End it, keep its entries'},
     );
     if (sure != true || saving) return;
@@ -609,7 +616,12 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
             style: text.bodyLarge,
           ),
         )
-      else
+      else ...[
+        if (_goal case final goal?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+            child: Text('It goes to ${goal.name} in Goals.', key: const ValueKey('goes-to'), style: text.bodyLarge),
+          ),
         FieldButton(
           key: const ValueKey('money-until'),
           label: 'Last on',
@@ -620,6 +632,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
             if (d != null && mounted) setState(() => until = d);
           },
         ),
+      ],
       if (until != null && _loan == null)
         Align(
           alignment: Alignment.centerLeft,

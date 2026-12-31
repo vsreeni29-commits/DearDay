@@ -132,7 +132,8 @@ Reminder? billReminder(Accounts accounts, Iterable<Entry> entries, DateTime now)
   return Reminder(id: reminderId('bill|${due.number}|$body'), at: at(due), title: title, body: body);
 }
 
-bool _near(Day a, Day b) => (a.number - b.number).abs() <= 7;
+/// Whether two days belong to the same payment.
+bool near(Day a, Day b) => (a.number - b.number).abs() <= 7;
 bool _similar(int amount, int other) => (amount - other).abs() * 10 <= other;
 Set<String> _words(String t) => {
   for (final w in t.toLowerCase().split(RegExp('[^a-z0-9]+')))
@@ -140,7 +141,7 @@ Set<String> _words(String t) => {
 };
 
 /// Whether [e] is what [r] stands for.
-bool _isOne(Entry e, Repeat r) =>
+bool isOne(Entry e, Repeat r) =>
     r.kind == e.kind &&
     r.side == e.side &&
     r.category == e.category &&
@@ -148,7 +149,7 @@ bool _isOne(Entry e, Repeat r) =>
 
 /// The entry that the owner made by hand for [due], before it was set up to repeat.
 Entry? madeByHand(Due due, Iterable<Entry> entries) =>
-    entries.where((e) => e.repeat == null && _near(e.day, due.day) && _isOne(e, due.repeat)).firstOrNull;
+    entries.where((e) => e.repeat == null && near(e.day, due.day) && isOne(e, due.repeat)).firstOrNull;
 
 /// What a new entry may be the same as: one that is there, or one that is about to enter itself.
 typedef Twin = ({Entry? entry, Due? due});
@@ -157,15 +158,15 @@ typedef Twin = ({Entry? entry, Due? due});
 Twin? twinOf(Entry e, Iterable<Entry> entries, Iterable<({Repeat repeat, Set<int> used})> repeats, Day today) {
   for (final old in entries) {
     if (old.id == e.id || old.kind != e.kind || old.side != e.side || old.category != e.category) continue;
-    if (old.repeat != null && e.repeat == null && _near(old.day, e.day) && _similar(e.amount, old.amount)) return (entry: old, due: null);
+    if (old.repeat != null && e.repeat == null && near(old.day, e.day) && _similar(e.amount, old.amount)) return (entry: old, due: null);
     final same = old.day == e.day && old.minute == e.minute && old.amount == e.amount;
     if (same && old.title.toLowerCase() == e.title.toLowerCase()) return (entry: old, due: null);
   }
   if (e.repeat != null) return null;
   for (final (:repeat, :used) in repeats) {
-    if (!_isOne(e, repeat)) continue;
+    if (!isOne(e, repeat)) continue;
     for (final due in dueBy(repeat, used, e.day.add(7)).reversed) {
-      if (_near(due.day, e.day)) return (entry: null, due: due);
+      if (near(due.day, e.day)) return (entry: null, due: due);
     }
   }
   return null;

@@ -177,7 +177,6 @@ void main() {
       final app = await startApp(tester, size: squareTablet, samples: false);
       await openGoals(app);
       await app.tapText('Saving goal');
-      await app.tapText('The date');
       await check(tester, app, 'name', 'Car', 'goal-by', () => app.tapText('Cancel'));
     }, variant: android);
   });

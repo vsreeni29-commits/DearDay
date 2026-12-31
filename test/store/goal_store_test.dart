@@ -66,7 +66,7 @@ void main() {
 
   Future<GoalPlan> plan(Day today) async {
     final g = await store.read(), b = await money.read();
-    return g.plan(b.entries, b.repeats, b.used, today);
+    return g.plan(b, today);
   }
 
   Future<Standing> one(String id, Day today) async => (await plan(today)).all.firstWhere((s) => s.goal.id == id);
@@ -300,6 +300,26 @@ void main() {
       expect((loan.name, loan.start, loan.monthly), ('New name', 5000000, 2000000));
       expect((await money.read()).repeats.single.until, d(2027, 3, 5));
     });
+    test('another payment for a loan lets the old one go on, as long as Goals had ended it', () async {
+      final other = Repeat(
+        id: 'other',
+        title: 'Other',
+        category: 'bills',
+        kind: Kind.spent,
+        amount: 2000000,
+        dayOfMonth: 5,
+        month: m(2027, 1),
+        since: d(2027, 1, 1),
+      );
+      await store.save(home(), emi: emi);
+      await open(d(2027, 1, 1));
+      await store.save(home().copyWith(repeat: 'other'), emi: other);
+      await open(d(2027, 1, 1));
+      expect(
+        {for (final r in (await money.read()).repeats) r.id: (r.until, r.last)},
+        {'emi': (null, null), 'other': (d(2027, 2, 5), 2000000)},
+      );
+    });
     test('an EMI put back into Money keeps what was paid', () async {
       await store.save(home(), emi: emi);
       await open(d(2027, 1, 6));
@@ -312,6 +332,130 @@ void main() {
       expect((await money.read()).entries, hasLength(2));
       expect((await one('home', d(2027, 2, 6))).amount, 1000000);
     });
+  });
+
+  group('An RD for a loan', () {
+    final loan = home(owed: 30000000).copyWith(payBy: PayBy.year, potRate: 6500, by: () => m(2028, 6), later: () => m(2027, 1));
+
+    /// Answers with yes until [today].
+    Future<void> save(Day today) async {
+      for (final a in (await plan(today)).asks) {
+        await store.answer(a, a.amount, askDay: 2);
+      }
+    }
+
+    test('comes back as it was', () async {
+      await store.save(loan, emi: emi);
+      final l = (await store.read()).goals.single as Loan;
+      expect((l.payBy, l.potRate, l.by, l.later), (PayBy.year, 6500, m(2028, 6), m(2027, 1)));
+      await store.save(home());
+      final plain = (await store.read()).goals.single as Loan;
+      expect((plain.payBy, plain.potRate, plain.by, plain.later), (PayBy.month, 0, null, null));
+    });
+    test('leaves the bank account, is no spending, and is not paid into the loan yet', () async {
+      await store.save(loan);
+      await save(d(2027, 1, 2));
+      final e = (await money.read()).entries.single, s = await one('home', d(2027, 1, 2));
+      expect((e.kind, e.title, e.amount, e.bankChange), (Kind.saved, 'RD for Home loan', 100000, -100000));
+      expect((s.amount, s.pot), (30000000, 100000));
+    });
+    test('is paid in when it is due: it comes back and goes into the loan, and can be taken back', () async {
+      await store.save(loan.copyWith(potRate: 0));
+      await save(d(2027, 12, 2));
+      final today = d(2028, 1, 2), due = (await plan(today)).payIns.single;
+      expect((due.pot, due.amount), (1200000, 1200000));
+      final done = await store.payIn(due, back: 1230000, amount: 1200000);
+      final entries = (await money.read()).entries, s = await one('home', today);
+      expect(
+        [for (final e in entries.take(2)) (e.kind, e.title, e.amount)],
+        [(Kind.spent, 'Extra for Home loan', 1200000), (Kind.taken, 'Back from the RD for Home loan', 1230000)],
+      );
+      expect((s.pot, s.amount), (0, 30000000 - 1200000));
+      expect((await plan(today)).payIns, isEmpty);
+      await save(today);
+      expect((await one('home', today)).pot, 100000, reason: 'the next one has begun');
+      await store.takeBack(done);
+      expect((await one('home', today)).amount, 30000000);
+      expect((await plan(today)).payIns.single.pot, 1300000, reason: 'the question is there again, and both RDs are one');
+    });
+    test('can wait, and nothing else changes', () async {
+      await store.save(loan.copyWith(potRate: 0, later: () => null));
+      await save(d(2027, 12, 2));
+      await store.wait('home', m(2028, 2));
+      expect((await plan(d(2028, 1, 2))).payIns, isEmpty);
+      expect((await plan(d(2028, 2, 2))).payIns, isEmpty, reason: 'January is asked about first');
+      await save(d(2028, 1, 31));
+      expect((await plan(d(2028, 2, 2))).payIns.single.pot, 1300000);
+      await store.wait('home', null);
+      expect(
+        (await store.read()).goals.single,
+        isA<Loan>().having((l) => l.later, 'later', null).having((l) => l.name, 'name', 'Home loan'),
+      );
+    });
+  });
+
+  group('A recurring payment for a saving goal', () {
+    final rd = Repeat(
+      id: 'rd',
+      title: 'RD',
+      category: 'bills',
+      kind: Kind.spent,
+      amount: 500000,
+      dayOfMonth: 10,
+      month: m(2027, 1),
+      since: d(2027, 1, 1),
+    );
+    test('counts when it enters itself, and asks nothing', () async {
+      await money.saveRepeat(rd);
+      await store.save(car(elsewhere: true, monthly: 0).copyWith(repeat: () => 'rd'));
+      await money.enterDue(d(2027, 2, 15));
+      final p = await plan(d(2027, 2, 15));
+      expect((p.all.single.there, p.asks.length), (1000100, 0));
+      expect(((await store.read()).goals.single as Saving).repeat, 'rd');
+    });
+    test('can be stopped once the goal is reached, and is then free for the next one', () async {
+      await money.saveRepeat(rd);
+      final goal = car(elsewhere: true, monthly: 200, target: 500000).copyWith(repeat: () => 'rd');
+      await store.save(goal);
+      await store.save(car(id: 'next', monthly: 0));
+      await money.enterDue(d(2027, 1, 15));
+      final today = d(2027, 2, 2), before = await plan(today);
+      expect(before.all.first.reached, d(2027, 1, 10));
+      expect(before.asks.single.amount, 200);
+      await store.stopPayment(before.all.first.goal as Saving, today);
+      final after = await plan(today);
+      expect(after.asks.single.amount, 500200);
+      expect(await money.enterDue(d(2027, 6, 1)), isEmpty);
+    });
+  });
+
+  test('new amounts after another order, and the old ones again', () async {
+    await store.save(car());
+    await store.save(home());
+    await store.setAmounts({'car': 5, 'home': 7});
+    expect([for (final g in (await store.read()).goals) (g.asked, g.name)], [(5, 'Car'), (7, 'Home loan')]);
+  });
+
+  test('what is left is worked out from Money, with the owner\'s own guess at first', () async {
+    await money.saveRepeat(
+      Repeat(
+        id: 'salary',
+        title: 'Salary',
+        category: salaryCategory,
+        kind: Kind.income,
+        amount: 5000000,
+        dayOfMonth: 1,
+        month: m(2027, 1),
+        since: d(2027, 1, 1),
+      ),
+    );
+    await store.setEveryday(1800000);
+    expect((await store.read()).rough, 1800000);
+    expect((await plan(d(2027, 1, 10))).room!.left(m(2027, 1)), 3200000);
+    await money.save(Entry(id: 'e', day: d(2027, 1, 9), kind: Kind.spent, amount: 2000000, category: 'food'));
+    expect((await plan(d(2027, 1, 10))).room!.left(m(2027, 1)), 3000000);
+    await store.setEveryday(null);
+    expect((await store.read()).rough, isNull);
   });
 
   test('the owner\'s day and the reminder', () async {

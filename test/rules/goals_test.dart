@@ -3,6 +3,9 @@ import 'dart:math';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/goals/rules/forecast.dart';
 import 'package:dear_day/goals/rules/goal.dart';
+import 'package:dear_day/goals/rules/room.dart';
+import 'package:dear_day/money/rules/ledger.dart' show Kind;
+import 'package:dear_day/money/rules/repeats.dart' show Repeat;
 import 'package:flutter_test/flutter_test.dart';
 
 Day d(int y, int m, int day) => Day.ymd(y, m, day);
@@ -34,7 +37,19 @@ Saving saving(
   closed: closed,
 );
 
-Loan loan(String id, num owed, num emi, {Day? from, double rate = 0, int dueDay = 5, num extra = 0}) => Loan(
+Loan loan(
+  String id,
+  num owed,
+  num emi, {
+  Day? from,
+  double rate = 0,
+  int dueDay = 5,
+  num extra = 0,
+  PayBy payBy = PayBy.month,
+  double potRate = 0,
+  int? by,
+  int? later,
+}) => Loan(
   id: id,
   name: id,
   emoji: '🏦',
@@ -45,16 +60,39 @@ Loan loan(String id, num owed, num emi, {Day? from, double rate = 0, int dueDay 
   extra: r(extra),
   rate: (rate * 1000).round(),
   dueDay: dueDay,
+  payBy: payBy,
+  potRate: (potRate * 1000).round(),
+  by: by,
+  later: later,
+);
+
+/// A salary of [rupees] and nothing else.
+Room salary(num rupees, [Day? today]) => Room(
+  [
+    Repeat(
+      id: 'salary',
+      title: 'Salary',
+      category: 'salary',
+      kind: Kind.income,
+      amount: r(rupees),
+      dayOfMonth: 1,
+      month: 0,
+      since: d(2020, 1, 1),
+    ),
+  ],
+  everyday: 0,
+  today: today ?? dec31,
 );
 
 /// Nothing has happened yet.
 List<Standing> fresh(List<Goal> goals, [Day? today]) => [for (final g in goals) standingOf(g, today: today ?? dec31)];
 
-GoalPlan plan(List<Standing> all, [Day? today, int askDay = 2]) => GoalPlan(all, today: today ?? dec31, askDay: askDay);
+GoalPlan plan(List<Standing> all, [Day? today, int askDay = 2, Room? room]) =>
+    GoalPlan(all, today: today ?? dec31, askDay: askDay, room: room);
 
 /// "2029-11" for every goal, "never" where there is no end.
-Map<String, String> dates(List<Standing> all, {Day? today, int askDay = 2, bool share = true}) => {
-  for (final MapEntry(:key, :value) in plan(all, today, askDay).forecast(share: share).tracks.entries)
+Map<String, String> dates(List<Standing> all, {Day? today, int askDay = 2, bool share = true, Room? room}) => {
+  for (final MapEntry(:key, :value) in plan(all, today, askDay, room).forecast(share: share).tracks.entries)
     key: value.reached == null ? 'never' : '${value.reached! ~/ 12}-${'${value.reached! % 12 + 1}'.padLeft(2, '0')}',
 };
 
@@ -421,6 +459,25 @@ void main() {
         (m(2027, 10), 'b', r(1000), 'c'),
       ]);
     });
+    test('only as much as is really left', () {
+      List<int> amounts(num money) {
+        final p = plan(fresh([loan('emi', 30000, 10000), saving('car', 90000, 5000)]), null, 2, salary(money));
+        return [for (final h in p.handovers(p.forecast()).take(1)) h.amount];
+      }
+
+      expect(
+        [amounts(20000), amounts(12000), amounts(4000)],
+        [
+          [r(10000)],
+          [r(7000)],
+          [0],
+        ],
+      );
+    });
+    test('a payment that ended before the goal was reached is not free', () {
+      final rd = saving('rd', 20000, 1000, elsewhere: true).copyWith(auto: () => (amount: r(5000), day: 1, until: m(2027, 3)));
+      expect(handed(fresh([rd, saving('b', 90000, 100)])).first, (m(2027, 5), 'rd', r(1000), 'b'));
+    });
     test('nothing to say about what is never reached or gives nothing', () {
       expect(handed(fresh([loan('forever', 100000, 100, rate: 24), saving('later', 5000, 0)])), isEmpty);
     });
@@ -444,6 +501,297 @@ void main() {
     });
   });
 
+  group('Only what is left can be saved', () {
+    test('a goal gets no more than that, and is reached later', () {
+      final trip = fresh([saving('trip', 60000, 10000)]);
+      expect(dates(trip), {'trip': '2027-06'});
+      expect(dates(trip, room: salary(10000)), {'trip': '2027-06'});
+      expect(dates(trip, room: salary(6000)), {'trip': '2027-10'});
+      expect(dates(trip, room: salary(0)), {'trip': 'never'});
+    });
+    test('EMIs come first, then the goals in the order of the list', () {
+      final emi = loan('emi', 100000, 10000), a = saving('a', 60000, 5000), b = saving('b', 60000, 5000), eighteen = salary(18000);
+      final f = plan(fresh([a, b, emi]), null, 2, eighteen).forecast();
+      expect((f.of('emi').given[1], f.of('a').given[1], f.of('b').given[1]), (r(10000), r(5000), r(3000)));
+      expect(dates(fresh([a, b, emi]), room: eighteen), {'a': '2027-11', 'b': '2028-01', 'emi': '2027-10'});
+      expect(dates(fresh([b, a, emi]), room: eighteen), {'a': '2028-01', 'b': '2027-11', 'emi': '2027-10'});
+    });
+    test('an EMI that ends leaves more, also without any freed money', () {
+      final goals = fresh([loan('emi', 30000, 10000), saving('a', 100000, 10000)]);
+      final f = plan(goals, null, 2, salary(12000)).forecast();
+      expect(f.of('a').given.sublist(1, 5), [r(2000), r(2000), r(2000), r(12000)]);
+    });
+    test('freed money goes on only as far as something is left', () {
+      final goals = fresh([loan('emi', 10000, 10000), saving('a', 100000, 1000), saving('b', 100000, 2000)]);
+      final f = plan(goals, null, 2, salary(9000)).forecast();
+      expect((f.of('a').given[2], f.of('b').given[2]), (r(7000), r(2000)));
+    });
+    test('an EMI is taken off once, whether it is due before or after the owner is asked', () {
+      for (final due in [1, 2, 3, 28]) {
+        final f = plan(fresh([loan('emi', 90000, 10000, dueDay: due), saving('a', 100000, 9000)]), null, 2, salary(15000)).forecast();
+        expect(f.of('a').given.sublist(1, 4), [r(5000), r(5000), r(5000)], reason: 'due on $due');
+      }
+    });
+    test('an EMI that was paid this month before the loan was entered is gone too', () {
+      final today = d(2027, 1, 10), home = loan('emi', 100000, 10000, from: today), a = saving('a', 100000, 9000, from: today);
+      expect(plan(fresh([home, a], today), today, 20, salary(15000, today)).forecast().of('a').given.take(2), [r(5000), r(5000)]);
+    });
+    test('a month without an answer counts as one like the running month', () {
+      final today = d(2027, 3, 2), a = saving('a', 100000, 9000);
+      final done = standingOf(loan('emi', 10000, 10000), emis: [(day: d(2027, 1, 5), amount: r(10000))], today: today);
+      final late_ = plan(
+        [
+          done,
+          standingOf(a, answered: {m(2027, 1)}, today: today),
+        ],
+        today,
+        2,
+        salary(12000, today),
+      );
+      expect([for (final q in late_.asks) q.amount], [r(12000), r(12000)]);
+    });
+    test('an EMI is paid even when that is more than there is', () {
+      expect(dates(fresh([loan('emi', 30000, 10000), saving('a', 5000, 1000)]), room: salary(8000)), {'emi': '2027-03', 'a': '2027-04'});
+    });
+    test('what was paid in the running month is gone', () {
+      final today = d(2027, 1, 6), home = loan('emi', 100000, 10000), a = saving('a', 100000, 9000), b = saving('b', 90000, 9000);
+      final paid = standingOf(home, emis: [(day: d(2027, 1, 5), amount: r(10000))], today: today);
+      final f = plan(
+        [
+          paid,
+          ...fresh([a, b], today),
+        ],
+        today,
+        20,
+        salary(15000),
+      ).forecast();
+      expect(f.of('a').given.take(2), [r(5000), r(5000)]);
+      final answered = standingOf(a, answered: {m(2027, 1)}, inside: [(day: today, amount: r(9000))], today: today);
+      final g = plan(
+        [
+          paid,
+          answered,
+          ...fresh([b], today),
+        ],
+        today,
+        20,
+        salary(23000),
+      ).forecast();
+      expect(g.of('b').given.take(2), [r(4000), r(4000)]);
+    });
+    test('the question asks for the agreed amount, and for freed money only as far as it is there', () {
+      final today = d(2027, 2, 2), a = saving('a', 100000, 9000);
+      final done = standingOf(loan('emi', 10000, 10000), emis: [(day: d(2027, 1, 5), amount: r(10000))], today: today);
+      List<int> asks(num room) => [
+        for (final q in plan(
+          [
+            done,
+            standingOf(a, answered: {m(2027, 1)}, today: today),
+          ],
+          today,
+          2,
+          salary(room, today),
+        ).asks)
+          q.amount ~/ 100,
+      ];
+      expect(
+        [asks(50000), asks(12000), asks(3000)],
+        [
+          [19000],
+          [12000],
+          [9000],
+        ],
+      );
+    });
+  });
+
+  test('a goal knows when next month has less for it than it asks for', () {
+    int? tight(String id, Room? room) =>
+        plan(fresh([loan('emi', 90000, 10000), saving('a', 100000, 6000), saving('b', 1000, 4000)]), null, 2, room).forecast().of(id).tight;
+    expect([tight('a', null), tight('b', null)], [null, null], reason: 'nothing is known about what is left');
+    expect([tight('a', salary(18000)), tight('b', salary(18000))], [null, null], reason: 'the second one needs only 1,000');
+    expect([tight('a', salary(14000)), tight('b', salary(14000))], [r(4000), 0]);
+  });
+
+  group('The amount for a wished month', () {
+    test('is not possible when less is left, and the earliest month is known', () {
+      final car = saving('car', 120000, 0), all = plan(fresh([car]), null, 2, salary(10000));
+      expect(all.amountFor(car, m(2027, 12)), r(10000));
+      expect(all.amountFor(car, m(2027, 11)), isNull);
+      expect(all.earliest(car), m(2027, 12));
+      expect(plan(fresh([car]), null, 2, salary(0)).earliest(car), isNull);
+      expect(plan(fresh([car])).earliest(car), m(2027, 1), reason: 'nothing is known about what is left');
+    });
+    test('leaves to the goals above it what they need', () {
+      final car = saving('car', 60000, 0), all = plan(fresh([saving('first', 60000, 6000), car]), null, 2, salary(10000));
+      expect(all.earliest(car), m(2027, 12), reason: '40,000 beside the first one, then 10,000 a month');
+      expect(all.amountFor(car, m(2027, 12)), r(4000));
+    });
+    test('for a loan is what has to be paid on top of the EMI', () {
+      final l = loan('l', 120000, 10000), all = plan(fresh([l]));
+      expect(all.amountFor(l, m(2027, 8)), r(5000));
+      expect(all.amountFor(l, m(2027, 12)), 0);
+      expect(plan(fresh([l]), null, 2, salary(14000)).amountFor(l, m(2027, 8)), isNull);
+      expect(plan(fresh([l]), null, 2, salary(14000)).earliest(l), m(2027, 9));
+    });
+    test('for a loan with interest is the smallest that is enough', () {
+      for (final way in PayBy.values) {
+        final l = loan('l', 500000, 12000, rate: 9.5, payBy: way, potRate: 6.5),
+            all = plan(fresh([l])),
+            need = all.amountFor(l, m(2028, 12))!;
+        int end(int extra) => all.trying(l.copyWith(extra: extra)).forecast().of('l').reached!;
+        expect(end(need), lessThanOrEqualTo(m(2028, 12)), reason: '$way');
+        expect(end(need - 100), greaterThan(m(2028, 12)), reason: '$way');
+      }
+    });
+  });
+
+  group('Money put aside for a loan', () {
+    test('in an RD is paid in after twelve months, and the next RD begins', () {
+      final l = loan('l', 300000, 5000, extra: 5000, payBy: PayBy.year), f = plan(fresh([l])).forecast().of('l');
+      // January to December: 60,000 by EMI and 60,000 in the RD, and the same again.
+      expect(f.lumps, [
+        (month: m(2028, 1), amount: r(60000)),
+        (month: m(2029, 1), amount: r(60000)),
+        (month: m(2029, 6), amount: r(30000)),
+      ]);
+      expect(f.reached, m(2029, 6));
+      expect(f.given[1], r(10000));
+    });
+    test('until it covers the loan closes it in one go', () {
+      final l = loan('l', 300000, 5000, extra: 5000, payBy: PayBy.end), f = plan(fresh([l])).forecast().of('l');
+      expect(f.lumps, [(month: m(2029, 6), amount: r(150000))]);
+      expect(f.reached, m(2029, 6));
+    });
+    test('earns on the 1st, and saves less interest than paying at once', () {
+      int interest(PayBy way) {
+        final t = plan(fresh([loan('l', 500000, 10000, rate: 9, extra: 5000, payBy: way, potRate: 6)])).forecast().of('l');
+        return t.interest - t.earned;
+      }
+
+      final [month, year, end] = [for (final way in PayBy.values) interest(way)];
+      expect(month, lessThan(year));
+      expect(year, lessThan(end));
+      final t = plan(fresh([loan('l', 100000, 1000, extra: 1000, payBy: PayBy.year, potRate: 12)])).forecast().of('l');
+      // Twelve times 1,000, each growing by one percent a month until January.
+      final sum = [for (var k = 1; k <= 12; k++) 1000 * pow(1.01, k)].reduce((a, b) => a + b);
+      expect(t.lumps.first.amount / 100, closeTo(sum, .1));
+    });
+    test('stands apart from what is owed, and is empty after it came back', () {
+      final l = loan('l', 100000, 5000, extra: 2000, payBy: PayBy.year, potRate: 12);
+      Standing on(Day today, List<Paid> pot) => standingOf(l, pot: pot, today: today);
+      final two = [(day: d(2027, 1, 2), amount: r(2000)), (day: d(2027, 2, 2), amount: r(2000))];
+      final s = on(d(2027, 2, 3), two);
+      expect((s.pot, s.potFrom, s.amount), (r(4020), m(2027, 1), r(100000)));
+      final back = on(d(2027, 2, 3), [...two, (day: d(2027, 2, 3), amount: -r(3990))]);
+      expect((back.pot, back.potFrom), (0, null));
+      final next = on(d(2027, 2, 3), [...two, (day: d(2027, 2, 3), amount: -r(4020)), (day: d(2027, 2, 3), amount: r(500))]);
+      expect((next.pot, next.potFrom), (r(500), m(2027, 2)));
+    });
+
+    group('the question whether it was paid in', () {
+      final l = loan('l', 300000, 5000, extra: 5000, payBy: PayBy.year);
+      List<Paid> saved(int months) => [for (var k = 0; k < months; k++) (day: dayIn(m(2027, 1) + k, 2), amount: r(5000))];
+      Set<int> until(int months) => {for (var k = 0; k < months; k++) m(2027, 1) + k};
+      GoalPlan on(Day today, int months, {Loan? as, List<Paid> emis = const []}) =>
+          plan([standingOf(as ?? l, pot: saved(months), answered: until(months), emis: emis, today: today)], today);
+
+      test('comes when the RD is due, before the next one is asked about', () {
+        expect(on(d(2027, 12, 31), 12).payIns, isEmpty);
+        expect(on(d(2028, 1, 1), 12).payIns, isEmpty);
+        final due = on(d(2028, 1, 2), 12);
+        expect(due.payIns, [(goal: l, day: d(2028, 1, 2), pot: r(60000), amount: r(60000))]);
+        expect(due.asks, isEmpty);
+      });
+      test('waits for the months before it that have no answer yet', () {
+        final late_ = on(d(2028, 2, 10), 11);
+        expect(late_.payIns, isEmpty);
+        expect([for (final q in late_.asks) q.month], [m(2027, 12)]);
+      });
+      test('can wait for another month', () {
+        final later = on(d(2028, 1, 2), 12, as: l.copyWith(later: () => m(2028, 2)));
+        expect(later.payIns, isEmpty);
+        expect([for (final q in later.asks) q.month], [m(2028, 1)]);
+        expect(later.forecast().of('l').lumps.first.month, m(2028, 2));
+      });
+      test('comes at once when the RD covers what is owed, and never asks for more than that', () {
+        final small = loan('l', 40000, 5000, extra: 5000, payBy: PayBy.end);
+        final p = on(
+          d(2027, 5, 1),
+          4,
+          as: small,
+          emis: [
+            for (final k in [1, 2, 3, 4]) (day: d(2027, k, 5), amount: r(5000)),
+          ],
+        );
+        expect(p.payIns, [(goal: small, day: d(2027, 5, 1), pot: r(20000), amount: r(20000))]);
+        expect(p.forecast().of('l').reached, m(2027, 5));
+      });
+      test('asks for what is left in it when the loan is over', () {
+        final small = loan('l', 5000, 5000, extra: 1000, payBy: PayBy.year);
+        final p = on(d(2027, 2, 1), 1, as: small, emis: [(day: d(2027, 1, 5), amount: r(5000))]);
+        expect([for (final x in p.payIns) (x.pot, x.amount)], [(r(5000), 0)]);
+      });
+    });
+  });
+
+  group('A recurring payment that goes to a goal by itself', () {
+    Saving rd({int? until, int day = 10, num own = 0, num target = 60000}) =>
+        saving('rd', target, own, elsewhere: true).copyWith(auto: () => (amount: r(5000), day: day, until: until));
+    test('counts like an EMI, without a question', () {
+      expect(dates(fresh([rd()])), {'rd': '2027-12'});
+      expect(plan(fresh([rd()], d(2027, 1, 20)), d(2027, 1, 20)).asks, isEmpty);
+      expect(dates(fresh([rd(own: 5000)])), {'rd': '2027-06'});
+    });
+    test('ends when it ends in Money', () {
+      expect(dates(fresh([rd(until: m(2027, 6))])), {'rd': 'never'});
+      expect(dates(fresh([rd(until: m(2027, 12))])), {'rd': '2027-12'});
+    });
+    test('comes before everything that is asked about', () {
+      final f = plan(fresh([saving('a', 90000, 5000), rd()]), null, 2, salary(8000)).forecast();
+      expect((f.of('a').given[1], f.of('rd').given[1]), (r(3000), r(5000)));
+    });
+    test('is free once the goal is reached, as long as it would have gone on', () {
+      final after = saving('after', 90000, 0);
+      expect(plan(fresh([rd(target: 10000), after])).forecast().of('after').given.sublist(1, 5), [0, 0, r(5000), r(5000)]);
+      expect(plan(fresh([rd(target: 10000, until: m(2027, 3)), after])).forecast().of('after').given.sublist(1, 5), [0, 0, r(5000), 0]);
+    });
+    test('is not free while it still goes out for a goal that was reached', () {
+      final today = d(2027, 3, 1), done = standingOf(rd(target: 100), paid: [(day: d(2027, 1, 10), amount: r(5000))], today: today);
+      expect(done.reached, isNotNull);
+      expect(
+        plan([
+          done,
+          ...fresh([saving('after', 9000, 0)], today),
+        ], today).forecast().of('after').given.take(3),
+        [0, 0, 0],
+      );
+    });
+  });
+
+  group('A new order', () {
+    final a = saving('a', 60000, 0, by: m(2027, 12)), b = saving('b', 60000, 0, by: m(2027, 12));
+    test('gives the goals with a wished month the amounts that reach it, the first one first', () {
+      final p = plan(fresh([a, b]), null, 2, salary(8000)), next = p.mended();
+      expect([for (final g in next) (g.id, g.asked)], [('a', r(5000))], reason: 'b cannot be reached by then');
+      expect(
+        [
+          for (final g in plan(fresh([b, a]), null, 2, salary(8000)).mended()) (g.id, g.asked),
+        ],
+        [('b', r(5000))],
+      );
+      expect(
+        [
+          for (final g in plan(fresh([a, b]), null, 2, salary(10000)).mended()) (g.id, g.asked),
+        ],
+        [('a', r(5000)), ('b', r(5000))],
+      );
+    });
+    test('changes nothing that is in time, and nothing without a wish', () {
+      expect(plan(fresh([a.asking(r(7000)), saving('c', 60000, 10)])).mended(), isEmpty);
+    });
+  });
+
   test('random goals end as a slow day by day count says', () {
     final random = Random(5);
     for (var n = 0; n < 400; n++) {
@@ -456,18 +804,67 @@ void main() {
     }
   });
 
+  test('random goals inside a random salary, with RDs and payments that go out by themselves, end as a slow count says', () {
+    final random = Random(17);
+    var short = 0, closed = 0;
+    for (var n = 0; n < 500; n++) {
+      final today = d(2027, 1 + random.nextInt(12), 1 + random.nextInt(28)), askDay = 1 + random.nextInt(31);
+      final goals = [
+        for (final g in _randomGoals(random, today))
+          switch (g) {
+            Loan() => g.copyWith(
+              payBy: PayBy.values[random.nextInt(3)],
+              potRate: random.nextBool() ? 0 : random.nextInt(800) * 10,
+              extra: random.nextInt(4) == 0 ? 0 : r(random.nextInt(9000)),
+            ),
+            Saving(elsewhere: true) when random.nextBool() => g.copyWith(
+              auto: () => (
+                amount: r(500 + random.nextInt(4000)),
+                day: 1 + random.nextInt(31),
+                until: random.nextBool() ? null : monthOf(today) + random.nextInt(40),
+              ),
+            ),
+            _ => g,
+          },
+      ];
+      final money = random.nextInt(70000);
+      final f = GoalPlan(fresh(goals, today), today: today, askDay: askDay, room: salary(money, today)).forecast();
+      final slow = _slow(goals, today, askDay, salary: r(money));
+      for (final g in goals) {
+        expect(f.of(g.id).reached, slow[g.id], reason: 'round $n, ${g.id}, ₹$money, asked on $askDay, today $today');
+        if (f.of(g.id).reached == null) short++;
+        closed += f.of(g.id).lumps.length;
+      }
+    }
+    expect(short, greaterThan(20));
+    expect(closed, greaterThan(300));
+  });
+
   test('a plan that is followed never moves, whatever day the app is opened', () {
     final random = Random(9);
-    var checked = 0;
+    var checked = 0, paidIn = 0;
     for (var n = 0; n < 120; n++) {
       var today = d(2027, 1 + random.nextInt(12), 1 + random.nextInt(28));
-      final askDay = 1 + random.nextInt(31), goals = _randomGoals(random, today, short: true);
+      final askDay = 1 + random.nextInt(31);
+      final goals = [
+        for (final g in _randomGoals(random, today, short: true))
+          g is Loan && random.nextBool() ? g.copyWith(payBy: PayBy.values[random.nextInt(3)], potRate: random.nextInt(8000)) : g,
+      ];
       final emis = {for (final g in goals) g.id: <Paid>[]}, promised = <int, int>{};
       final paid = {for (final g in goals) g.id: <Paid>[]}, inside = {for (final g in goals) g.id: <Paid>[]};
+      final pot = {for (final g in goals) g.id: <Paid>[]};
       final answered = {for (final g in goals) g.id: <int>{}};
       List<Standing> now() => [
         for (final g in goals)
-          standingOf(g, emis: emis[g.id]!, paid: paid[g.id]!, inside: inside[g.id]!, answered: answered[g.id]!, today: today),
+          standingOf(
+            g,
+            emis: emis[g.id]!,
+            paid: paid[g.id]!,
+            inside: inside[g.id]!,
+            pot: pot[g.id]!,
+            answered: answered[g.id]!,
+            today: today,
+          ),
       ];
       GoalPlan all() => GoalPlan(now(), today: today, askDay: askDay, promised: promised);
       Map<String, int?> ends() => {for (final MapEntry(:key, :value) in all().forecast().tracks.entries) key: value.reached};
@@ -484,10 +881,17 @@ void main() {
         }
         today = today.add(1);
         // Answered in any order. Each answer leaves the other questions as they were.
-        for (var asks = all().asks; asks.isNotEmpty; asks = all().asks) {
-          final q = asks[random.nextInt(asks.length)];
-          final g = q.goal, at = (day: dayIn(q.month, askDay), amount: q.amount);
-          (g is Saving && !g.elsewhere ? inside : paid)[g.id]!.add(at);
+        for (var p = all(); p.asks.isNotEmpty || p.payIns.isNotEmpty; p = all()) {
+          final asks = p.asks, dues = p.payIns, k = random.nextInt(asks.length + dues.length);
+          if (k >= asks.length) {
+            final x = dues[k - asks.length];
+            pot[x.goal.id]!.add((day: x.day, amount: -x.pot));
+            if (x.amount > 0) paid[x.goal.id]!.add((day: x.day, amount: x.amount));
+            paidIn++;
+            continue;
+          }
+          final q = asks[k], g = q.goal, at = (day: dayIn(q.month, askDay), amount: q.amount);
+          (g is Loan && g.payBy != PayBy.month ? pot : (g is Saving && !g.elsewhere ? inside : paid))[g.id]!.add(at);
           answered[g.id]!.add(q.month);
           promised[q.month] = (promised[q.month] ?? 0) + q.free;
         }
@@ -496,6 +900,7 @@ void main() {
       }
     }
     expect(checked, greaterThan(10000));
+    expect(paidIn, greaterThan(20));
   });
 }
 
@@ -527,8 +932,9 @@ List<Goal> _randomGoals(Random random, Day today, {bool short = false}) => [
 ];
 
 /// Lives through every single day, which is slow and leaves nothing to think about.
-Map<String, int?> _slow(List<Goal> goals, Day today, int askDay) {
+Map<String, int?> _slow(List<Goal> goals, Day today, int askDay, {int? salary}) {
   final has = {for (final g in goals) g.id: g.start}, end = <String, Day>{}, took = <String, int>{};
+  final pot = {for (final g in goals) g.id: 0}, began = <String, int>{};
   bool full(Goal g) => switch (g) {
     Saving() => has[g.id]! >= g.target,
     Loan() => has[g.id]! <= 0,
@@ -540,43 +946,94 @@ Map<String, int?> _slow(List<Goal> goals, Day today, int askDay) {
   }
 
   int cent(int amount, int rate) => (amount * rate / 1200000 + 1e-9).round();
+  bool runs(Auto a, Day day) => a.until == null || monthOf(day) <= a.until!;
+  void payIn(Loan g) {
+    has[g.id] = max(0, has[g.id]! - pot[g.id]!);
+    pot[g.id] = 0;
+    began.remove(g.id);
+  }
+
   look(today);
+  // A payment that still goes out for a goal that is reached already is not free.
+  final done = {...end.keys};
   for (var day = today.add(1); end.length < goals.length && monthOf(day) < monthOf(today) + mostMonths; day = day.add(1)) {
     if (day.dayOfMonth == 1) {
       took.clear();
       for (final g in goals) {
         if (g is Saving && g.elsewhere && !end.containsKey(g.id)) has[g.id] = has[g.id]! + cent(has[g.id]!, g.rate);
+        if (g is Loan) pot[g.id] = pot[g.id]! + cent(pot[g.id]!, g.potRate);
       }
       look(day);
     }
     for (final g in goals) {
-      if (g is! Loan || end.containsKey(g.id) || dayIn(monthOf(day), g.dueDay) != day) continue;
-      final owed = has[g.id]! + cent(has[g.id]!, g.rate), pay = min(owed, g.monthly);
-      has[g.id] = owed - pay;
-      took[g.id] = pay;
+      if (end.containsKey(g.id)) continue;
+      if (g is Loan && dayIn(monthOf(day), g.dueDay) == day) {
+        final owed = has[g.id]! + cent(has[g.id]!, g.rate), pay = min(owed, g.monthly);
+        has[g.id] = owed - pay;
+        took[g.id] = pay;
+      }
+      if (g case Saving(:final auto?) when dayIn(monthOf(day), auto.day) == day && runs(auto, day)) {
+        final pay = min(g.target - has[g.id]!, auto.amount);
+        has[g.id] = has[g.id]! + pay;
+        took[g.id] = pay;
+      }
     }
     look(day);
-    if (dayIn(monthOf(day), askDay) != day) continue;
-    // What is reached gives its amount, this month without what it took itself.
-    var free = 0;
+    if (dayIn(monthOf(day), askDay) == day) {
+      for (final g in goals) {
+        if (g is! Loan || end.containsKey(g.id) || pot[g.id] == 0) continue;
+        if (g.payBy == PayBy.year && monthOf(day) >= began[g.id]! + 12 || pot[g.id]! >= has[g.id]!) payIn(g);
+      }
+      look(day);
+      // What is reached gives its amount, this month without what it took itself.
+      var free = 0;
+      for (final g in goals) {
+        if (end[g.id] case final on?) {
+          final own = g is Saving && g.auto != null && (done.contains(g.id) || !runs(g.auto!, day)) ? g.asked : g.each;
+          free += own - (monthOf(on) == monthOf(day) ? took[g.id] ?? 0 : 0);
+        }
+      }
+      // What was paid this month, and what will be until its last day.
+      var left = salary ?? 1 << 50;
+      for (final g in goals) {
+        left -= took[g.id] ?? 0;
+        if (end.containsKey(g.id) || took.containsKey(g.id)) continue;
+        if (g is Loan) left -= min(has[g.id]! + cent(has[g.id]!, g.rate), g.monthly);
+        if (g case Saving(:final auto?) when runs(auto, dayIn(monthOf(day), auto.day) > day ? day : dayIn(monthOf(day) + 1, 1))) {
+          left -= min(g.target - has[g.id]! + cent(g.target - has[g.id]!, g.rate), auto.amount);
+        }
+      }
+      left = max(0, left);
+      void give(Goal g, int amount) {
+        left -= amount;
+        if (g is Loan && g.payBy != PayBy.month) {
+          if (amount > 0) began.putIfAbsent(g.id, () => monthOf(day));
+          pot[g.id] = pot[g.id]! + amount;
+        } else {
+          has[g.id] = has[g.id]! + (g is Loan ? -amount : amount);
+        }
+      }
+
+      int need(Goal g) => g is Saving ? g.target - has[g.id]! : max(0, has[g.id]! - pot[g.id]!);
+      final open = [
+        for (final g in goals)
+          if (!end.containsKey(g.id)) g,
+      ];
+      for (final g in open) {
+        final own = [need(g), g.asked, left].reduce(min);
+        give(g, own);
+        free += g.asked - own;
+      }
+      for (final g in open) {
+        final more = max(0, [need(g), free, left].reduce(min));
+        give(g, more);
+        free -= more;
+      }
+    }
     for (final g in goals) {
-      if (end[g.id] case final on?) free += g.each - (monthOf(on) == monthOf(day) ? took[g.id] ?? 0 : 0);
-    }
-    void give(Goal g, int amount) => has[g.id] = has[g.id]! + (g is Loan ? -amount : amount);
-    int need(Goal g) => g is Saving ? g.target - has[g.id]! : has[g.id]!;
-    final open = [
-      for (final g in goals)
-        if (!end.containsKey(g.id)) g,
-    ];
-    for (final g in open) {
-      final own = min(need(g), g.asked);
-      give(g, own);
-      free += g.asked - own;
-    }
-    for (final g in open) {
-      final more = min(need(g), free);
-      give(g, more);
-      free -= more;
+      if (g is Loan && !end.containsKey(g.id) && pot[g.id]! > 0 && pot[g.id]! >= has[g.id]!) {
+        if (day >= dayIn(monthOf(day), askDay)) payIn(g);
+      }
     }
     look(day);
   }

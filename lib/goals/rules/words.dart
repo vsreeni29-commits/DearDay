@@ -40,5 +40,8 @@ String nth(int day) {
 /// reached before it is.
 String savedSoFar(int paise) => rupees(paise ~/ 100 * 100);
 
+/// What is only worked out ahead, such as interest, in whole rupees. Its paise would promise more than anybody can know.
+String about(int paise) => rupees((paise + 50) ~/ 100 * 100);
+
 /// The same for a loan, rounded up, so that it never looks paid back while something is owed.
 String stillOwed(int paise) => rupees((paise + 99) ~/ 100 * 100);

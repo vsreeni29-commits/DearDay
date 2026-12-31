@@ -2,6 +2,7 @@ import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/goals/rules/forecast.dart';
 import 'package:dear_day/goals/rules/goal.dart';
 import 'package:dear_day/goals/rules/link.dart';
+import 'package:dear_day/goals/rules/room.dart';
 import 'package:dear_day/money/rules/categories.dart';
 import 'package:dear_day/money/rules/ledger.dart';
 import 'package:dear_day/money/rules/repeats.dart';
@@ -10,7 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 Day d(int y, int m, int day) => Day.ymd(y, m, day);
 int m(int y, int month) => monthOf(d(y, month, 1));
 
-Saving car({bool elsewhere = false, int monthly = 1250000, Day? closed, int target = 60000000}) => Saving(
+Saving car({bool elsewhere = false, int monthly = 1250000, Day? closed, int target = 60000000, String? repeat}) => Saving(
   id: 'car',
   name: 'Car',
   emoji: '🚗',
@@ -19,8 +20,18 @@ Saving car({bool elsewhere = false, int monthly = 1250000, Day? closed, int targ
   target: target,
   elsewhere: elsewhere,
   closed: closed,
+  repeat: repeat,
 );
-Loan home({int owed = 36000000, int emi = 1500000, int extra = 0, int dueDay = 5, int rate = 0, Day? from}) => Loan(
+Loan home({
+  int owed = 36000000,
+  int emi = 1500000,
+  int extra = 0,
+  int dueDay = 5,
+  int rate = 0,
+  Day? from,
+  PayBy payBy = PayBy.month,
+  String repeat = 'emi',
+}) => Loan(
   id: 'home',
   name: 'Home loan',
   emoji: '🏠',
@@ -31,7 +42,8 @@ Loan home({int owed = 36000000, int emi = 1500000, int extra = 0, int dueDay = 5
   extra: extra,
   rate: rate,
   dueDay: dueDay,
-  repeat: 'emi',
+  payBy: payBy,
+  repeat: repeat,
 );
 Repeat repeat(
   String id,
@@ -64,6 +76,7 @@ GoalPlan plan(
   List<Entry> entries = const [],
   List<Repeat> repeats = const [],
   Map<String, Set<int>> used = const {},
+  int everyday = 0,
   required Day today,
 }) => planOf(
   goals: goals,
@@ -74,6 +87,7 @@ GoalPlan plan(
   entries: entries,
   repeats: repeats,
   used: used,
+  room: Room(repeats, everyday: everyday, today: today),
   today: today,
 );
 
@@ -111,6 +125,59 @@ void main() {
         today: d(2027, 1, 4),
       ).all.single;
       expect((s.amount, s.inside, s.there), (1200000, 700000, 1900000));
+    });
+    test('what is saved in an RD for a loan is not paid into it, until it is', () {
+      final entries = [
+        entry(d(2027, 1, 4), Kind.spent, 900000, goal: 'home'),
+        entry(d(2027, 1, 4), Kind.taken, 1000000, goal: 'home'),
+        entry(d(2027, 1, 2), Kind.saved, 500000, goal: 'home'),
+        entry(d(2027, 1, 1), Kind.saved, 500000, goal: 'home'),
+      ];
+      final after = plan(
+        [home(payBy: PayBy.year)],
+        entries: entries,
+        today: d(2027, 1, 4),
+      ).all.single;
+      expect((after.amount, after.pot), (36000000 - 900000, 0));
+      final before = plan(
+        [home(payBy: PayBy.year)],
+        entries: entries.sublist(2),
+        today: d(2027, 1, 4),
+      ).all.single;
+      expect((before.amount, before.pot, before.potFrom), (36000000, 1000000, m(2027, 1)));
+      expect(paidTo(home(), entries), [(day: d(2027, 1, 4), amount: 900000)]);
+    });
+    test('an RD that begins again on the day the last one was paid in is not lost', () {
+      final entries = [
+        entry(d(2027, 1, 4), Kind.saved, 500000, goal: 'home'),
+        entry(d(2027, 1, 4), Kind.taken, 1000000, goal: 'home'),
+        entry(d(2027, 1, 2), Kind.saved, 1000000, goal: 'home'),
+      ];
+      expect(
+        plan(
+          [home(payBy: PayBy.year)],
+          entries: entries,
+          today: d(2027, 1, 4),
+        ).all.single.pot,
+        500000,
+      );
+    });
+    test('a recurring payment that belongs to a saving goal, for as long as it goes out', () {
+      final goal = car(elsewhere: true, repeat: 'rd');
+      GoalPlan on(Day today, {Day? until}) => plan(
+        [goal],
+        repeats: [repeat('rd', 500000, category: 'bills', day: 10, until: until)],
+        used: {
+          'rd': {m(2027, 1)},
+        },
+        entries: [entry(d(2027, 1, 10), Kind.spent, 500000, repeat: 'rd')],
+        today: today,
+      );
+      final s = on(d(2027, 1, 12)).all.single;
+      expect((s.amount, s.gone, s.pays), (500000, 500000, m(2027, 2)));
+      expect((s.goal as Saving).auto, (amount: 500000, day: 10, until: null));
+      expect((on(d(2027, 1, 12), until: d(2027, 9, 10)).all.single.goal as Saving).auto!.until, m(2027, 9));
+      expect((on(d(2027, 1, 12), until: d(2027, 1, 10)).all.single.goal as Saving).auto, isNull);
     });
     test('the EMI is what Money says', () {
       final s = plan([home()], repeats: [repeat('emi', 1600000)], today: d(2027, 1, 1)).all.single;
@@ -212,7 +279,10 @@ void main() {
 
   group('Each month', () {
     final salary = repeat('salary', 8500000, category: salaryCategory, kind: Kind.income, day: 1);
-    test('is the salary, minus every EMI, minus what is saved', () {
+    EachMonth of(List<Goal> goals, List<Repeat> repeats, Day today, {int everyday = 0}) =>
+        eachMonth(plan(goals, repeats: repeats, everyday: everyday, today: today));
+
+    test('is what comes in, less EMIs, other recurring payments and everyday spending, and what the goals need of the rest', () {
       final repeats = [
         salary,
         repeat('emi', 1500000),
@@ -222,76 +292,61 @@ void main() {
         repeat('bonus', 9900000, category: salaryCategory, kind: Kind.income, every: 12),
         repeat('old', 77700, until: d(2027, 1, 5)),
       ];
-      final e = eachMonth(plan([home(extra: 100000), car()], repeats: repeats, today: d(2027, 2, 1)), repeats, const {});
-      expect((e.income, e.emis, e.savings, e.others), (8500000, 1920000, 1350000, 2300000));
-      expect((e.left, e.free), (5230000, 2930000));
+      final e = of([home(extra: 100000), car()], repeats, d(2027, 2, 1), everyday: 2000000);
+      expect((e.income, e.emis, e.others, e.everyday), (8500000, 1920000, 2300000, 2000000));
+      expect((e.left, e.goals, e.free), (2280000, 1350000, 930000));
     });
-    test('what a finished loan frees is saved, until nothing is left to save for', () {
+    test('counts a payment that belongs to a goal with the goals', () {
+      final e = of([car(elsewhere: true, monthly: 100000, repeat: 'rd')], [salary, repeat('rd', 500000, category: 'bills')], d(2027, 2, 1));
+      expect((e.others, e.left, e.goals), (0, 8500000, 600000));
+    });
+    test('counts the EMI of a loan that is not in Money any more', () {
+      expect(of([home(repeat: 'gone')], [salary], d(2027, 2, 1)).emis, 1500000);
+    });
+    test('what a finished loan frees goes to the goals, until nothing is left to save for', () {
       final done = home(owed: 0), today = d(2027, 2, 1);
-      expect(eachMonth(plan([done, car()], repeats: [salary], today: today), [salary], const {}).savings, 2750000);
-      expect(
-        eachMonth(
-          plan(
-            [done, car(closed: today)],
-            repeats: [salary],
-            today: today,
-          ),
-          [salary],
-          const {},
-        ).savings,
-        0,
-      );
+      expect(of([done, car()], [salary], today).goals, 2750000);
+      expect(of([done, car(closed: today)], [salary], today).goals, 0);
+    });
+    test('the last EMI is not taken off once more on the day it pays the loan back', () {
+      final today = d(2027, 2, 5), done = home(owed: 0);
+      final e = of([done, car()], [salary, repeat('emi', 1500000, day: 5, until: today)], today);
+      expect((e.emis, e.left, e.goals, e.free), (0, 8500000, 2750000, 5750000));
     });
   });
 
-  group('What was really spent', () {
-    Entry spent(Day day, int amount, {String? category, Kind kind = Kind.spent, Side side = Side.debit, String? repeat, String? goal}) =>
-        Entry(
-          id: '$day$amount$kind',
-          day: day,
-          kind: kind,
-          side: side,
-          amount: amount,
-          category: category ?? '',
-          repeat: repeat,
-          goal: goal,
-        );
-    ({int each, int months, int last})? real(List<Entry> entries, Day today, {Day? from}) =>
-        reallySpent(plan([home(), car()], today: today), entries, from: from);
-
-    test('is the average of the last three whole months', () {
-      final entries = [
-        spent(d(2027, 1, 9), 900000),
-        spent(d(2027, 2, 9), 1000000),
-        spent(d(2027, 3, 9), 1500000),
-        spent(d(2027, 4, 9), 3500000),
-        spent(d(2027, 5, 2), 7000000),
+  group('The recurring payments to choose from', () {
+    List<String> offered(List<Repeat> repeats, {List<Goal> goals = const [], bool loan = true, String? mine}) => [
+      for (final r in toChoose(repeats, const {}, goals, loan: loan, mine: mine, today: d(2027, 1, 2))) r.id,
+    ];
+    test('are all that go out every month, whatever they are called and however they are paid', () {
+      final all = [
+        repeat('rent', 2200000, category: 'rent'),
+        repeat('bike', 300000, category: 'other'),
+        repeat('emi', 100000),
+        Repeat(
+          id: 'by card',
+          title: 'Phone',
+          category: loanCategory,
+          kind: Kind.spent,
+          side: Side.card,
+          varies: true,
+          amount: 250000,
+          dayOfMonth: 3,
+          month: m(2027, 1),
+          since: d(2027, 1, 1),
+        ),
+        repeat('salary', 8500000, kind: Kind.income),
+        repeat('insurance', 1200000, every: 12),
+        repeat('over', 500000, until: d(2027, 1, 1)),
       ];
-      expect(real(entries, d(2027, 5, 10), from: d(2027, 1, 1)), (each: 2000000, months: 3, last: m(2027, 4)));
+      expect(offered(all), ['by card', 'emi', 'rent', 'bike'], reason: 'loans first, then the largest');
+      expect(offered(all, loan: false), ['rent', 'bike', 'by card', 'emi']);
     });
-    test('counts debit and credit card, but no card bill, no EMI, no extra payment and nothing that went to a goal', () {
-      final entries = [
-        spent(d(2027, 2, 3), 100000),
-        spent(d(2027, 2, 4), 200000, side: Side.card),
-        spent(d(2027, 2, 5), 1500000, category: loanCategory),
-        spent(d(2027, 2, 6), 400000, category: 'other', repeat: 'emi'),
-        spent(d(2027, 2, 7), 5000000, category: loanCategory, goal: 'home'),
-        spent(d(2027, 2, 8), 1250000, kind: Kind.saved, goal: 'car'),
-        spent(d(2027, 2, 9), 200000, kind: Kind.bill),
-        spent(d(2027, 2, 10), 50000, kind: Kind.refund),
-        spent(d(2027, 2, 1), 8500000, kind: Kind.income),
-      ];
-      expect(real(entries, d(2027, 3, 10), from: d(2027, 2, 1)), (each: 250000, months: 1, last: m(2027, 2)));
-    });
-    test('leaves out a month that Money knows only a part of', () {
-      final entries = [spent(d(2027, 1, 20), 900000), spent(d(2027, 2, 9), 1000000)];
-      expect(real(entries, d(2027, 3, 1), from: d(2027, 1, 15))!.months, 1);
-      expect(real(entries, d(2027, 3, 1))!.months, 1); // without a first balance, the first entry says when it began
-      expect(real(entries, d(2027, 2, 20), from: d(2027, 1, 15)), isNull);
-      expect(real(const [], d(2027, 2, 20)), isNull);
-    });
-    test('counts a month without spending, and gives whole rupees', () {
-      expect(real([spent(d(2027, 2, 9), 10000)], d(2027, 5, 1), from: d(2027, 2, 1)), (each: 3300, months: 3, last: m(2027, 4)));
+    test('leave out those of other goals, but not the own one', () {
+      final all = [repeat('emi', 100000), repeat('rd', 500000)];
+      expect(offered(all, goals: [home()]), ['rd']);
+      expect(offered(all, goals: [home()], mine: 'emi'), ['rd', 'emi']);
     });
   });
 
@@ -307,6 +362,9 @@ void main() {
         (Kind.spent, Side.debit, 'Extra for Home loan', loanCategory, 'home'),
       );
       expect(entryFor(car(), 1250000, day), isNull, reason: 'it stays in the bank account');
+      final rd = potEntry(home(), 500000, day), out = potEntry(home(), -510000, day);
+      expect((rd.kind, rd.title, rd.amount, rd.goal, rd.category), (Kind.saved, 'RD for Home loan', 500000, 'home', goalCategory));
+      expect((out.kind, out.title, out.amount, out.goal), (Kind.taken, 'Back from the RD for Home loan', 510000, 'home'));
     });
   });
 

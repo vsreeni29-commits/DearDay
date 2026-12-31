@@ -6,6 +6,7 @@ import '../money/state.dart';
 import 'rules/forecast.dart';
 import 'rules/goal.dart';
 import 'rules/link.dart';
+import 'rules/room.dart';
 import 'store.dart';
 
 final goalStore = Provider((ref) => GoalStore(ref.watch(platformProvider).db));
@@ -14,13 +15,25 @@ final goalBookProvider = StreamProvider<GoalBook>((ref) => ref.watch(goalStore).
 /// Where every goal stands today. Null until everything is read.
 final goalPlanProvider = Provider<GoalPlan?>((ref) {
   final goals = ref.watch(goalBookProvider).value, book = ref.watch(bookProvider).value;
-  return goals == null || book == null ? null : goals.plan(book.entries, book.repeats, book.used, ref.watch(dateProvider));
+  return goals == null || book == null ? null : goals.plan(book, ref.watch(dateProvider));
 });
 final forecastProvider = Provider<Forecast?>((ref) => ref.watch(goalPlanProvider)?.forecast());
 
 /// The same if nothing that gets free went to another goal.
 final aloneProvider = Provider<Forecast?>((ref) => ref.watch(goalPlanProvider)?.forecast(share: false));
 final asksProvider = Provider<List<Ask>>((ref) => ref.watch(goalPlanProvider)?.asks ?? const []);
+
+/// The RDs that are over and wait to be paid into their loans.
+final payInsProvider = Provider<List<PayIn>>((ref) => ref.watch(goalPlanProvider)?.payIns ?? const []);
+
+/// Whether anything waits for an answer.
+final goalsAskProvider = Provider<bool>((ref) => ref.watch(asksProvider).isNotEmpty || ref.watch(payInsProvider).isNotEmpty);
+
+/// What life costs in a month besides everything that repeats, and where that number is from.
+final everydayProvider = Provider<Everyday?>((ref) {
+  final goals = ref.watch(goalBookProvider).value, book = ref.watch(bookProvider).value;
+  return goals == null || book == null ? null : goals.everyday(book, ref.watch(dateProvider));
+});
 
 /// Keeps loans and their EMIs in Money in step. It runs when the app opens, comes back on screen or something changes.
 /// Never in the background.
@@ -38,10 +51,7 @@ final setAsideProvider = Provider<int>((ref) {
   return all.where((s) => s.goal.closed == null).fold(0, (sum, s) => sum + s.inside);
 });
 
-/// The name of the loan that each EMI in Money belongs to.
-final loanOfEmi = Provider<Map<String, String>>(
-  (ref) => {
-    for (final g in ref.watch(goalBookProvider).value?.goals ?? const <Goal>[])
-      if (g case Loan(:final repeat?)) repeat: g.name,
-  },
+/// The goal that a recurring payment of Money belongs to, by the number of the payment.
+final goalOfPayment = Provider<Map<String, Goal>>(
+  (ref) => {for (final g in ref.watch(goalBookProvider).value?.goals ?? const <Goal>[]) ?repeatOf(g): g},
 );

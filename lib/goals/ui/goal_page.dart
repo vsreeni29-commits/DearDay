@@ -74,6 +74,17 @@ String dateOf(Standing s, Track track) => switch (s) {
   _ => s.goal is Loan ? 'Never' : 'No date yet',
 };
 
+/// What a goal asks for each month, in a few words.
+String? needOf(Goal g) => switch (g) {
+  Saving(auto: null, monthly: 0) => null,
+  Saving(auto: null) => 'Save ${rupees(g.monthly)} a month',
+  Saving(monthly: 0) => '${rupees(g.each)} a month goes by itself',
+  Saving(:final auto) => 'Save ${rupees(g.monthly)} a month, and ${rupees(auto!.amount)} goes by itself',
+  Loan(extra: 0) => 'EMI ${rupees(g.monthly)}',
+  Loan(payBy: PayBy.month) => 'EMI ${rupees(g.monthly)}, and ${rupees(g.extra)} a month on top',
+  Loan() => 'EMI ${rupees(g.monthly)}, and ${rupees(g.extra)} a month into an RD',
+};
+
 /// Why there is no date.
 String? noDate(Standing s, Track track) {
   if (s.reached != null || track.reached != null) return null;
@@ -120,6 +131,7 @@ class _GoalPageState extends ConsumerState<GoalPage> {
       title: 'Delete ${g.name}?',
       body: [
         if (g is Loan) 'What was paid stays in Money, and so does its EMI.',
+        if (g is Saving && g.auto != null) 'The payment in Money that goes to it goes on.',
         if (g is Saving && s.inside > 0) '${rupees(s.inside)} is not set aside any more.',
         if (g is Saving && g.elsewhere) 'What was entered in Money stays there.',
         if (s.reached != null && g.each > 0 && plan.all.any((x) => x.reached == null))
@@ -164,7 +176,7 @@ class _GoalPageState extends ConsumerState<GoalPage> {
     final s = plan?.all.where((s) => s.goal.id == widget.id).firstOrNull;
     if (plan == null || now == null || s == null) return const Panel(title: 'Goal', children: []);
     final sky = SkyScope.of(context), text = Theme.of(context).textTheme, g = s.goal, track = now.of(g.id), today = plan.today;
-    final book = ref.watch(bookProvider).value!, emi = g is Loan ? emiOf(g, book.repeats) : null, open = s.reached == null;
+    final book = ref.watch(bookProvider).value!, payment = paymentOf(g, book.repeats), open = s.reached == null;
     final heir = plan.all.where((x) => x.goal.id == track.next).firstOrNull?.goal.name;
     final byItself = alone?.of(g.id).reached, sooner = track.reached == null || byItself == null ? 0 : byItself - track.reached!;
     final away = track.reached == null ? 0 : track.reached! - monthOf(today);
@@ -183,9 +195,9 @@ class _GoalPageState extends ConsumerState<GoalPage> {
         ],
       ),
     );
-    final wished = g is Saving ? g.by : null, late_ = open && wished != null && track.reached != null && track.reached! > wished;
-    final needed = late_ ? plan.amountFor(g as Saving, wished) : null;
-    final last = g is Loan && open ? lastEmi(s, today: today) : null;
+    final wished = g.by, late_ = open && wished != null && (track.reached ?? wished + 1) > wished;
+    final needed = late_ ? plan.amountFor(g, wished) : null, earliest = late_ && needed == null ? plan.earliest(g) : null;
+    final last = g is Loan && open ? lastEmi(s, today: today) : null, on = g is Loan ? ' on top of the EMI' : '';
     return Panel(
       title: g.name,
       trailing: IconButton(
@@ -237,22 +249,26 @@ class _GoalPageState extends ConsumerState<GoalPage> {
           style: anek(20, weight: 650, color: sky.ink, height: 1.25),
         ),
         const SizedBox(height: 12),
-        if (g is Loan && open && emi == null)
+        if (g is Loan && open && payment == null)
           _warning(
             text: 'Its EMI is not in Money any more, so nothing is paid by itself.',
             buttons: {'Put it back': () => _store(() => ref.read(goalStore).save(g, emi: emiFor(g, today)))},
           ),
         if (late_)
           _warning(
-            text: needed == null
-                ? '${monthLabel(wished)}, as you wished, is too close now.'
-                : '${spanLabel(track.reached! - wished)} later than you wished. ${rupees(needed)} a month still reaches ${monthLabel(wished)}.',
+            text: [
+              track.reached == null ? 'It has no date now.' : '${spanLabel(track.reached! - wished)} later than you wished.',
+              if (needed != null)
+                'With ${rupees(needed)} a month$on it is still ${monthLabel(wished)}.'
+              else ...[
+                '${monthLabel(wished)} is not possible with what is left.',
+                if (earliest != null) 'The earliest is ${monthLabel(earliest)}.',
+              ],
+            ].join(' '),
             buttons: {
               if (needed != null)
-                'Save that much': () => _store(
-                  () => ref.read(goalStore).save((g as Saving).copyWith(monthly: needed)),
-                  told: '${g.name}: ${rupees(needed)} a month from now on.',
-                ),
+                'Take that': () =>
+                    _store(() => ref.read(goalStore).save(g.asking(needed)), told: '${g.name}: ${rupees(needed)} a month$on from now on.'),
               'Another date': () => changeGoal(context, g),
             },
           ),
@@ -261,17 +277,31 @@ class _GoalPageState extends ConsumerState<GoalPage> {
             text: 'Once you used the money, put the goal away. Then it is not set aside any more.',
             buttons: {'I used it': () => _close(s)},
           ),
+        if (!open && payment != null && g is Saving && g.auto != null)
+          _warning(
+            text:
+                '${rupees(payment.amount)} a month still goes to it from Money (${payment.title}). End that, and the next goal can have it.',
+            buttons: {'End it': () => _store(() => ref.read(goalStore).stopPayment(g, today), told: '${payment.title} has ended.')},
+          ),
         switch (g) {
           Loan() => fact('EMI', '${rupees(g.monthly)} on the ${nth(g.dueDay)}'),
           Saving() => fact('Each month', rupees(g.monthly)),
         },
-        if (g is Loan && g.extra > 0) fact('Extra each month', rupees(g.extra)),
+        if (g is Saving && g.auto != null)
+          fact('By itself, ${payment?.title ?? ''}', '${rupees(g.auto!.amount)} on the ${nth(g.auto!.day)}'),
+        if (g is Loan && g.extra > 0) fact(g.payBy == PayBy.month ? 'On top each month' : 'Into an RD each month', rupees(g.extra)),
+        if (s.pot > 0) fact('In the RD', '${rupees(s.pot)} since ${monthLabel(s.potFrom!)}'),
+        if (g is Loan && open && track.lumps.isNotEmpty)
+          fact('Into the loan', 'About ${about(track.lumps.first.amount)} in ${monthLabel(track.lumps.first.month)}'),
+        if (g is Loan && g.payBy != PayBy.month && g.potRate > 0) fact('Interest on the RD', '${plainRate(g.potRate)}%'),
         if (g is Saving) fact('Kept', g.elsewhere ? 'Outside your bank account' : 'In your bank account'),
         if (g.rate > 0) fact('Interest a year', '${plainRate(g.rate)}%'),
         if (open && track.reached != null && track.interest > 0)
-          fact(g is Loan ? 'Interest still to pay' : 'Interest until then', rupees(track.interest), key: 'goal-interest'),
+          fact(g is Loan ? 'Interest still to pay' : 'Interest until then', about(track.interest), key: 'goal-interest'),
         if (wished != null) fact('You wished for', monthLabel(wished)),
         if (sooner > 0) fact('Thanks to freed money', '${spanLabel(sooner)} sooner', key: 'goal-sooner'),
+        if (last != null && track.reached != monthOf(last.day))
+          fact('With the EMIs alone', monthLabel(monthOf(last.day)), key: 'goal-alone'),
         if (last != null && track.reached == monthOf(last.day)) fact('Last EMI', '${rupees(last.amount)} on ${dateLabel(last.day, today)}'),
         if (heir != null && g.each > 0) fact('Afterwards', '${rupees(g.each)} a month goes to $heir', key: 'goal-heir'),
         const SizedBox(height: 14),
@@ -360,7 +390,7 @@ class _GoalPageState extends ConsumerState<GoalPage> {
             ),
         ],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 22),
       AmountField(name: 'more-other', label: 'Or another amount', value: _more, last: true, onChanged: (v, _) => setState(() => _more = v)),
       if (more > 0) ...[
         const SizedBox(height: 14),
@@ -376,7 +406,7 @@ class _GoalPageState extends ConsumerState<GoalPage> {
                     '${spanLabel(gained)} sooner.'
                   else
                     'That is still the same month.',
-                  if (g is Loan && from != null && track.interest > to.interest) '${rupees(track.interest - to.interest)} less interest.',
+                  if (g is Loan && from != null && track.interest > to.interest) '${about(track.interest - to.interest)} less interest.',
                   if (others.isNotEmpty) 'Sooner too: ${namesOf(others)}.',
                 ].join(' '),
         ),
@@ -406,16 +436,15 @@ class _GoalPageState extends ConsumerState<GoalPage> {
     final moves = ref.watch(goalBookProvider).value?.moves[g.id] ?? const <Move>[];
     final lines = <({Day day, String what, int amount, String key, VoidCallback open})>[
       for (final e in entries)
-        if (e.goal == g.id || (g is Loan && g.repeat != null && e.repeat == g.repeat))
+        if (e.goal == g.id || (repeatOf(g) != null && e.repeat == repeatOf(g)))
           (
             day: e.day,
-            what: e.goal == null
-                ? 'EMI'
-                : g is Loan
-                ? 'Extra'
-                : e.kind == Kind.taken
-                ? 'Taken out'
-                : 'Saved',
+            what: switch (e.kind) {
+              _ when e.goal == null => g is Loan ? 'EMI' : 'By itself',
+              Kind.taken => g is Loan ? 'Back from the RD' : 'Taken out',
+              Kind.saved => g is Loan ? 'Into the RD' : 'Saved',
+              _ => 'Extra',
+            },
             amount: e.kind == Kind.taken ? -e.amount : e.amount,
             key: 'paid-${e.id}',
             open: () => openPanel<void>(context, MoneyForm.change(e)),

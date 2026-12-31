@@ -62,7 +62,6 @@ void main() {
       await app.tap('add-goal');
       await app.type('name', 'Camera');
       await app.type('goal-target', '50000');
-      await app.tapText('The date');
       await app.tap('goal-by');
       await turn(app);
       await app.tap('year-after');

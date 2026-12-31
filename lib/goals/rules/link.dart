@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import '../../core/day_time.dart';
 import '../../core/reminders.dart';
 import '../../money/rules/categories.dart';
@@ -7,9 +5,10 @@ import '../../money/rules/ledger.dart';
 import '../../money/rules/repeats.dart';
 import 'forecast.dart';
 import 'goal.dart';
+import 'room.dart';
 
-/// Everything as it stands on [today], put together from what Goals keeps itself and from the entries of Money.
-/// [used] are the settled months of each repeat.
+/// Everything as it stands on [today], put together from what Goals keeps itself and from the entries of Money, the newest first.
+/// [used] are the settled months of each repeat, and [room] is what Money leaves for goals.
 GoalPlan planOf({
   required List<Goal> goals,
   required Map<String, List<Paid>> moves,
@@ -19,61 +18,92 @@ GoalPlan planOf({
   required Iterable<Entry> entries,
   required Iterable<Repeat> repeats,
   required Map<String, Set<int>> used,
+  Room? room,
   required Day today,
 }) {
   final paid = _paid(goals, entries);
-  return GoalPlan(
-    [
-      for (final g in goals)
-        if (g is Loan)
-          () {
-            final emi = emiOf(g, repeats), next = emi == null ? null : nextDue(_ending(emi, null, null), used[emi.id] ?? const {}, today);
-            return standingOf(
-              emi == null ? g : g.copyWith(monthly: emi.amount),
-              emis: paid.emis[g.id] ?? const [],
-              paid: paid.others[g.id] ?? const [],
-              answered: answered[g.id] ?? const {},
-              nextEmi: next == null ? null : monthOf(next.day),
-              today: today,
-            );
-          }()
-        else
-          standingOf(
-            g,
-            paid: paid.others[g.id] ?? const [],
-            inside: moves[g.id] ?? const [],
-            answered: answered[g.id] ?? const {},
-            today: today,
-          ),
-    ],
-    today: today,
-    askDay: askDay,
-    promised: promised,
-  );
+  Standing standing(Goal g) {
+    final payment = paymentOf(g, repeats), done = used[payment?.id] ?? const <int>{};
+    final next = payment == null ? null : nextDue(g is Loan ? _ending(payment, null, null) : payment, done, today);
+    return standingOf(
+      switch (g) {
+        Loan() => payment == null ? g : g.copyWith(monthly: payment.amount),
+        Saving() => g.copyWith(
+          auto: () => payment == null || next == null
+              ? null
+              : (amount: payment.amount, day: payment.dayOfMonth, until: payment.until == null ? null : monthOf(payment.until!)),
+        ),
+      },
+      emis: paid.own[g.id] ?? const [],
+      paid: paid.others[g.id] ?? const [],
+      inside: moves[g.id] ?? const [],
+      pot: paid.pots[g.id] ?? const [],
+      answered: answered[g.id] ?? const {},
+      nextEmi: next == null ? null : monthOf(next.day),
+      today: today,
+    );
+  }
+
+  return GoalPlan([for (final g in goals) standing(g)], today: today, askDay: askDay, promised: promised, room: room);
 }
 
-/// What Money knows about each goal: its EMIs, and everything else that went to it or came back.
-({Map<String, List<Paid>> emis, Map<String, List<Paid>> others}) _paid(Iterable<Goal> goals, Iterable<Entry> entries) {
+/// What Money knows about each goal: its own recurring payment, everything else that went to it or came back, and what was saved for a
+/// loan, the oldest first.
+({Map<String, List<Paid>> own, Map<String, List<Paid>> others, Map<String, List<Paid>> pots}) _paid(
+  Iterable<Goal> goals,
+  Iterable<Entry> entries,
+) {
+  final tagged = {for (final g in goals) ?repeatOf(g): g.id};
   final loans = {
     for (final g in goals)
-      if (g is Loan && g.repeat != null) g.repeat!: g.id,
+      if (g is Loan) g.id,
   };
-  final emis = <String, List<Paid>>{}, others = <String, List<Paid>>{};
-  for (final e in entries) {
-    if (e.goal case final id?) (others[id] ??= []).add((day: e.day, amount: e.kind == Kind.taken ? -e.amount : e.amount));
-    if (loans[e.repeat] case final id? when e.kind == Kind.spent) (emis[id] ??= []).add((day: e.day, amount: e.amount));
+  final own = <String, List<Paid>>{}, others = <String, List<Paid>>{}, pots = <String, List<Paid>>{};
+  for (final e in entries.toList().reversed) {
+    if (e.goal case final id?) {
+      final pot = loans.contains(id) && e.kind != Kind.spent;
+      ((pot ? pots : others)[id] ??= []).add((day: e.day, amount: e.kind == Kind.taken ? -e.amount : e.amount));
+    }
+    if (tagged[e.repeat] case final id? when e.kind == Kind.spent) (own[id] ??= []).add((day: e.day, amount: e.amount));
   }
-  return (emis: emis, others: others);
+  return (own: own, others: others, pots: pots);
 }
 
-/// Everything in Money that went to [goal], also its EMIs.
+/// Everything in Money that went to [goal], also by itself.
 List<Paid> paidTo(Goal goal, Iterable<Entry> entries) {
   final paid = _paid([goal], entries);
-  return [...?paid.emis[goal.id], ...?paid.others[goal.id]];
+  return [...?paid.own[goal.id], ...?paid.others[goal.id]];
 }
 
-/// The EMI of [loan] in Money. Null when it is not there any more.
-Repeat? emiOf(Loan loan, Iterable<Repeat> repeats) => repeats.where((r) => r.id == loan.repeat).firstOrNull;
+/// The recurring payment of Money that belongs to [goal].
+String? repeatOf(Goal goal) => switch (goal) {
+  Loan(:final repeat) || Saving(:final repeat) => repeat,
+};
+
+/// The same payment itself. Null when it is not in Money any more.
+Repeat? paymentOf(Goal goal, Iterable<Repeat> repeats) {
+  final id = repeatOf(goal);
+  return id == null ? null : repeats.where((r) => r.id == id).firstOrNull;
+}
+
+/// The recurring payments that can belong to a goal: all that still go out every month, but not those of other [goals]. [mine] is the
+/// one this goal has. EMIs come first for a loan and last for a saving goal, and the largest one before the others.
+List<Repeat> toChoose(
+  Iterable<Repeat> repeats,
+  Map<String, Set<int>> used,
+  Iterable<Goal> goals, {
+  required bool loan,
+  String? mine,
+  required Day today,
+}) {
+  final taken = {for (final g in goals) repeatOf(g)};
+  bool first(Repeat r) => (r.category == loanCategory) == loan;
+  return [
+    for (final r in repeats)
+      if (r.kind == Kind.spent && r.every == 1 && (r.id == mine || !taken.contains(r.id)))
+        if (nextDue(r, used[r.id] ?? const {}, today) != null) r,
+  ]..sort((a, b) => first(a) == first(b) ? b.amount.compareTo(a.amount) : (first(a) ? -1 : 1));
+}
 
 /// The EMI of [loan], to put it into Money again from its next date on. What was paid keeps belonging to it.
 Repeat emiFor(Loan loan, Day today) {
@@ -89,6 +119,12 @@ Repeat emiFor(Loan loan, Day today) {
     since: dayIn(next, loan.dueDay),
   );
 }
+
+/// The same payment, with [today] as the last day it can come.
+Repeat endedOn(Repeat r, Day today) => _ending(r, today, null);
+
+/// The same payment, without the end that its loan gave it.
+Repeat goingOn(Repeat r) => _ending(r, null, null);
 
 Repeat _ending(Repeat r, Day? until, int? last) => Repeat(
   id: r.id,
@@ -120,7 +156,7 @@ Repeat _ending(Repeat r, Day? until, int? last) => Repeat(
   for (final s in plan.all) {
     final goal = s.goal;
     if (goal is! Loan) continue;
-    final emi = emiOf(goal, repeats), stored = goals.firstWhere((g) => g.id == goal.id) as Loan;
+    final emi = paymentOf(goal, repeats), stored = goals.firstWhere((g) => g.id == goal.id) as Loan;
     if (emi == null) continue;
     if (stored.dueDay != emi.dayOfMonth) {
       // The interest of the past was added on the old day. From here on it is the new one.
@@ -166,63 +202,69 @@ Entry? entryFor(Goal goal, int amount, Day day, {String id = '', int? minute}) =
   Saving() => null,
 };
 
+/// The entry in Money for [amount] that was saved for [loan] in an RD, or came back from it when it is below zero.
+Entry potEntry(Loan loan, int amount, Day day, {String id = ''}) => Entry(
+  id: id,
+  day: day,
+  kind: amount < 0 ? Kind.taken : Kind.saved,
+  amount: amount.abs(),
+  category: goalCategory,
+  title: '${amount < 0 ? 'Back from the RD' : 'RD'} for ${loan.name}',
+  goal: loan.id,
+);
+
 /// Where the money of a month goes, in paise.
 class EachMonth {
-  const EachMonth({this.income = 0, this.emis = 0, this.savings = 0, this.others = 0});
+  const EachMonth({this.income = 0, this.emis = 0, this.others = 0, this.everyday = 0, this.goals = 0});
 
-  /// What comes in every month, what EMIs take, and what goes to goals besides.
-  final int income, emis, savings;
+  /// What comes in every month, and what EMIs take.
+  final int income, emis;
 
   /// Everything else that repeats, such as rent. What comes less often is spread over its months.
   final int others;
 
-  int get left => income - emis - savings;
-  int get free => left - others;
+  /// What life costs besides.
+  final int everyday;
+
+  /// What the goals need: their monthly amounts, the payments that go to them by themselves, and the money that got free for them.
+  final int goals;
+
+  /// What can be saved, and what is still free after the goals. Both can be below zero.
+  int get left => income - emis - others - everyday;
+  int get free => left - goals;
 }
 
-EachMonth eachMonth(GoalPlan plan, Iterable<Repeat> repeats, Map<String, Set<int>> used) {
-  var income = 0, emis = 0, others = 0, savings = 0;
-  final ours = _emisOf(plan);
-  for (final r in repeats) {
-    if (nextDue(r, used[r.id] ?? const {}, plan.today) == null) continue;
-    if (r.kind == Kind.income) {
-      if (r.every == 1) income += r.amount;
-    } else if (ours.contains(r.id) || r.category == loanCategory && r.every == 1) {
-      emis += r.amount;
-    } else {
-      others += (r.amount / r.every).round();
-    }
-  }
-  final open = plan.all.any((s) => s.reached == null);
+EachMonth eachMonth(GoalPlan plan) {
+  final room = plan.room, now = monthOf(plan.today);
+  // Those that are counted with the goals, or not at all: the EMI of a loan that was just paid back goes to the goals from now on.
+  final loans = <String>{}, others = <String>{};
+  var emis = 0, goals = 0;
+  final open = plan.all.where((s) => s.reached == null);
   for (final s in plan.all) {
-    if (s.reached == null) savings += s.goal.asked;
-    if (s.reached != null && open) savings += s.goal.each;
+    final id = repeatOf(s.goal);
+    if (s.goal is Loan) {
+      if (id != null && (room?.has(id) ?? false)) {
+        (s.reached == null ? loans : others).add(id);
+      } else if (s.reached == null) {
+        emis += s.goal.monthly;
+      }
+      if (s.reached == null) goals += s.goal.asked;
+    } else if (s.reached == null) {
+      if (id != null) others.add(id);
+      goals += s.goal.each;
+    }
+    if (s.reached != null && open.isNotEmpty) goals += s.goal is Loan ? s.goal.each : s.goal.asked;
   }
-  return EachMonth(income: income, emis: emis, savings: savings, others: others);
+  if (room == null) return EachMonth(emis: emis, goals: goals);
+  bool emi(Repeat r) => loans.contains(r.id) || r.category == loanCategory && r.every == 1 && !others.contains(r.id);
+  return EachMonth(
+    income: room.income(now),
+    emis: emis + room.payments(now, emi),
+    others: room.payments(now, (r) => !emi(r) && !others.contains(r.id)),
+    everyday: room.everyday,
+    goals: goals,
+  );
 }
-
-/// What was really spent in a month besides EMIs and goals: the average of the last three whole months, in whole rupees. [last] is
-/// the latest of them. A month is whole when Money knows it from its first day on, by the first balance [from] or else by the first
-/// entry. Null as long as there is none.
-({int each, int months, int last})? reallySpent(GoalPlan plan, Iterable<Entry> entries, {Day? from}) {
-  final begin = from ?? entries.map((e) => e.day).fold<Day?>(null, (a, b) => a == null || b < a ? b : a);
-  if (begin == null) return null;
-  final first = begin == begin.firstOfMonth ? monthOf(begin) : monthOf(begin) + 1, last = monthOf(plan.today) - 1;
-  final months = math.min(3, last - first + 1);
-  if (months < 1) return null;
-  final emis = _emisOf(plan);
-  final sum = entries
-      .where((e) => monthOf(e.day) > last - months && monthOf(e.day) <= last)
-      .where((e) => e.category != loanCategory && !emis.contains(e.repeat))
-      .fold(0, (sum, e) => sum + (e.kind == Kind.spent ? e.amount : (e.kind == Kind.refund ? -e.amount : 0)));
-  return (each: (sum / months / 100).round() * 100, months: months, last: last);
-}
-
-/// The EMIs of loans, by their numbers in Money.
-Set<String> _emisOf(GoalPlan plan) => {
-  for (final s in plan.all)
-    if (s.goal case Loan(:final repeat?)) repeat,
-};
 
 /// "Car", "Car and Trip", "Car, Trip and Phone".
 String namesOf(Iterable<String> names) {

@@ -330,28 +330,39 @@ The owner was not asked about these one by one. They are listed in the Step 4 de
 
 ## 7e. Choices made while building Step 5
 
-The owner was not asked about these one by one. They are listed in the Step 5 demo and can change if the owner asks.
+The owner was not asked about these one by one. They are listed in the Step 5 demo and can change if the owner asks. The rows about months, amounts and RDs were brought to the corrections of section 4i.
 
 | Area | What was built |
 |---|---|
-| Order of a month | On the 1st, savings with a rate earn. On its due day a loan grows by its interest and its EMI is paid. On the owner's day the monthly amounts and the freed money go to the goals |
+| Order of a month | On the 1st, savings and RDs with a rate earn. On its due day a loan grows by its interest and its EMI is paid. On the owner's day the monthly amounts go to the goals in the order of the list, as far as something is left, and then the freed money |
+| What is left in a month | Income that comes every month, less every recurring payment from its first to its last month, less everyday spending. A payment every few months or once a year is spread over its months. A bonus once a year is not counted on. Without a monthly income nothing is limited, and the page asks for the salary |
+| Everyday spending | Everything spent by debit and credit card that neither repeats nor belongs to a goal. The card bill is not counted again, its purchases are. A full month without any entry is left out, because then nothing was logged. What was paid by hand before it became recurring is not counted twice |
+| Before the first full month | The forms ask "What do you usually spend in a month?" once. The guess can be changed under "Every month" until Money knows a full month. If the running month is already higher than the guess, the running month counts |
 | Freed money | Goes on from the month after a goal is reached. What the highest open goal does not need goes to the next one in the same month. What the last payment of a goal leaves over moves on in the same month too, unless a loan's last EMI comes after the owner's day |
 | A month without an answer | Is not counted as saved. Older months are asked first, because the later ones depend on them. "Yes to all of them" answers several at once |
 | The question | Has the answers "Yes", "Another amount" and "No". It says how much of the amount is freed money. Every answer can be taken back with "Undo", and the message says what became of the date |
 | The day of the question | Chosen with the first goal, the payday is proposed. In a short month it is the last day. A small sign on the Goals tab shows that something is asked. A reminder at 9 in the morning of that day is off at first and can be switched on |
 | Colours, emoji and order | A new goal goes to the end of the list and gets the first colour no goal has yet. The emoji is proposed from the name |
-| Wished date | The smallest whole amount of rupees a month that is enough, with the freed money on the way. The form also says what it would be without that. The amount then stays. When the date slips, the page of the goal offers the new amount or the new date |
+| Wished month | The first question of a new goal. The answer is the smallest whole amount of rupees a month that is enough, with the freed money on the way and inside what is left. The form also says what it would be without freed money, what stays free, and when less is left in the next month. The other way round, amount first, is still there |
+| Not possible | The app says so, names the earliest month, and takes it at a press |
+| When a date slips | The amount stays, because an RD takes the same every month. The list says how many months after the wish it is. The page of the goal offers the amount that still reaches the month, or another date |
+| Sliding a goal to another place | Works out the amounts of all goals with a wished month again and says so. "Undo" takes both back |
+| Recurring payments to choose from | All that go out every month, whatever kind they are and however they are paid. The first six are shown, the others at a press. One belongs to one goal only |
+| Closing a loan sooner | Three ways next to each other, each with its amount, the interest it saves and what the RD earns. An RD that is paid in once a year is paid in twelve months after it began, then the next one begins. An RD that runs until it covers the loan is paid in as soon as it does |
+| When an RD is due | The app asks whether it was paid into the loan: "Yes", "Other amounts" or "Not yet", which asks again next month. A yes writes two entries in Money: back from the RD, and the extra payment |
+| Charges of the bank | A bank can charge something for paying in early. The app does not know that and says so in the form |
+| Money that is there today | The form shows what is free in the bank account, without what is set aside for other goals. No more than that can be chosen |
 | Loans | Interest is the balance times the yearly rate, by twelve, on each due day, rounded to the paisa. At most 60 percent a year. An EMI that does not cover the interest never ends, and the app says so. A forecast looks 50 years ahead |
 | A loan and its EMI in Money | Are one thing. A new amount or day in one place is the new one in the other. The last EMI is only as high as what is still owed, and nothing enters itself after it, also when the app was closed for months |
 | Correcting an amount | What is owed or saved can be put right with the pencil on the page of the goal. For a loan and for money kept elsewhere the new amount is true from that day on, so questions from before it are not asked any more. For money in the bank account the difference is an entry of that day |
-| "What if I add a little more?" | Tries out an amount with the new date, and for a loan the interest that is saved. Nothing changes until "Add it every month from now on" is pressed |
+| "What if I add a little more each month?" | Tries out an amount with the new date, and for a loan the interest that is saved. Nothing changes until "Add ... every month from now on" is pressed |
 | Money kept elsewhere | Entries "Saved for Car" and "Back from Car" in Money. They change the available balance and stand under "All" only: not in money in, not in money out, not in the chart |
 | A saving goal that is reached | Can be put away once its money was used. For money kept elsewhere the app asks whether it was spent or came back. Its monthly amount goes on to the next goal either way |
 | "Where the money goes" | Every month as a picture, one band for each goal, the highest on the list at the bottom. Its six colours were calculated so that any two can be told apart also by eyes that do not see red and green, and they have a contrast of at least 3 to 1 on the dark ground of all four skies. The same stands below it in words |
 | The road | The goals as stops in the order they are reached, where the other pages have their days |
-| "Every month" | Comes in, EMIs, goals, and what is left. Below it rent and other things that repeat, and what was really spent besides EMIs in the last whole months, three at most. This is the link "real spending" of the specification. It compares only and does not move a date |
-| Rounding on the page | The list shows whole rupees, what is saved rounded down and what is owed rounded up. The page of a goal shows the paise |
-| Backup and update | Goals are in the backup. Entries of Steps 1 to 4 are kept by the update |
+| "Every month" | The first block of the page: comes in, EMIs, other recurring payments, everyday spending and where that number is from, left for goals, what the goals need, and what is still free or missing |
+| Rounding on the page | The list shows whole rupees, what is saved rounded down and what is owed rounded up. The page of a goal shows the paise. What is only worked out ahead, such as interest, is in whole rupees everywhere |
+| Backup and update | Goals are in the backup. Entries of Steps 1 to 4 and the goals of the first version of Step 5 are kept by the update |
 
 ## 8. Superseded
 
@@ -361,4 +372,5 @@ The owner was not asked about these one by one. They are listed in the Step 5 de
 | Backup import merges devices | D7, replace only |
 | Card bill payment described only as a transfer | D2 |
 | One single look for all devices | Look A on phone, Look B on tablet and Windows |
+| Goals: an amount each month first, then the date. "Every month" compares only and moves no date | Section 4i, the month first, then the amount, from what is really left |
 | "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 3 |

@@ -264,9 +264,15 @@ class Goals extends Table with Record {
   /// Whether the money is kept outside the bank account.
   BoolColumn get elsewhere => boolean()();
 
-  /// For a loan: the day its EMI is due, and the repeat in Money that pays it.
+  /// For a loan the day its EMI is due. The repeat in Money that pays it, or that goes to a saving goal by itself.
   IntColumn get dueDay => integer().nullable()();
   TextColumn get repeat => text().nullable()();
+
+  /// For a loan: how the money on top of the EMI gets to it, the interest a year on what is saved for it, and the month from which
+  /// on that can be paid in. The names of the first are in `lib/goals/rules/goal.dart`. Empty means every month at once.
+  TextColumn get payBy => text().nullable()();
+  IntColumn get potRate => integer().nullable()();
+  IntColumn get later => integer().nullable()();
 
   /// The day it was put away.
   IntColumn get closed => integer().nullable()();
@@ -315,7 +321,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 6;
+  static const version = 7;
 
   @override
   int get schemaVersion => version;
@@ -359,6 +365,8 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(goalMoves);
         await m.createTable(goalMonths);
       }
+      // Version 7, the corrections to Step 5: three empty columns.
+      if (from < 7) await m.alterTable(TableMigration(goals, newColumns: [goals.payBy, goals.potRate, goals.later]));
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

@@ -128,12 +128,13 @@ def hide_keyboard():
         time.sleep(1.5)
 
 
-def scroll_to(pattern):
+def scroll_to(pattern, at=.5):
+    """[at] says how far from the left the finger goes, for a page with two halves."""
     for _ in range(8):
         if find(pattern, wait=0):
             return
         w, h = size()
-        shell(f'input swipe {w // 2} {h * 7 // 10} {w // 2} {h * 4 // 10} 400')
+        shell(f'input swipe {int(w * at)} {h * 7 // 10} {int(w * at)} {h * 4 // 10} 400')
         time.sleep(1)
     fail(f'Could not scroll to "{pattern}"')
 
@@ -917,94 +918,147 @@ def turn_to(rotation):
     print('    screen', size())
 
 
+def repeat_in_money(amount, title, day):
+    """Something that is paid every month, first on a day of the next one."""
+    open_money()
+    scroll_to('^Enters itself$', at=.4)
+    tap('^Add$')
+    expect('^What repeats$')
+    fill((amount, title))
+    scroll_to('^Debit$')
+    tap('^Debit$')
+    scroll_to('First on')
+    tap('First on')
+    tap('^Next month$')
+    tap(f'^{day}, ')
+    tap('^OK$')
+    tap('^Save$')
+    scroll_to(rf'^{title}\n{day} July', at=.4)
+
+
+def choose_month(button, month, year=2027):
+    """The calendar of months opens a year ahead."""
+    scroll_to(button)
+    tap(button)
+    for _ in range(3):
+        if find(f'^{month} {year}$', wait=2):
+            break
+        tap('^The year before$')
+    tap(f'^{month} {year}$')
+
+
 def loan_and_goal():
-    """15 June 2027. Four EMIs of 15,000 from 5 July on. Then the car gets them, on top of its own 10,000 on the 1st of each month."""
+    """15 June 2027. The EMI is in Money already. The loan shall be closed two months sooner with an RD, and the car gets what is free then.
+    test/screens/goals_path_test.dart does the same without a device."""
     turn_to(0)
     set_up_money(salary=True)
+    repeat_in_money('15000', 'Laptop EMI', 5)
+    repeat_in_money('25000', 'Rent', 3)
     open_goals()
     expect('What do you save for')
     tap('^Loan$')
     write_in('Which loan is it', 'Laptop loan')
+    tap('^Laptop EMI, ₹15,000$')
     write_in('Owed now', '60000')
-    write_in('Each month', '15000')
-    scroll_to('Next EMI on')
-    tap('Next EMI on')
-    tap('^Next month$')
-    tap('^5, ')
-    tap('^OK$')
-    scroll_to('Paid back in October 2027')
+    scroll_to('With the EMIs alone: October 2027')
     picture('goals-new-loan')
+    scroll_to('^By a month I choose$')
+    tap('^By a month I choose$')
+    choose_month('I want it closed in', 'August')
+    write_in('Besides recurring payments', '15000')
+    scroll_to('Into an RD, until it covers the rest of the loan\n₹15,000 a month')
+    tap('Into an RD, until it covers the rest of the loan')
+    scroll_to('₹15,000 a month on top of the EMI\nClosed in August 2027, 2 months sooner')
+    picture('goals-new-loan-sooner')
     tap('^Save$')
-    expect('₹60,000 owed, EMI ₹15,000')
+    expect('₹60,000 owed')
     tap('^Saving goal$')
     write_in('What do you save for', 'Car')
     write_in('Altogether', '100000')
-    write_in('Each month', '10000')
-    scroll_to('January 2028\n3 months sooner, thanks to freed money')
+    choose_month('I want to have it in', 'August')
+    scroll_to('August 2027 is not possible with what is left')
+    tap('^Take October 2027$')
+    scroll_to('₹10,000 a month\nTogether with freed money. Without that it would be ₹35,000')
     picture('goals-new')
     tap('^Save$')
-    expect('Everything is reached by January 2028')
+    expect('Everything is reached by October 2027')
+    expect('^₹30,000$')  # left for goals
     picture('goals')
 
 
 def goals_turned():
     turn_to(1)
     open_goals()
-    expect('Everything is reached by January 2028')
+    expect('Everything is reached by October 2027')
     picture('goals-upright')
-    tap('^Car, January 2028$')  # its stop on the road
+    tap('^Car, October 2027$')  # its stop on the road
     tap(r'^\+ ₹5,000$')
-    scroll_to('December 2027\n1 month sooner')
+    scroll_to('October 2027\nThat is still the same month')  # no more than that is left
     picture('goals-what-if')
     tap('^Close$')
-    expect('₹0 of ₹1,00,000, ₹10,000 a month')
+    expect('₹0 of ₹1,00,000')
+
+
+def spend_more():
+    """What the owner asked for most: more is spent, and the date of the car moves by itself."""
+    turn_to(0)
+    write_money('30000 for shoes by credit card', '₹60,000')
+    open_goals()
+    expect('Everything is reached by December 2027')
+    expect('So far in June. Your own guess was ₹15,000')
+    expect('Your goals need ₹10,000 a month more than is left')
+    picture('goals-spent-more')
 
 
 def saved_in_july():
-    """A question on the 1st, and the money that is set aside. The app was closed all the while."""
+    """The questions on the 1st, and the money that is set aside. The app was closed all the while."""
     turn_to(0)
     root()
     close_app()
     set_clock(9, 30, day='2027-07-01')
     open_goals()
+    expect('Did you put ₹15,000 into the RD for Laptop loan')
     expect('Did you save ₹10,000 for Car')
     picture('goals-question')
-    tap('^Yes$')
-    expect('Car stays on January 2028')
+    tap('^Yes to all of them$')
+    expect('Saved for Laptop loan and Car')
     open_goals()
+    expect('₹60,000 owed, ₹15,000 in the RD')
     expect('₹10,000 of ₹1,00,000')
-    if find('Did you save', wait=0):
+    expect('Everything is reached by October 2027')
+    if find('Did you', wait=0):
         fail('It asks again')
     open_money()
-    expect('^₹1,35,000$')
-    expect('₹10,000 of it is set aside for goals. Without that it is ₹1,25,000')
+    expect('^₹1,20,000$')
+    expect('₹10,000 of it is set aside for goals. Without that it is ₹1,10,000')
 
 
 def emi_in_july():
-    """The EMI enters itself in Money once, and the loan knows of it."""
+    """Rent and EMI enter themselves in Money once, and the loan knows of it."""
     close_app()
     set_clock(9, 30, day='2027-07-05')
     for _ in range(2):
         open_money()
-        expect(r'^Laptop loan\nEMI and loans')
-        expect('^₹1,20,000$')
+        expect(r'^Laptop EMI\n')
+        expect('^₹80,000$')
         open_goals()
-        expect('₹45,000 owed')
+        expect('₹45,000 owed, ₹15,000 in the RD')
     picture('goals-after-emi')
 
 
 def goals_order():
-    """The car above the loan, by sliding it."""
-    loan, car = expect(r'Laptop loan\nOctober'), expect(r'Car\nJanuary')
-    if car[3] < loan[3]:
-        fail('The car was above the loan before')
-    x = car[2] + 26 * density() // 160  # the dots
-    shell(f'input swipe {x} {(car[3] + car[5]) // 2} {x} {loan[3] - 10} 1500')
-    time.sleep(2)
-    loan, car = expect(r'Laptop loan\nOctober'), expect(r'Car\nJanuary')
-    if car[3] > loan[3]:
-        fail('The car is still below the loan')
-    picture('goals-order')
+    """The car above the loan, by sliding it, and back again."""
+    for above, below in (('Car', 'Laptop loan'), ('Laptop loan', 'Car')):
+        there, moved = (expect(rf'{name}\n[A-Z][a-z]+ 202[78]\n') for name in (below, above))
+        if moved[3] < there[3]:
+            fail(f'{above} was above before')
+        x = moved[2] + 26 * density() // 160  # the dots
+        shell(f'input swipe {x} {(moved[3] + moved[5]) // 2} {x} {there[3] - 10} 1500')
+        time.sleep(2)
+        there, moved = (expect(rf'{name}\n[A-Z][a-z]+ 202[78]\n') for name in (below, above))
+        if moved[3] > there[3]:
+            fail(f'{above} is still below')
+        picture(f'goals-order-{above.split()[0].lower()}')
 
 
 def density():
@@ -1029,12 +1083,34 @@ def goals_reminder():
         fail('The reminder did not come')
     print('    shown at', shell('date +%H:%M:%S'))
     open_goals()
-    expect('Did you save ₹10,000 for Car')
-    tap('^No$')
-    expect('Car stays on January 2028')
-    if find('Did you save', wait=0):
+    expect('2 questions about August 2027')
+    tap('^Yes to all of them$')
+    expect('Saved for Laptop loan and Car')
+    if find('Did you', wait=0):
         fail('It asks again')
     picture('goals-august')
+
+
+def rd_is_over():
+    """After the EMI of August the RD covers the rest. It is paid in once, the loan is closed and its EMI stops."""
+    close_app()
+    set_clock(9, 30, day='2027-08-05')
+    open_goals()
+    expect('The RD for Laptop loan is over, with ₹30,000 in it')
+    picture('goals-rd-over')
+    tap('^Yes$')
+    expect('Laptop loan is paid back. ₹30,000 a month goes on to Car')
+    open_goals()
+    expect('Paid back in August 2027')
+    expect('Everything is reached by October 2027')
+    if find('The RD for', wait=0):
+        fail('It asks again')
+    open_money()
+    expect('^₹1,10,000$')
+    expect('Back from the RD for Laptop loan')
+    expect('Extra for Laptop loan')
+    scroll_to(r'^Laptop EMI\nHas ended', at=.4)
+    picture('goals-loan-closed')
 
 
 def use_test_keyboard():
@@ -1142,12 +1218,14 @@ if sys.argv[4:] == ['money']:
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 if sys.argv[4:] == ['goals']:
     use_test_keyboard()
-    step('A loan and a saving goal, each with its date', loan_and_goal)
+    step('An EMI from Money becomes a loan with a wished month, and a car gets what is possible', loan_and_goal)
     step('The same with the tablet turned, and a little more tried out', goals_turned)
-    step('The question on the 1st, and what is set aside', saved_in_july)
+    step('More is spent, and the car moves by itself', spend_more)
+    step('The questions on the 1st, and what is set aside', saved_in_july)
     step('The EMI counts by itself, once', emi_in_july)
     step('Slide a goal above another', goals_order)
-    step('The reminder on the day for goals, and a month without saving', goals_reminder)
+    step('The reminder on the day for goals', goals_reminder)
+    step('The RD is over and closes the loan', rd_is_over)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)

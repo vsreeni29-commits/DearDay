@@ -201,6 +201,7 @@ Future<void> _money(MoneyStore store, DateTime now) async {
     r('Salary', salaryCategory, 85000, 1, kind: Kind.income),
     r('Rent', 'rent', 22000, 3),
     r('Laptop EMI', 'loans', 4200, 10),
+    r('Monthly RD', 'bills', 2000, 12),
     r('Music subscription', 'fun', 119, 15, side: Side.card),
   ]) {
     await store.saveRepeat(repeat);
@@ -265,9 +266,11 @@ Future<void> _money(MoneyStore store, DateTime now) async {
   }
 }
 
-/// Four made-up goals since five months. This month one question is still open.
+/// Four made-up goals since five months: two with a month they are wanted in, a loan with an RD on top of its EMI, and one that a
+/// recurring payment of Money goes to. This month one question is still open.
 Future<void> _goals(GoalStore store, MoneyStore money, Day today) async {
-  final from = today.monthsLater(-5), emi = (await money.read()).repeats.firstWhere((r) => r.title == 'Laptop EMI');
+  final from = today.monthsLater(-5), repeats = (await money.read()).repeats;
+  final emi = repeats.firstWhere((r) => r.title == 'Laptop EMI'), rd = repeats.firstWhere((r) => r.title == 'Monthly RD');
   await store.setDay(2);
   for (final g in <Goal>[
     Saving(id: 'trip', name: 'Trip to the mountains', emoji: '🏔️', colour: 1, from: from, target: 6000000, monthly: 500000),
@@ -281,6 +284,9 @@ Future<void> _goals(GoalStore store, MoneyStore money, Day today) async {
       whole: 7400000,
       rate: 13000,
       monthly: emi.amount,
+      extra: 150000,
+      payBy: PayBy.year,
+      potRate: 6500,
       dueDay: emi.dayOfMonth,
       repeat: emi.id,
     ),
@@ -294,8 +300,9 @@ Future<void> _goals(GoalStore store, MoneyStore money, Day today) async {
       start: 6000000,
       target: 20000000,
       rate: 6500,
-      monthly: 600000,
+      monthly: 400000,
       elsewhere: true,
+      repeat: rd.id,
     ),
   ]) {
     await store.save(g);
@@ -305,6 +312,12 @@ Future<void> _goals(GoalStore store, MoneyStore money, Day today) async {
     for (final a in asks)
       if (a.month < asks.last.month || a.goal.id != 'car') a,
   ], askDay: 2);
+  final plan = await store.plan(today), then = plan.forecast();
+  for (final s in plan.all) {
+    final by = then.of(s.goal.id).reached;
+    if (s.goal case final Saving g when g.repeat == null) await store.save(g.copyWith(by: () => by));
+    if (s.goal case final Loan g) await store.save(g.copyWith(by: () => by));
+  }
 }
 
 /// Two mountains over water, a sun, a plant and a heart, as if drawn with a pen.

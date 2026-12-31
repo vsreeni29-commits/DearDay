@@ -8535,6 +8535,35 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _payByMeta = const VerificationMeta('payBy');
+  @override
+  late final GeneratedColumn<String> payBy = GeneratedColumn<String>(
+    'pay_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _potRateMeta = const VerificationMeta(
+    'potRate',
+  );
+  @override
+  late final GeneratedColumn<int> potRate = GeneratedColumn<int>(
+    'pot_rate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _laterMeta = const VerificationMeta('later');
+  @override
+  late final GeneratedColumn<int> later = GeneratedColumn<int>(
+    'later',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _closedMeta = const VerificationMeta('closed');
   @override
   late final GeneratedColumn<int> closed = GeneratedColumn<int>(
@@ -8564,6 +8593,9 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
     elsewhere,
     dueDay,
     repeat,
+    payBy,
+    potRate,
+    later,
     closed,
   ];
   @override
@@ -8707,6 +8739,24 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
         repeat.isAcceptableOrUnknown(data['repeat']!, _repeatMeta),
       );
     }
+    if (data.containsKey('pay_by')) {
+      context.handle(
+        _payByMeta,
+        payBy.isAcceptableOrUnknown(data['pay_by']!, _payByMeta),
+      );
+    }
+    if (data.containsKey('pot_rate')) {
+      context.handle(
+        _potRateMeta,
+        potRate.isAcceptableOrUnknown(data['pot_rate']!, _potRateMeta),
+      );
+    }
+    if (data.containsKey('later')) {
+      context.handle(
+        _laterMeta,
+        later.isAcceptableOrUnknown(data['later']!, _laterMeta),
+      );
+    }
     if (data.containsKey('closed')) {
       context.handle(
         _closedMeta,
@@ -8794,6 +8844,18 @@ class $GoalsTable extends Goals with TableInfo<$GoalsTable, GoalRow> {
         DriftSqlType.string,
         data['${effectivePrefix}repeat'],
       ),
+      payBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pay_by'],
+      ),
+      potRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pot_rate'],
+      ),
+      later: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}later'],
+      ),
       closed: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}closed'],
@@ -8841,9 +8903,15 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
   /// Whether the money is kept outside the bank account.
   final bool elsewhere;
 
-  /// For a loan: the day its EMI is due, and the repeat in Money that pays it.
+  /// For a loan the day its EMI is due. The repeat in Money that pays it, or that goes to a saving goal by itself.
   final int? dueDay;
   final String? repeat;
+
+  /// For a loan: how the money on top of the EMI gets to it, the interest a year on what is saved for it, and the month from which
+  /// on that can be paid in. The names of the first are in `lib/goals/rules/goal.dart`. Empty means every month at once.
+  final String? payBy;
+  final int? potRate;
+  final int? later;
 
   /// The day it was put away.
   final int? closed;
@@ -8866,6 +8934,9 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     required this.elsewhere,
     this.dueDay,
     this.repeat,
+    this.payBy,
+    this.potRate,
+    this.later,
     this.closed,
   });
   @override
@@ -8894,6 +8965,15 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     }
     if (!nullToAbsent || repeat != null) {
       map['repeat'] = Variable<String>(repeat);
+    }
+    if (!nullToAbsent || payBy != null) {
+      map['pay_by'] = Variable<String>(payBy);
+    }
+    if (!nullToAbsent || potRate != null) {
+      map['pot_rate'] = Variable<int>(potRate);
+    }
+    if (!nullToAbsent || later != null) {
+      map['later'] = Variable<int>(later);
     }
     if (!nullToAbsent || closed != null) {
       map['closed'] = Variable<int>(closed);
@@ -8927,6 +9007,15 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       repeat: repeat == null && nullToAbsent
           ? const Value.absent()
           : Value(repeat),
+      payBy: payBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(payBy),
+      potRate: potRate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(potRate),
+      later: later == null && nullToAbsent
+          ? const Value.absent()
+          : Value(later),
       closed: closed == null && nullToAbsent
           ? const Value.absent()
           : Value(closed),
@@ -8957,6 +9046,9 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       elsewhere: serializer.fromJson<bool>(json['elsewhere']),
       dueDay: serializer.fromJson<int?>(json['dueDay']),
       repeat: serializer.fromJson<String?>(json['repeat']),
+      payBy: serializer.fromJson<String?>(json['payBy']),
+      potRate: serializer.fromJson<int?>(json['potRate']),
+      later: serializer.fromJson<int?>(json['later']),
       closed: serializer.fromJson<int?>(json['closed']),
     );
   }
@@ -8982,6 +9074,9 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       'elsewhere': serializer.toJson<bool>(elsewhere),
       'dueDay': serializer.toJson<int?>(dueDay),
       'repeat': serializer.toJson<String?>(repeat),
+      'payBy': serializer.toJson<String?>(payBy),
+      'potRate': serializer.toJson<int?>(potRate),
+      'later': serializer.toJson<int?>(later),
       'closed': serializer.toJson<int?>(closed),
     };
   }
@@ -9005,6 +9100,9 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     bool? elsewhere,
     Value<int?> dueDay = const Value.absent(),
     Value<String?> repeat = const Value.absent(),
+    Value<String?> payBy = const Value.absent(),
+    Value<int?> potRate = const Value.absent(),
+    Value<int?> later = const Value.absent(),
     Value<int?> closed = const Value.absent(),
   }) => GoalRow(
     id: id ?? this.id,
@@ -9025,6 +9123,9 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     elsewhere: elsewhere ?? this.elsewhere,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
     repeat: repeat.present ? repeat.value : this.repeat,
+    payBy: payBy.present ? payBy.value : this.payBy,
+    potRate: potRate.present ? potRate.value : this.potRate,
+    later: later.present ? later.value : this.later,
     closed: closed.present ? closed.value : this.closed,
   );
   GoalRow copyWithCompanion(GoalsCompanion data) {
@@ -9047,6 +9148,9 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
       elsewhere: data.elsewhere.present ? data.elsewhere.value : this.elsewhere,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      payBy: data.payBy.present ? data.payBy.value : this.payBy,
+      potRate: data.potRate.present ? data.potRate.value : this.potRate,
+      later: data.later.present ? data.later.value : this.later,
       closed: data.closed.present ? data.closed.value : this.closed,
     );
   }
@@ -9072,13 +9176,16 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
           ..write('elsewhere: $elsewhere, ')
           ..write('dueDay: $dueDay, ')
           ..write('repeat: $repeat, ')
+          ..write('payBy: $payBy, ')
+          ..write('potRate: $potRate, ')
+          ..write('later: $later, ')
           ..write('closed: $closed')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -9097,8 +9204,11 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
     elsewhere,
     dueDay,
     repeat,
+    payBy,
+    potRate,
+    later,
     closed,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9121,6 +9231,9 @@ class GoalRow extends DataClass implements Insertable<GoalRow> {
           other.elsewhere == this.elsewhere &&
           other.dueDay == this.dueDay &&
           other.repeat == this.repeat &&
+          other.payBy == this.payBy &&
+          other.potRate == this.potRate &&
+          other.later == this.later &&
           other.closed == this.closed);
 }
 
@@ -9143,6 +9256,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
   final Value<bool> elsewhere;
   final Value<int?> dueDay;
   final Value<String?> repeat;
+  final Value<String?> payBy;
+  final Value<int?> potRate;
+  final Value<int?> later;
   final Value<int?> closed;
   final Value<int> rowid;
   const GoalsCompanion({
@@ -9164,6 +9280,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     this.elsewhere = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.payBy = const Value.absent(),
+    this.potRate = const Value.absent(),
+    this.later = const Value.absent(),
     this.closed = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -9186,6 +9305,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     required bool elsewhere,
     this.dueDay = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.payBy = const Value.absent(),
+    this.potRate = const Value.absent(),
+    this.later = const Value.absent(),
     this.closed = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : position = Value(position),
@@ -9219,6 +9341,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     Expression<bool>? elsewhere,
     Expression<int>? dueDay,
     Expression<String>? repeat,
+    Expression<String>? payBy,
+    Expression<int>? potRate,
+    Expression<int>? later,
     Expression<int>? closed,
     Expression<int>? rowid,
   }) {
@@ -9241,6 +9366,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
       if (elsewhere != null) 'elsewhere': elsewhere,
       if (dueDay != null) 'due_day': dueDay,
       if (repeat != null) 'repeat': repeat,
+      if (payBy != null) 'pay_by': payBy,
+      if (potRate != null) 'pot_rate': potRate,
+      if (later != null) 'later': later,
       if (closed != null) 'closed': closed,
       if (rowid != null) 'rowid': rowid,
     });
@@ -9265,6 +9393,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     Value<bool>? elsewhere,
     Value<int?>? dueDay,
     Value<String?>? repeat,
+    Value<String?>? payBy,
+    Value<int?>? potRate,
+    Value<int?>? later,
     Value<int?>? closed,
     Value<int>? rowid,
   }) {
@@ -9287,6 +9418,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
       elsewhere: elsewhere ?? this.elsewhere,
       dueDay: dueDay ?? this.dueDay,
       repeat: repeat ?? this.repeat,
+      payBy: payBy ?? this.payBy,
+      potRate: potRate ?? this.potRate,
+      later: later ?? this.later,
       closed: closed ?? this.closed,
       rowid: rowid ?? this.rowid,
     );
@@ -9349,6 +9483,15 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
     if (repeat.present) {
       map['repeat'] = Variable<String>(repeat.value);
     }
+    if (payBy.present) {
+      map['pay_by'] = Variable<String>(payBy.value);
+    }
+    if (potRate.present) {
+      map['pot_rate'] = Variable<int>(potRate.value);
+    }
+    if (later.present) {
+      map['later'] = Variable<int>(later.value);
+    }
     if (closed.present) {
       map['closed'] = Variable<int>(closed.value);
     }
@@ -9379,6 +9522,9 @@ class GoalsCompanion extends UpdateCompanion<GoalRow> {
           ..write('elsewhere: $elsewhere, ')
           ..write('dueDay: $dueDay, ')
           ..write('repeat: $repeat, ')
+          ..write('payBy: $payBy, ')
+          ..write('potRate: $potRate, ')
+          ..write('later: $later, ')
           ..write('closed: $closed, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -15571,6 +15717,9 @@ typedef $$GoalsTableCreateCompanionBuilder = GoalsCompanion Function({
   required bool elsewhere,
   Value<int?> dueDay,
   Value<String?> repeat,
+  Value<String?> payBy,
+  Value<int?> potRate,
+  Value<int?> later,
   Value<int?> closed,
   Value<int> rowid,
 });
@@ -15593,6 +15742,9 @@ typedef $$GoalsTableUpdateCompanionBuilder = GoalsCompanion Function({
   Value<bool> elsewhere,
   Value<int?> dueDay,
   Value<String?> repeat,
+  Value<String?> payBy,
+  Value<int?> potRate,
+  Value<int?> later,
   Value<int?> closed,
   Value<int> rowid,
 });
@@ -15733,6 +15885,21 @@ class $$GoalsTableFilterComposer extends Composer<_$AppDatabase, $GoalsTable> {
 
   ColumnFilters<String> get repeat => $composableBuilder(
     column: $table.repeat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payBy => $composableBuilder(
+    column: $table.payBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get potRate => $composableBuilder(
+    column: $table.potRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get later => $composableBuilder(
+    column: $table.later,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -15891,6 +16058,21 @@ class $$GoalsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get payBy => $composableBuilder(
+    column: $table.payBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get potRate => $composableBuilder(
+    column: $table.potRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get later => $composableBuilder(
+    column: $table.later,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get closed => $composableBuilder(
     column: $table.closed,
     builder: (column) => ColumnOrderings(column),
@@ -15959,6 +16141,15 @@ class $$GoalsTableAnnotationComposer
 
   GeneratedColumn<String> get repeat =>
       $composableBuilder(column: $table.repeat, builder: (column) => column);
+
+  GeneratedColumn<String> get payBy =>
+      $composableBuilder(column: $table.payBy, builder: (column) => column);
+
+  GeneratedColumn<int> get potRate =>
+      $composableBuilder(column: $table.potRate, builder: (column) => column);
+
+  GeneratedColumn<int> get later =>
+      $composableBuilder(column: $table.later, builder: (column) => column);
 
   GeneratedColumn<int> get closed =>
       $composableBuilder(column: $table.closed, builder: (column) => column);
@@ -16060,6 +16251,9 @@ class $$GoalsTableTableManager
                 Value<bool> elsewhere = const Value.absent(),
                 Value<int?> dueDay = const Value.absent(),
                 Value<String?> repeat = const Value.absent(),
+                Value<String?> payBy = const Value.absent(),
+                Value<int?> potRate = const Value.absent(),
+                Value<int?> later = const Value.absent(),
                 Value<int?> closed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GoalsCompanion(
@@ -16081,6 +16275,9 @@ class $$GoalsTableTableManager
                 elsewhere: elsewhere,
                 dueDay: dueDay,
                 repeat: repeat,
+                payBy: payBy,
+                potRate: potRate,
+                later: later,
                 closed: closed,
                 rowid: rowid,
               ),
@@ -16104,6 +16301,9 @@ class $$GoalsTableTableManager
                 required bool elsewhere,
                 Value<int?> dueDay = const Value.absent(),
                 Value<String?> repeat = const Value.absent(),
+                Value<String?> payBy = const Value.absent(),
+                Value<int?> potRate = const Value.absent(),
+                Value<int?> later = const Value.absent(),
                 Value<int?> closed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => GoalsCompanion.insert(
@@ -16125,6 +16325,9 @@ class $$GoalsTableTableManager
                 elsewhere: elsewhere,
                 dueDay: dueDay,
                 repeat: repeat,
+                payBy: payBy,
+                potRate: potRate,
+                later: later,
                 closed: closed,
                 rowid: rowid,
               ),

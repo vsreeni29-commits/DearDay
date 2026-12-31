@@ -83,7 +83,7 @@ class _TabIcon extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final icon = Icon(module.icon, size: size, color: ink);
-    if (module != Module.goals || ref.watch(moduleProvider) == module || ref.watch(asksProvider).isEmpty) return icon;
+    if (module != Module.goals || ref.watch(moduleProvider) == module || !ref.watch(goalsAskProvider)) return icon;
     return Stack(
       clipBehavior: Clip.none,
       children: [

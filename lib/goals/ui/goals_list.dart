@@ -5,14 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
 import '../../app/state.dart' show platformProvider;
+import '../../core/day_time.dart' show monthNames, monthOf;
 import '../../money/rules/money.dart';
+import '../../money/state.dart' show dateProvider;
 import '../../money/ui/accounts_form.dart' show DayOfMonthField;
 import '../../money/ui/money_form.dart' show Missing;
 import '../../theme/sky.dart';
 import '../rules/forecast.dart';
 import '../rules/goal.dart';
+import '../rules/link.dart' show namesOf;
 import '../rules/words.dart';
 import '../state.dart';
+import '../store.dart';
 import 'goal_page.dart';
 
 /// The owner's goals, to put in order by dragging. Reached ones come last.
@@ -27,16 +31,38 @@ class _GoalsListState extends ConsumerState<GoalsList> {
   List<String>? _dragged;
   bool _all = false;
 
+  /// Stores the new order. Goals that would come too late in it get the amount they need, as far as that is possible.
   Future<void> _drag(List<String> ids, GoalPlan before) async {
-    final root = lasting(context), store = ref.read(goalStore);
+    final root = lasting(context), store = ref.read(goalStore), today = ref.read(dateProvider);
     final rest = [
       for (final s in before.all)
         if (!ids.contains(s.goal.id)) s.goal.id,
     ];
-    if (await stored(() => store.order([...ids, ...rest]))) return;
-    if (mounted) setState(() => _dragged = null);
-    if (root.mounted) say(root, notStored);
+    var changed = const <Goal>[];
+    final done = await stored(
+      () => store.together(() async {
+        await store.order([...ids, ...rest]);
+        changed = (await store.plan(today)).mended();
+        await store.setAmounts({for (final g in changed) g.id: g.asked});
+      }),
+    );
+    if (!done && mounted) setState(() => _dragged = null);
+    if (!root.mounted || done && changed.isEmpty) return;
+    if (!done) return say(root, notStored);
+    final first = changed.first;
+    say(
+      root,
+      changed.length == 1
+          ? '${first.name} needs ${rupees(first.asked)} a month now, to be there in ${monthLabel(first.by!)}.'
+          : '${namesOf([for (final g in changed) g.name])} need more each month now, to be there in time.',
+      undo: () => _back(store, before),
+    );
   }
+
+  static Future<void> _back(GoalStore store, GoalPlan before) => store.together(() async {
+    await store.order([for (final s in before.all) s.goal.id]);
+    await store.setAmounts({for (final s in before.all) s.goal.id: s.goal.asked});
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -61,18 +87,28 @@ class _GoalsListState extends ConsumerState<GoalsList> {
         open = [for (final id in order) byId[id]!];
       }
     }
-    Widget row(Standing s, {int? index}) =>
-        _GoalRow(key: ValueKey(s.goal.id), standing: s, track: now.of(s.goal.id), alone: alone.of(s.goal.id).reached, index: index);
+    final next = monthNames[(monthOf(plan.today) + 1) % 12], all = open.fold(0, (sum, s) => sum + s.goal.asked);
+    Widget row(Standing s, {int? index}) => _GoalRow(
+      key: ValueKey(s.goal.id),
+      standing: s,
+      track: now.of(s.goal.id),
+      alone: alone.of(s.goal.id).reached,
+      next: next,
+      index: index,
+    );
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
           child: PaneTitle(
             title: 'Your goals',
-            below: open.isEmpty
-                ? 'Nothing left to reach'
-                : open.length == 1
-                ? 'Freed money goes to the next one you add'
-                : 'Freed money goes to the highest one. Long press and slide to change the order',
+            below: [
+              if (open.length > 1 && all > 0) 'Save ${rupees(all)} a month for all of them.',
+              open.isEmpty
+                  ? 'Nothing left to reach'
+                  : open.length == 1
+                  ? 'Freed money goes to the next one you add'
+                  : 'Freed money goes to the highest one. Long press and slide to change the order',
+            ].join(' '),
           ),
         ),
         SliverPadding(
@@ -120,12 +156,15 @@ class _GoalsListState extends ConsumerState<GoalsList> {
 }
 
 class _GoalRow extends StatelessWidget {
-  const _GoalRow({super.key, required this.standing, required this.track, required this.alone, this.index});
+  const _GoalRow({super.key, required this.standing, required this.track, required this.alone, required this.next, this.index});
   final Standing standing;
   final Track track;
 
   /// The month it would be reached on its own.
   final int? alone;
+
+  /// The name of the next month.
+  final String next;
 
   /// Its place among the open goals. Reached ones cannot be dragged.
   final int? index;
@@ -134,17 +173,21 @@ class _GoalRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final sky = SkyScope.of(context), s = standing, g = s.goal, open = s.reached == null, date = dateOf(s, track);
     final sooner = track.reached == null || alone == null ? 0 : alone! - track.reached!;
-    final wished = g is Saving ? g.by : null, late_ = open && wished != null && (track.reached ?? wished) > wished;
+    final wished = g.by, to = track.reached, late_ = open && wished != null && to != null && to > wished, need = open ? needOf(g) : null;
     final far = switch (g) {
-      Loan() when open => '${stillOwed(s.amount)} owed, EMI ${rupees(g.monthly)}${g.extra > 0 ? ' and ${rupees(g.extra)} extra' : ''}',
+      Loan() when open => '${stillOwed(s.amount)} owed${s.pot > 0 ? ', ${savedSoFar(s.pot)} in the RD' : ''}',
       Loan() => rupees(g.whole),
-      Saving() when open => '${savedSoFar(s.there)} of ${rupees(g.target)}, ${rupees(g.monthly)} a month',
       Saving() => '${savedSoFar(s.there)} of ${rupees(g.target)}',
     };
     final note = late_
-        ? 'After your wish, ${monthLabel(wished)}'
-        : noDate(s, track) ?? (open && sooner > 0 ? '${spanLabel(sooner)} sooner, thanks to freed money' : null);
-    final problem = late_ || (open && track.reached == null && g is Loan);
+        ? '${spanLabel(to - wished)} after your wish, ${monthLabel(wished)}'
+        : noDate(s, track) ??
+              switch (track.tight) {
+                0 when open => 'Nothing is left for it in $next',
+                final left? when open => 'Only ${rupees(left)} is left for it in $next',
+                _ => open && sooner > 0 ? '${spanLabel(sooner)} sooner, thanks to freed money' : null,
+              };
+    final problem = late_ || open && (track.reached == null && g is Loan || track.tight != null);
     final words = Row(
       children: [
         EmojiTile(emoji: g.emoji, colour: g.colour, faded: g.closed != null),
@@ -159,6 +202,7 @@ class _GoalRow extends StatelessWidget {
                 children: [
                   line(g.name, anek(20, weight: 650, color: sky.ink, height: 1.15)),
                   line(date, anek(23, weight: 750, width: 106, color: sky.ink, height: 1.2), key: ValueKey('date-${g.id}')),
+                  if (need != null) line(need, anek(17, weight: 650, color: sky.ink, height: 1.25), key: ValueKey('need-${g.id}')),
                   if (note != null)
                     line(
                       note,

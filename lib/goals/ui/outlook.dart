@@ -4,16 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../core/day_time.dart' show monthNames, monthOf;
 import '../../money/rules/ledger.dart' show Way;
 import '../../money/rules/money.dart';
-import '../../money/state.dart';
 import '../../money/ui/money_form.dart' show MoneyForm;
 import '../../theme/sky.dart';
 import '../rules/forecast.dart';
 import '../rules/goal.dart';
 import '../rules/link.dart';
+import '../rules/room.dart';
 import '../rules/words.dart';
 import '../state.dart';
+import 'fields.dart' show AmountPanel;
 
 /// The colours of the goals on a dark ground, in the order of [cardColours]. Any two of them can be told apart, also by eyes that
 /// do not see red and green.
@@ -310,16 +312,47 @@ class HandedOn extends ConsumerWidget {
   }
 }
 
-/// What comes in every month, and what is left of it after EMIs and goals.
+/// Where the money of a month goes, and how much of it can be saved.
 class EveryMonth extends ConsumerWidget {
   const EveryMonth({super.key});
 
+  /// Where the number for everyday spending is from.
+  static String _from(Everyday e, int now, int? rough) => switch (e.basis) {
+    Basis.average => 'The average of ${namesOf([for (final m in e.months) monthNames[m % 12]])}.',
+    Basis.running =>
+      'So far in ${monthNames[now % 12]}.${switch ((e.average, rough)) {
+        (final average?, _) => ' The average before was ${rupees(average)}.',
+        (_, final rough?) => ' Your own guess was ${rupees(rough)}.',
+        _ => '',
+      }}',
+    Basis.rough => 'Your own guess, until Money knows a whole month.',
+    Basis.none => 'Money has no whole month yet. Write what you usually spend.',
+  };
+
+  static Future<void> _guess(BuildContext context, WidgetRef ref) {
+    final store = ref.read(goalStore), rough = ref.read(goalBookProvider).value?.rough;
+    return openPanel<void>(
+      context,
+      AmountPanel(
+        title: 'Everyday spending',
+        note:
+            'Food, petrol, shopping and everything else that does not repeat, also what you pay by credit card. '
+            'Once Money knows a whole month, the app takes what you really spent.',
+        label: 'In a month',
+        amount: rough,
+        save: (amount, _) => store.setEveryday(amount),
+        remove: rough == null ? null : () => store.setEveryday(null),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = SkyScope.of(context), plan = ref.watch(goalPlanProvider), book = ref.watch(bookProvider).value;
-    if (plan == null || book == null) return const SizedBox.shrink();
-    final m = eachMonth(plan, book.repeats, book.used);
-    final real = reallySpent(plan, book.entries, from: book.accounts.from);
+    final s = SkyScope.of(context), plan = ref.watch(goalPlanProvider), life = ref.watch(everydayProvider);
+    final rough = ref.watch(goalBookProvider).value?.rough;
+    if (plan == null || life == null) return const SizedBox.shrink();
+    final m = eachMonth(plan), small = anek(16, color: s.soft, height: 1.3), red = Theme.of(context).colorScheme.error;
+    String minus(int amount) => '${amount < 0 ? '−' : ''}${rupees(amount.abs())}';
     Widget line(String label, String amount, String key, {bool strong = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Wrap(
@@ -338,6 +371,7 @@ class EveryMonth extends ConsumerWidget {
         ],
       ),
     );
+    Widget rule() => Container(height: 2, margin: const EdgeInsets.symmetric(vertical: 4), color: s.soft.withValues(alpha: .5));
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
       child: Column(
@@ -349,7 +383,11 @@ class EveryMonth extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           if (m.income == 0) ...[
-            Text('Add your salary once, and you see here what is left after EMIs and goals.', style: anek(18, color: s.ink, height: 1.35)),
+            Text(
+              'Add your salary once. Then the app knows how much is left for goals after your EMIs, recurring payments and spending.',
+              key: const ValueKey('each-none'),
+              style: anek(18, color: s.ink, height: 1.35),
+            ),
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,
@@ -365,32 +403,37 @@ class EveryMonth extends ConsumerWidget {
           ] else ...[
             line('Comes in', rupees(m.income), 'each-in'),
             if (m.emis > 0) line('EMIs', '−${rupees(m.emis)}', 'each-emis'),
-            line('Goals', '−${rupees(m.savings)}', 'each-goals'),
-            Container(height: 2, margin: const EdgeInsets.symmetric(vertical: 4), color: s.soft.withValues(alpha: .5)),
-            line('Left', '${m.left < 0 ? '−' : ''}${rupees(m.left.abs())}', 'each-left', strong: true),
+            if (m.others > 0) line('Other recurring payments', '−${rupees(m.others)}', 'each-others'),
+            line('Everyday spending', m.everyday == 0 ? rupees(0) : '−${rupees(m.everyday)}', 'each-everyday'),
+            Text(_from(life, monthOf(plan.today), rough), key: const ValueKey('everyday-from'), style: small),
+            if (life.average == null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const ValueKey('everyday-guess'),
+                  onPressed: () => _guess(context, ref),
+                  icon: const Icon(Icons.edit_rounded, size: 20),
+                  label: Text(rough == null ? 'Write it' : 'Change it', style: anek(17, weight: 650, color: s.ink)),
+                ),
+              ),
+            rule(),
+            line('Left for goals', minus(m.left), 'each-left', strong: true),
+            if (m.goals > 0) ...[
+              line('Goals', '−${rupees(m.goals)}', 'each-goals'),
+              rule(),
+              line(m.free < 0 ? 'Missing' : 'Still free', minus(m.free), 'each-free', strong: true),
+            ],
             if (m.left < 0)
               Text(
-                'Your EMIs and goals take ${rupees(-m.left)} more than comes in.',
-                style: anek(18, weight: 650, color: Theme.of(context).colorScheme.error, height: 1.3),
+                'More goes out than comes in, so nothing is left for goals.',
+                key: const ValueKey('each-short'),
+                style: anek(18, weight: 650, color: red, height: 1.3),
               )
-            else if (m.others > 0)
+            else if (m.free < 0)
               Text(
-                m.free < 0
-                    ? 'But ${rupees(m.others)} goes to rent and other things that repeat. That is ${rupees(-m.free)} too much.'
-                    : '${rupees(m.others)} of it goes to rent and other things that repeat. ${rupees(m.free)} is for everything else.',
-                key: const ValueKey('each-others'),
-                style: anek(17, color: s.soft, height: 1.3),
-              ),
-            if (m.left >= 0 && real != null && real.each > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  'Besides EMIs you really spent ${rupees(real.each)} a month '
-                  'in ${real.months == 1 ? monthLabel(real.last) : 'the last ${real.months} months'}. '
-                  '${real.each > m.left ? 'That is ${rupees(real.each - m.left)} more than what is left.' : 'That leaves ${rupees(m.left - real.each)}.'}',
-                  key: const ValueKey('each-real'),
-                  style: anek(17, color: s.soft, height: 1.3),
-                ),
+                'Your goals need ${rupees(-m.free)} a month more than is left. Their dates are later until that changes.',
+                key: const ValueKey('each-short'),
+                style: anek(18, weight: 650, color: red, height: 1.3),
               ),
           ],
         ],

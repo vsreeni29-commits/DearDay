@@ -9,6 +9,7 @@ import '../money/store.dart';
 import 'rules/forecast.dart';
 import 'rules/goal.dart';
 import 'rules/link.dart';
+import 'rules/room.dart';
 
 /// Money set aside inside the bank account, or taken back.
 class Move {
@@ -27,6 +28,7 @@ class GoalBook {
     this.promised = const {},
     this.askDay,
     this.reminds = false,
+    this.rough,
   });
 
   /// In the owner's order.
@@ -41,17 +43,27 @@ class GoalBook {
   final int? askDay;
   final bool reminds;
 
-  GoalPlan plan(Iterable<Entry> entries, Iterable<Repeat> repeats, Map<String, Set<int>> used, Day today) => planOf(
+  /// What everyday life costs in a month, as the owner guessed it.
+  final int? rough;
+
+  /// The same with another guess.
+  GoalBook guessing(int? rough) =>
+      GoalBook(goals: goals, moves: moves, answered: answered, promised: promised, askDay: askDay, reminds: reminds, rough: rough);
+
+  Everyday everyday(Book book, Day today) => everydayOf(book.entries, book.repeats, today: today, from: book.accounts.from, rough: rough);
+
+  GoalPlan plan(Book book, Day today) => planOf(
     goals: goals,
     moves: {
       for (final MapEntry(:key, :value) in moves.entries) key: [for (final m in value) (day: m.day, amount: m.amount)],
     },
     answered: answered,
     promised: promised,
-    askDay: askDay ?? usualDay(repeats),
-    entries: entries,
-    repeats: repeats,
-    used: used,
+    askDay: askDay ?? usualDay(book.repeats),
+    entries: book.entries,
+    repeats: book.repeats,
+    used: book.used,
+    room: Room(book.repeats, everyday: everyday(book, today).each, today: today),
     today: today,
   );
 }
@@ -65,8 +77,8 @@ int usualDay(Iterable<Repeat> repeats) {
   return pay.firstOrNull?.dayOfMonth ?? 1;
 }
 
-/// What was written, so that it can be taken back.
-typedef Written = ({String goal, int? month, String? entry, String? move});
+/// What was written, so that it can be taken back. [other] is a second entry that belongs to the first.
+typedef Written = ({String goal, int? month, String? entry, String? other, String? move});
 
 /// The only code that touches the tables for goals. What concerns the bank account goes through [MoneyStore].
 class GoalStore {
@@ -75,7 +87,7 @@ class GoalStore {
   late final _settings = SettingsStore(db);
   late final _money = MoneyStore(db);
 
-  static const _askDay = 'goals_ask_day', _reminds = 'goals_reminder';
+  static const _askDay = 'goals_ask_day', _reminds = 'goals_reminder', _rough = 'goals_everyday';
 
   Stream<GoalBook> watch() => db.onChange({db.goals, db.goalMoves, db.goalMonths, db.settings}).asyncMap((_) => read());
 
@@ -97,13 +109,14 @@ class GoalStore {
       promised: promised,
       askDay: int.tryParse(values[_askDay] ?? ''),
       reminds: values[_reminds] == '1',
+      rough: int.tryParse(values[_rough] ?? ''),
     );
   });
 
   /// Where every goal stands, read afresh together with what Money knows.
   Future<GoalPlan> plan(Day today) => db.transaction(() async {
     final goals = await read(), book = await _money.read();
-    return goals.plan(book.entries, book.repeats, book.used, today);
+    return goals.plan(book, today);
   });
 
   /// Several changes that belong together. Either all of them are stored or none.
@@ -123,6 +136,10 @@ class GoalStore {
             rate: r.rate,
             monthly: r.monthly,
             extra: r.extra,
+            payBy: PayBy.values.asNameMap()[r.payBy] ?? PayBy.month,
+            potRate: r.potRate ?? 0,
+            later: r.later,
+            by: r.wished,
             dueDay: r.dueDay ?? 1,
             repeat: r.repeat,
             closed: closed,
@@ -139,6 +156,7 @@ class GoalStore {
             monthly: r.monthly,
             elsewhere: r.elsewhere,
             by: r.wished,
+            repeat: r.repeat,
             closed: closed,
           );
   }
@@ -158,16 +176,27 @@ class GoalStore {
     rate: Value(g.rate),
     monthly: Value(g.monthly),
     extra: Value(g is Loan ? g.extra : 0),
-    wished: Value(g is Saving ? g.by : null),
+    payBy: Value(g is Loan && g.payBy != PayBy.month ? g.payBy.name : null),
+    potRate: Value(g is Loan && g.potRate > 0 ? g.potRate : null),
+    later: Value(g is Loan ? g.later : null),
+    wished: Value(g.by),
     elsewhere: Value(g is Saving && g.elsewhere),
     dueDay: Value(g is Loan ? g.dueDay : null),
-    repeat: Value(g is Loan ? g.repeat : null),
+    repeat: Value(repeatOf(g)),
     closed: Value(g.closed?.number),
   );
 
-  /// Adds [goal] at the end of the list, or changes the one with its number. [emi] is written into Money with it.
+  /// Adds [goal] at the end of the list, or changes the one with its number. [emi] is written into Money with it. A payment that a loan
+  /// had before does not end with it any more.
   Future<void> save(Goal goal, {Repeat? emi}) => db.transaction(() async {
     if (emi != null) await _money.saveRepeat(emi);
+    if (goal is Loan) {
+      final was = await (db.select(db.goals)..where((t) => t.id.equals(goal.id))).getSingleOrNull();
+      if (was?.repeat case final id? when id != goal.repeat) {
+        final old = (await _money.read()).repeats.where((r) => r.id == id).firstOrNull;
+        if (old != null && old.last != null) await _money.saveRepeat(goingOn(old));
+      }
+    }
     final found = await (db.update(
       db.goals,
     )..where((t) => t.id.equals(goal.id))).write(_row(goal).copyWith(updatedAt: Value(DateTime.now())));
@@ -191,8 +220,43 @@ class GoalStore {
   Future<Written?> answer(Ask ask, int amount, {required int askDay}) => db.transaction(() async {
     final row = GoalMonthsCompanion.insert(goalId: ask.goal.id, period: ask.month, free: ask.free);
     if (await db.into(db.goalMonths).insertReturningOrNull(row, mode: InsertMode.insertOrIgnore) == null) return null;
-    final to = await _write(ask.goal, amount, dayIn(ask.month, askDay));
-    return (goal: ask.goal.id, month: ask.month, entry: to.entry, move: to.move);
+    final goal = ask.goal, day = dayIn(ask.month, askDay);
+    if (goal is Loan && goal.payBy != PayBy.month && amount > 0) {
+      return (goal: goal.id, month: ask.month, entry: await _enter(potEntry(goal, amount, day, id: newId())), other: null, move: null);
+    }
+    final to = await _write(goal, amount, day);
+    return (goal: goal.id, month: ask.month, entry: to.entry, other: null, move: to.move);
+  });
+
+  Future<String> _enter(Entry e) async {
+    await _money.save(e);
+    return e.id;
+  }
+
+  /// The RD for a loan is over: [back] came back from it, and [amount] of that went into the loan.
+  Future<Written> payIn(PayIn due, {required int back, required int amount}) => db.transaction(() async {
+    final out = await _enter(potEntry(due.goal, -back, due.day, id: newId()));
+    final paid = amount == 0 ? null : await _enter(entryFor(due.goal, amount, due.day, id: newId())!);
+    return (goal: due.goal.id, month: null, entry: out, other: paid, move: null);
+  });
+
+  /// What is saved for a loan is not asked about before [month].
+  Future<void> wait(String id, int? month) =>
+      (db.update(db.goals)..where((t) => t.id.equals(id))).write(GoalsCompanion(later: Value(month), updatedAt: Value(DateTime.now())));
+
+  /// Changes how much each goal asks for in a month, by the numbers of the goals.
+  Future<void> setAmounts(Map<String, int> amounts) => db.transaction(() async {
+    for (final g in (await read()).goals) {
+      if (amounts[g.id] case final amount?) await save(g.asking(amount));
+    }
+  });
+
+  /// Ends the recurring payment of a goal that is reached. From now on its amount is free for the next one.
+  Future<void> stopPayment(Saving goal, Day today) => db.transaction(() async {
+    final book = await _money.read(), payment = paymentOf(goal, book.repeats);
+    if (payment == null) return;
+    await _money.saveRepeat(endedOn(payment, today));
+    await save(goal.asking(goal.asked + payment.amount));
   });
 
   /// Answers all of them with yes.
@@ -209,14 +273,14 @@ class GoalStore {
   Future<Written> put(Goal goal, int amount, Day day, {int? minute}) => db.transaction(() => _write(goal, amount, day, minute: minute));
 
   Future<Written> _write(Goal goal, int amount, Day day, {int? minute}) async {
-    if (amount == 0) return (goal: goal.id, month: null, entry: null, move: null);
+    if (amount == 0) return (goal: goal.id, month: null, entry: null, other: null, move: null);
     final id = newId(), entry = entryFor(goal, amount, day, id: id, minute: minute);
     if (entry != null) {
       await _money.save(entry);
-      return (goal: goal.id, month: null, entry: id, move: null);
+      return (goal: goal.id, month: null, entry: id, other: null, move: null);
     }
     await db.into(db.goalMoves).insert(GoalMovesCompanion.insert(id: Value(id), goalId: goal.id, day: day.number, amount: amount));
-    return (goal: goal.id, month: null, entry: null, move: id);
+    return (goal: goal.id, month: null, entry: null, other: null, move: id);
   }
 
   /// Changes what is set aside inside the bank account by [amount], wherever [goal] keeps its money otherwise.
@@ -226,6 +290,7 @@ class GoalStore {
   Future<void> takeBack(Written w) => db.transaction(() async {
     if (w.month case final m?) await (db.delete(db.goalMonths)..where((t) => t.goalId.equals(w.goal) & t.period.equals(m))).go();
     if (w.entry case final id?) await _money.remove(id);
+    if (w.other case final id?) await _money.remove(id);
     if (w.move case final id?) await removeMove(id);
   });
 
@@ -263,13 +328,7 @@ class GoalStore {
   /// Writes what [upkeep] finds. It reads everything itself, so nothing that was changed meanwhile is written over.
   Future<void> keep(Day today) => db.transaction(() async {
     final goals = await read(), book = await _money.read();
-    final all = upkeep(
-      goals.goals,
-      goals.plan(book.entries, book.repeats, book.used, today),
-      entries: book.entries,
-      repeats: book.repeats,
-      used: book.used,
-    );
+    final all = upkeep(goals.goals, goals.plan(book, today), entries: book.entries, repeats: book.repeats, used: book.used);
     for (final l in all.loans) {
       await save(l);
     }
@@ -279,5 +338,6 @@ class GoalStore {
   });
 
   Future<void> setDay(int day) => _settings.write({_askDay: '$day'});
+  Future<void> setEveryday(int? amount) => _settings.write({_rough: amount == null ? '' : '$amount'});
   Future<void> setReminder(bool on) => _settings.write({_reminds: on ? '1' : '0'});
 }

@@ -6,11 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/amount_field.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
-import '../../core/day_time.dart';
 import '../../core/db/database.dart' show newId;
 import '../../money/rules/money.dart';
+import '../../money/rules/repeats.dart';
 import '../../money/state.dart';
-import '../../money/store.dart' show Book;
 import '../../money/ui/accounts_form.dart' show DayOfMonthField;
 import '../../money/ui/money_form.dart' show Missing;
 import '../../theme/sky.dart';
@@ -19,7 +18,6 @@ import '../rules/goal.dart';
 import '../rules/link.dart';
 import '../rules/words.dart';
 import '../state.dart';
-import '../store.dart';
 import 'fields.dart';
 
 /// The first colour no goal has yet, so the bands of the picture can be told apart.
@@ -29,7 +27,8 @@ int freeColour(Iterable<Goal> goals) {
   return [for (var c = 0; c < cardColours.length; c++) c].reduce((a, b) => count(b) < count(a) ? b : a);
 }
 
-/// Something to save for. The first goal also asks on which day of the month the app may ask.
+/// Something to save for: how much, and by which month. The app says how much that is every month. The first goal also asks on which day
+/// of the month the app may ask.
 class SavingForm extends ConsumerStatefulWidget {
   const SavingForm({super.key, this.editing});
   final Saving? editing;
@@ -37,11 +36,7 @@ class SavingForm extends ConsumerStatefulWidget {
   ConsumerState<SavingForm> createState() => _SavingFormState();
 }
 
-class _SavingFormState extends ConsumerState<SavingForm> {
-  late final Day today = ref.read(dateProvider);
-  late final Book book = ref.read(bookProvider).value ?? const Book();
-  late final GoalBook goals = ref.read(goalBookProvider).value ?? const GoalBook();
-  late final GoalPlan plan = ref.read(goalPlanProvider) ?? goals.plan(book.entries, book.repeats, book.used, today);
+class _SavingFormState extends ConsumerState<SavingForm> with GoalForm {
   late final Saving? old = widget.editing;
 
   /// How it stands now.
@@ -52,13 +47,20 @@ class _SavingFormState extends ConsumerState<SavingForm> {
   late int colour = old?.colour ?? freeColour(goals.goals);
   late int? target = old?.target, there = was?.there, monthly = old?.monthly, rate = (old?.rate ?? 0) == 0 ? null : old!.rate;
 
-  /// Whether the date is wished for and the amount is worked out.
-  late bool byDate = old?.by != null;
+  /// What goes to it from the bank account today, when it is new.
+  int? bank;
+
+  /// Whether the month is wished for and the amount is worked out.
+  late bool byDate = old == null || old!.by != null;
   late int? by = old?.by;
+
+  /// The recurring payments of Money that can belong to it, and the one that does.
+  late final List<Repeat> known = toChoose(book.repeats, book.used, goals.goals, loan: false, mine: old?.repeat, today: today);
+  late Repeat? payment = known.where((r) => r.id == old?.repeat).firstOrNull;
   late bool elsewhere = old?.elsewhere ?? false;
   late int? askDay = plan.askDay;
   final _wrong = <String>{};
-  final _targetKey = GlobalKey(), _nameKey = GlobalKey(), _planKey = GlobalKey();
+  final _targetKey = GlobalKey(), _nameKey = GlobalKey(), _planKey = GlobalKey(), _thereKey = GlobalKey();
   bool _marks = false, saving = false, _failed = false;
 
   void _set(String what, bool wrong, VoidCallback change) => setState(() {
@@ -66,33 +68,53 @@ class _SavingFormState extends ConsumerState<SavingForm> {
     wrong ? _wrong.add(what) : _wrong.remove(what);
   });
 
-  int get _there => there ?? 0;
+  /// What is there once the form is saved. No more than what is free can come from the bank account.
+  int get _there => (there ?? 0) + min(bank ?? 0, freeInBank(ref, aside: _aside) ?? bank ?? 0);
+
+  /// What is set aside in the bank account for all other goals.
+  int get _aside => plan.all.where((s) => s.goal.closed == null && s.goal.id != _id).fold(0, (sum, s) => sum + s.inside);
+  bool get _tooMuch => (bank ?? 0) > (freeInBank(ref, aside: _aside) ?? bank ?? 0);
   bool get _firstGoal => goals.askDay == null;
 
-  /// The goal as the form has it, without its monthly amount.
+  /// The goal as the form has it, with [monthly] to be asked about.
   Saving _goal(int monthly) => Saving(
     id: _id,
     name: name.trim(),
     emoji: emoji,
     colour: colour,
     from: old?.from ?? today,
-    start: old?.start ?? (elsewhere ? _there : 0),
+    start: old?.start ?? (elsewhere ? there ?? 0 : 0),
     monthly: monthly,
     rate: elsewhere ? rate ?? 0 : 0,
     closed: old?.closed,
     target: target ?? 0,
     elsewhere: elsewhere,
     by: byDate ? by : null,
+    repeat: payment?.id,
+    auto: switch (payment) {
+      final r? => (amount: r.amount, day: r.dayOfMonth, until: r.until == null ? null : monthOf(r.until!)),
+      null => null,
+    },
   );
 
   /// The plan with this goal in it, as if it were stored.
   GoalPlan _with(int monthly) {
-    final goal = _goal(monthly), before = was;
+    final goal = _goal(monthly), before = was, next = payment == null ? null : book.next(payment!, today);
+    final pays = next == null ? null : monthOf(next.day);
     if (before == null) {
-      return plan.having(standingOf(goal, inside: [if (!elsewhere && _there > 0) (day: today, amount: _there)], today: today));
+      return plan.having(
+        Standing(
+          goal,
+          amount: elsewhere ? _there : 0,
+          inside: elsewhere ? 0 : _there,
+          reached: goal.target > 0 && _there >= goal.target ? today : null,
+          grows: monthOf(today) + 1,
+          pays: pays ?? monthOf(today) + 1,
+        ),
+      );
     }
     final parts = _parts(before);
-    return plan.having(before.as(goal, amount: parts.outside, inside: parts.inside));
+    return plan.having(before.as(goal, amount: parts.outside, inside: parts.inside, pays: pays));
   }
 
   /// What is there, by where it is kept, after a correction.
@@ -106,20 +128,33 @@ class _SavingFormState extends ConsumerState<SavingForm> {
     return (outside: _there - inside, inside: inside);
   }
 
-  /// The amount each month. For a wished date it is worked out, unless nothing that matters for it was changed.
+  /// The amount each month. For a wished month it is worked out, unless nothing that matters for it was changed.
   int? get _monthly {
     if (!byDate) return monthly;
     if (by == null || target == null) return null;
-    final o = old, w = was;
-    if (o != null && w != null && o.by == by && o.target == target && w.there == _there && o.elsewhere == elsewhere) return o.monthly;
+    if (_same && (plan.forecast().of(_id).reached ?? by! + 1) <= by!) return old!.monthly;
     return _with(0).amountFor(_goal(0), by!);
+  }
+
+  /// Whether nothing was changed that matters for the amount.
+  bool get _same {
+    final o = old, w = was;
+    return o != null &&
+        w != null &&
+        o.by == by &&
+        o.target == target &&
+        w.there == _there &&
+        o.elsewhere == elsewhere &&
+        o.repeat == payment?.id &&
+        o.rate == (elsewhere ? rate ?? 0 : 0);
   }
 
   String? get _planProblem => byDate
       ? by == null
-            ? 'Choose the month you wish for'
-            : target != null && _monthly == null
-            ? '${monthLabel(by!)} is too close for that amount. Choose a later month.'
+            ? 'Choose the month you want it in'
+            // A goal that is late already can still get another name.
+            : target != null && _monthly == null && !_same
+            ? 'Not possible'
             : null
       : monthly == null
       ? 'Write how much you can save each month. 0 is fine if it should wait for freed money.'
@@ -128,7 +163,7 @@ class _SavingFormState extends ConsumerState<SavingForm> {
   Future<void> _save() async {
     if (saving) return;
     final noTarget = (target ?? 0) == 0;
-    if (_wrong.isNotEmpty || name.trim().isEmpty || noTarget || _planProblem != null || (_firstGoal && askDay == null)) {
+    if (_wrong.isNotEmpty || name.trim().isEmpty || noTarget || _planProblem != null || _tooMuch || (_firstGoal && askDay == null)) {
       setState(() => _marks = true);
       final first = name.trim().isEmpty
           ? _nameKey
@@ -136,6 +171,8 @@ class _SavingFormState extends ConsumerState<SavingForm> {
           ? _targetKey
           : _planProblem != null
           ? _planKey
+          : _tooMuch
+          ? _thereKey
           : null;
       if (first != null) {
         await Scrollable.ensureVisible(first.currentContext!, alignment: .1, duration: const Duration(milliseconds: 200));
@@ -143,7 +180,7 @@ class _SavingFormState extends ConsumerState<SavingForm> {
       return;
     }
     saving = true;
-    final amount = _monthly!, before = was, store = ref.read(goalStore);
+    final amount = _monthly ?? old!.monthly, before = was, store = ref.read(goalStore);
     var carry = 0;
     if (before != null && old!.elsewhere != elsewhere) {
       final parts = _parts(before), moved = elsewhere ? parts.inside : parts.outside;
@@ -165,15 +202,19 @@ class _SavingFormState extends ConsumerState<SavingForm> {
     final done = await stored(
       () => store.together(() async {
         if (_firstGoal) await store.setDay(askDay!);
+        await saveUsual(store);
         var goal = _goal(amount);
         if (before == null) {
+          // What went to it by itself today is in the amount already.
+          final start = goal.start;
+          goal = corrected(goal, start, paid: paidTo(goal, book.entries), today: today);
           await store.save(goal);
-          if (!elsewhere && _there > 0) await store.put(goal, _there, today);
+          if ((bank ?? 0) > 0) await store.put(goal, bank!, today);
           return;
         }
         final parts = _parts(before);
         // The interest of the past was earned at the old rate, and what is corrected is right from today on.
-        if (parts.outside != before.amount || goal.rate != old!.rate) {
+        if (parts.outside != before.amount || goal.rate != old!.rate || goal.repeat != old!.repeat) {
           goal = corrected(goal, parts.outside, paid: paidTo(goal, book.entries), today: today);
         }
         await store.save(goal);
@@ -186,39 +227,55 @@ class _SavingFormState extends ConsumerState<SavingForm> {
     done ? Navigator.pop(context) : setState(() => _failed = true);
   }
 
-  /// The date, or the amount that a wished date needs.
+  /// The month, or the amount that a wished month needs.
   Widget _result() {
     final amount = _monthly;
-    if (_planProblem != null && byDate && by != null) return Outcome(main: _planProblem!, good: false, problem: true);
-    if ((target ?? 0) == 0 || amount == null) {
+    if ((target ?? 0) == 0 || (byDate ? by == null : amount == null)) {
       return Outcome(main: byDate ? 'The amount for each month will stand here.' : 'The month you reach it will stand here.', good: false);
     }
-    final now = _with(amount), reached = now.forecast().of(_id).reached, alone = now.forecast(share: false).of(_id).reached;
+    if (amount == null) {
+      return TooEarly(by: by!, earliest: _with(0).earliest(_goal(0)), onTake: (month) => setState(() => by = month));
+    }
+    final then = _with(amount), track = then.forecast().of(_id), reached = track.reached, auto = payment?.amount;
+    final besides = auto == null ? null : 'Besides the ${rupees(auto)} that goes to it by itself.', room = fits(then, track);
     if (byDate) {
       final own = _with(0).amountFor(_goal(0), by!, share: false);
       return Outcome(
         main: '${rupees(amount)} a month',
-        more: own == null || own <= amount
-            ? 'Then you have it in ${monthLabel(reached ?? by!)}.'
-            : 'Together with freed money. Without that it would be ${rupees(own)}.',
+        more: [
+          ?besides,
+          if (own == null)
+            'Together with freed money you have it in ${monthLabel(reached ?? by!)}.'
+          else if (own > amount)
+            'Together with freed money. Without that it would be ${rupees(own)}.'
+          else
+            'Then you have it in ${monthLabel(reached ?? by!)}.',
+          ?room,
+        ].join(' '),
       );
     }
     if (reached == null) {
       return const Outcome(main: 'No date yet. It waits for freed money, or until you save something each month.', good: false);
     }
-    final sooner = alone == null ? null : alone - reached;
+    final alone = then.forecast(share: false).of(_id).reached, sooner = alone == null ? null : alone - reached;
     return Outcome(
       main: monthLabel(reached),
-      more: sooner == 0
-          ? 'If you save ${rupees(amount)} every month.'
-          : sooner == null
-          ? 'Thanks to freed money.'
-          : '${spanLabel(sooner)} sooner, thanks to freed money.',
+      more: [
+        ?besides,
+        if (sooner == 0)
+          'If you save ${rupees(amount)} every month.'
+        else if (sooner == null)
+          'Thanks to freed money.'
+        else
+          '${spanLabel(sooner)} sooner, thanks to freed money.',
+        ?room,
+      ].join(' '),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(balancesProvider);
     final text = Theme.of(context).textTheme;
     return Panel(
       title: old == null ? 'New saving goal' : 'Change ${old!.name}',
@@ -251,16 +308,10 @@ class _SavingFormState extends ConsumerState<SavingForm> {
           onChanged: (v, wrong) => _set('target', wrong, () => target = v),
         ),
         if (_marks && (target ?? 0) == 0 && !_wrong.contains('target')) const Missing('Write how much you need'),
-        const SizedBox(height: 14),
-        AmountField(
-          name: 'goal-there',
-          label: old == null ? 'Saved already' : 'There now',
-          value: there == 0 ? null : there,
-          onChanged: (v, wrong) => _set('there', wrong, () => there = v),
-        ),
-        FieldLabel(key: _planKey, 'What do you want to choose?'),
+        ...usualField(_set),
+        FieldLabel(key: _planKey, 'How do you want to plan it?'),
         Pills<bool>(
-          options: const {false: 'The amount each month', true: 'The date'},
+          options: const {true: 'I choose the month', false: 'I choose the amount'},
           value: byDate,
           onChanged: (v) => setState(() {
             // What was worked out so far is a good start for the other way.
@@ -286,27 +337,48 @@ class _SavingFormState extends ConsumerState<SavingForm> {
             name: 'goal-monthly',
             label: 'Each month',
             value: monthly,
-            last: !_firstGoal,
             onChanged: (v, wrong) => _set('monthly', wrong, () => monthly = v),
           ),
         if (_marks && _planProblem != null && !(byDate && by != null) && !_wrong.contains('monthly')) Missing(_planProblem!),
         const SizedBox(height: 14),
         _result(),
+        NoSalary(plan),
         const FieldLabel('Where is the money kept?'),
         Pills<bool>(
           options: const {false: 'In my bank account', true: 'Somewhere else'},
           value: elsewhere,
-          onChanged: (v) => setState(() => elsewhere = v),
+          onChanged: (v) => setState(() {
+            elsewhere = v;
+            if (!v && old == null) there = null;
+          }),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
           child: Text(
             elsewhere
-                ? 'Such as a fixed deposit. The available balance goes down when you save, but it is not counted as spending.'
+                ? 'Such as an RD or a fixed deposit. The available balance goes down when you save, but it is not counted as spending.'
                 : 'The available balance stays as it is, and Money says how much of it is set aside.',
             style: text.bodySmall,
           ),
         ),
+        SizedBox(key: _thereKey, height: 24),
+        if (old != null || elsewhere) ...[
+          AmountField(
+            name: 'goal-there',
+            label: old == null ? 'There already' : 'There now',
+            value: there == 0 ? null : there,
+            onChanged: (v, wrong) => _set('there', wrong, () => there = v),
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (old == null)
+          BankField(
+            name: 'goal-bank',
+            label: elsewhere ? 'From your bank balance today' : 'Of your bank balance, for this goal',
+            aside: _aside,
+            value: bank,
+            onChanged: (v, wrong) => _set('bank', wrong, () => bank = v),
+          ),
         if (elsewhere) ...[
           const SizedBox(height: 14),
           RateField(
@@ -314,6 +386,17 @@ class _SavingFormState extends ConsumerState<SavingForm> {
             help: 'Leave it empty if there is none, or if you are not sure.',
             value: rate,
             onChanged: (v, wrong) => _set('rate', wrong, () => rate = v),
+          ),
+        ],
+        if (known.isNotEmpty) ...[
+          const FieldLabel('Does something in Money go to it already?'),
+          PaymentPills(name: 'payment', all: known, none: 'No', value: payment, clear: true, onChanged: (r) => setState(() => payment = r)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+            child: Text(
+              'Such as an RD that is paid every month. It counts by itself, and you are only asked about the rest.',
+              style: text.bodySmall,
+            ),
           ),
         ],
         if (_firstGoal) ...[

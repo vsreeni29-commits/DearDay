@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/amount_field.dart';
 import '../../app/controls.dart';
 import '../../core/day_time.dart';
 import '../../money/rules/money.dart';
 import '../../money/state.dart' show dateProvider;
+import '../../money/ui/money_form.dart' show Missing;
 import '../rules/forecast.dart';
 import '../rules/goal.dart';
 import '../rules/link.dart' show namesOf;
@@ -54,15 +56,24 @@ Future<void> _tell(BuildContext root, GoalStore store, GoalPlan before, Day toda
 /// "Did you save ₹12,500 for Car?"
 String question(Ask ask, Day today) {
   final when = ask.month == monthOf(today) ? '' : ' in ${monthNames[ask.month % 12]}', g = ask.goal;
-  final ask_ = g is Loan
-      ? 'Did you pay ${rupees(ask.amount)} extra on ${g.name}$when?'
-      : 'Did you save ${rupees(ask.amount)} for ${g.name}$when?';
+  final ask_ = switch (g) {
+    Loan(payBy: PayBy.month) => 'Did you pay ${rupees(ask.amount)} extra on ${g.name}$when?',
+    Loan() => 'Did you put ${rupees(ask.amount)} into the RD for ${g.name}$when?',
+    Saving() => 'Did you save ${rupees(ask.amount)} for ${g.name}$when?',
+  };
   return ask.free > 0
       ? '$ask_ ${ask.free == ask.amount ? 'All' : rupees(ask.free)} of it is freed money.'
       : ask.free < 0
       ? '$ask_ That is all it still needs.'
       : ask_;
 }
+
+/// "The RD for Home loan is over, with ₹60,000 in it. Did you pay that into the loan?"
+String payInQuestion(PayIn due) => due.amount == 0
+    ? '${due.goal.name} is paid back, and ${rupees(due.pot)} is still in its RD. Is that back in your bank account?'
+    : due.amount < due.pot
+    ? 'The RD for ${due.goal.name} has ${rupees(due.pot)}. ${rupees(due.amount)} of that closes the loan. Did you pay it?'
+    : 'The RD for ${due.goal.name} is over, with ${rupees(due.pot)} in it. Did you pay that into the loan?';
 
 /// What waits for an answer. Only the oldest month is shown, because the later ones depend on it.
 class Questions extends ConsumerWidget {
@@ -95,22 +106,55 @@ class Questions extends ConsumerWidget {
     if (saved == true && root.mounted) await _tell(root, store, plan, today, done);
   }
 
+  /// Other amounts than the app worked out, because the bank gave a little more or less.
+  Future<void> _otherPayIn(BuildContext context, WidgetRef ref, PayIn due) async {
+    final root = lasting(context), store = ref.read(goalStore), plan = ref.read(goalPlanProvider)!, today = ref.read(dateProvider);
+    Written? done;
+    final saved = await openPanel<bool>(
+      context,
+      _PayInPanel(
+        due,
+        save: (back, amount) async => done = await store.payIn(due, back: back, amount: amount),
+      ),
+    );
+    if (saved == true && root.mounted) await _tell(root, store, plan, today, done);
+  }
+
+  /// The same question comes again next month.
+  Future<void> _wait(BuildContext context, WidgetRef ref, PayIn due) async {
+    final root = lasting(context), store = ref.read(goalStore), next = monthOf(ref.read(dateProvider)) + 1;
+    final ok = await stored(() => store.wait(due.goal.id, next));
+    if (!root.mounted) return;
+    if (!ok) return say(root, notStored);
+    say(root, 'The app asks again in ${monthNames[next % 12]}.', undo: () => store.wait(due.goal.id, due.goal.later));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asks = ref.watch(asksProvider), today = ref.watch(dateProvider);
-    if (asks.isEmpty) return const SizedBox.shrink();
-    final month = asks.first.month, askDay = ref.watch(goalPlanProvider)!.askDay;
+    final asks = ref.watch(asksProvider), payIns = ref.watch(payInsProvider), today = ref.watch(dateProvider);
+    if (asks.isEmpty && payIns.isEmpty) return const SizedBox.shrink();
+    final month = asks.firstOrNull?.month, askDay = ref.watch(goalPlanProvider)!.askDay;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          for (final due in payIns)
+            Offer(
+              key: ValueKey('payin-${due.goal.id}'),
+              text: '${due.goal.emoji} ${payInQuestion(due)}',
+              buttons: {
+                'Yes': () => doAndTell(context, ref, due.goal.id, (s) => s.payIn(due, back: due.pot, amount: due.amount)),
+                'Other amounts': () => _otherPayIn(context, ref, due),
+                'Not yet': () => _wait(context, ref, due),
+              },
+            ),
           if (asks.length > 1)
             Offer(
               key: const ValueKey('ask-all'),
               text: month == asks.last.month
-                  ? '${asks.length} questions about ${monthLabel(month)}.'
-                  : '${asks.length} questions, from ${monthLabel(month)} on.',
+                  ? '${asks.length} questions about ${monthLabel(month!)}.'
+                  : '${asks.length} questions, from ${monthLabel(month!)} on.',
               buttons: {'Yes to all of them': () => _all(context, ref, asks)},
             ),
           for (final ask in asks.where((a) => a.month == month))
@@ -127,6 +171,68 @@ class Questions extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Asks what came back from the RD of a loan, and how much of it went into the loan.
+class _PayInPanel extends StatefulWidget {
+  const _PayInPanel(this.due, {required this.save});
+  final PayIn due;
+  final Future<void> Function(int back, int amount) save;
+  @override
+  State<_PayInPanel> createState() => _PayInPanelState();
+}
+
+class _PayInPanelState extends State<_PayInPanel> {
+  late int? back = widget.due.pot, paid = widget.due.amount;
+  final _wrong = <String>{};
+  bool _marks = false, saving = false, _failed = false;
+
+  bool get _none => (back ?? 0) == 0;
+  bool get _tooMuch => (paid ?? 0) > (back ?? 0);
+
+  Future<void> _save() async {
+    if (saving) return;
+    if (_wrong.isNotEmpty || _none || _tooMuch) return setState(() => _marks = true);
+    saving = true;
+    final done = await stored(() => widget.save(back!, paid ?? 0));
+    saving = false;
+    if (!mounted) return;
+    done ? Navigator.pop(context, true) : setState(() => _failed = true);
+  }
+
+  void _set(String what, bool wrong, VoidCallback change) => setState(() {
+    change();
+    wrong ? _wrong.add(what) : _wrong.remove(what);
+  });
+
+  @override
+  Widget build(BuildContext context) => Panel(
+    title: 'The RD for ${widget.due.goal.name}',
+    problem: _failed ? notStored : null,
+    action: 'Save',
+    onAction: _save,
+    children: [
+      AmountField(
+        name: 'back-amount',
+        label: 'Came back from the RD',
+        value: back,
+        big: true,
+        onChanged: (v, wrong) => _set('back', wrong, () => back = v),
+      ),
+      if (_marks && _none && !_wrong.contains('back')) const Missing('Write how much it was.'),
+      const SizedBox(height: 14),
+      AmountField(
+        name: 'paid-amount',
+        label: 'Paid into the loan',
+        value: paid,
+        last: true,
+        onChanged: (v, wrong) => _set('paid', wrong, () => paid = v),
+      ),
+      if (_tooMuch && !_none) const Missing('That is more than came back.'),
+      const SizedBox(height: 10),
+      Text('Both are entered in Money. The rest stays in your bank account.', style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 }
 
 /// Adds money to a goal, takes some out, or enters something that was paid on a loan besides its EMI.

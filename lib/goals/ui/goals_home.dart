@@ -88,13 +88,14 @@ class _Empty extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Add what you want to reach and the loans you pay back. The app works out the month each one is done. '
-                'When a loan ends or a goal is reached, its monthly amount goes to the next one, and every date moves with it.',
+                'Add what you want to reach and by which month. The app looks at your salary, EMIs and recurring payments in Money '
+                'and at what you really spend, and tells you how much to save every month.',
                 style: anek(19, color: s.ink, height: 1.4),
               ),
               const SizedBox(height: 12),
               Text(
-                'The highest goal on your list comes first. You can change the order at any time.',
+                'Add a loan too. You see when it ends with the EMIs alone, and what closes it sooner. '
+                'What gets free then goes to the next goal on your list.',
                 style: anek(19, color: s.ink, height: 1.4),
               ),
             ],
@@ -106,7 +107,7 @@ class _Empty extends StatelessWidget {
 }
 
 const _outlook = SliverToBoxAdapter(
-  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [MoneyPicture(), HandedOn(), EveryMonth()]),
+  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [EveryMonth(), MoneyPicture(), HandedOn()]),
 );
 
 class GoalsPhone extends ConsumerWidget {

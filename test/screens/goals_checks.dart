@@ -1,16 +1,18 @@
 import 'package:dear_day/app/controls.dart';
 import 'package:dear_day/app/home.dart';
 import 'package:dear_day/goals/rules/forecast.dart';
+import 'package:dear_day/goals/rules/goal.dart';
 import 'package:dear_day/goals/store.dart';
 import 'package:dear_day/money/rules/categories.dart';
 import 'package:dear_day/money/rules/ledger.dart';
 import 'package:dear_day/money/rules/repeats.dart';
+import 'package:dear_day/money/store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'checks.dart';
 import 'harness.dart';
-import 'money_checks.dart' show dec29, openMoney, through;
+import 'money_checks.dart' show accounts, dec29, openMoney, salary, through;
 
 Future<void> openGoals(App app) => app.tap(find.byKey(const ValueKey('rail-Goals')).evaluate().isEmpty ? 'tab-Goals' : 'rail-Goals');
 
@@ -111,11 +113,12 @@ void goalsLayoutTests(Map<String, Size> sizes) {
         await through(app, find.byType(Panel));
         await app.type('goal-target', '12345678.90');
         await app.tapText('Somewhere else');
-        await app.tapText('The date');
         await app.tap('goal-by');
         await check(tester);
         await app.tap('year-after');
         await app.tap(find.byKey(ValueKey('pick-month-${monthOf(dec29) + 19}')));
+        await through(app, find.byType(Panel));
+        await app.tapText('I choose the amount');
         await through(app, find.byType(Panel));
         await tester.binding.handlePopRoute();
         await app.settle();
@@ -125,6 +128,85 @@ void goalsLayoutTests(Map<String, Size> sizes) {
         await app.type('loan-owed', '12345678');
         await app.type('rate', '12.75');
         await app.type('loan-emi', '1000');
+        await through(app, find.byType(Panel));
+        handle.dispose();
+      }, variant: platformOf(name));
+
+      testWidgets('$name, text x$scale: the forms with recurring payments, and an RD that is over', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await startApp(
+          tester,
+          size: size,
+          textScale: scale,
+          samples: true,
+          now: tuesday(19, 30),
+          prepare: (db) async {
+            // Less is owed than there is in the RD.
+            final store = GoalStore(db), loan = (await store.plan(dec29)).all.firstWhere((s) => s.goal.id == 'laptop').goal as Loan;
+            await store.save(
+              corrected(
+                loan.copyWith(payBy: PayBy.end),
+                900000,
+                paid: const [],
+                today: dec29,
+              ),
+            );
+          },
+        );
+        await openGoals(app);
+        await reach(app, find.text('Other amounts'));
+        await app.type('paid-amount', '2 crore');
+        await through(app, find.byType(Panel));
+        await tester.binding.handlePopRoute();
+        await app.settle();
+        await reach(app, find.byKey(const ValueKey('add-goal')));
+        await app.type('goal-target', '5 lakh');
+        await app.type('goal-bank', '2 crore');
+        await app.tap('goal-by');
+        await app.tap(find.byKey(ValueKey('pick-month-${monthOf(dec29) + 12}')));
+        await through(app, find.byType(Panel));
+        await app.tap('take-earliest');
+        await through(app, find.byType(Panel));
+        await tester.binding.handlePopRoute();
+        await app.settle();
+        await reach(app, find.byKey(const ValueKey('add-loan')));
+        await app.type('loan-owed', '3 lakh');
+        await app.type('rate', '9.5');
+        await app.tapText('Rent, ₹22,000');
+        await app.tapText('By a month I choose');
+        await app.tapText('Save');
+        await through(app, find.byType(Panel));
+        await app.tap('goal-by');
+        await app.tap(find.byKey(ValueKey('pick-month-${monthOf(dec29) + 10}')));
+        await app.type('pot-rate', '6.5');
+        await through(app, find.byType(Panel));
+        await app.tapText('With an amount I choose');
+        await app.type('loan-now', '10000');
+        await through(app, find.byType(Panel));
+        handle.dispose();
+      }, variant: platformOf(name));
+
+      testWidgets('$name, text x$scale: the forms before Money knows a whole month', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await startApp(
+          tester,
+          size: size,
+          textScale: scale,
+          samples: false,
+          prepare: (db) async {
+            await accounts(db);
+            await MoneyStore(db).saveRepeat(salary());
+          },
+        );
+        await openGoals(app);
+        await app.tap('add-goal');
+        await app.type('goal-usual', '18,000');
+        await through(app, find.byType(Panel));
+        await tester.binding.handlePopRoute();
+        await app.settle();
+        await app.tap('add-loan');
+        await app.tapText('With an amount I choose');
+        await app.type('goal-usual', '2 crore');
         await through(app, find.byType(Panel));
         handle.dispose();
       }, variant: platformOf(name));

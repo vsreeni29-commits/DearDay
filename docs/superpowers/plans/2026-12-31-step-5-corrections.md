@@ -38,7 +38,7 @@ Tests first. Whole paise. Rules without screens or database code. Goals reads Mo
 
 ## Data (database version 7)
 
-Goals gets `way`, `way_from` and `way_rate`, all empty for what is there. `wished` is used by loans too, `repeat` by saving goals too. The rough amount is a setting. A new backup fixture for version 7, the older ones stay as they are.
+Goals gets `pay_by` (how the extra reaches the loan), `pot_rate` (what the RD earns) and `later` (the month to ask again), all empty for what is there. When the RD began comes from its entries. `wished` is used by loans too, `repeat` by saving goals too. The rough amount is the setting `goals_everyday`. The forms ask for it as long as Money has no full month. A new backup fixture for version 7, the older ones stay as they are.
 
 ## The page
 
@@ -49,11 +49,11 @@ Goals gets `way`, `way_from` and `way_rate`, all empty for what is there. `wishe
 
 ## Tasks
 
-- [ ] 1. Room and everyday spending
-- [ ] 2. Forecast inside the room, amount and earliest month, new amounts after sliding
-- [ ] 3. Loans with a wished month and the three ways, tagged payments for saving goals
-- [ ] 4. Storage, update from version 6, backup, the two questions
-- [ ] 5. Forms, list, page of a goal, "Every month", tablet first
+- [x] 1. Room and everyday spending
+- [x] 2. Forecast inside the room, amount and earliest month, new amounts after sliding
+- [x] 3. Loans with a wished month and the three ways, tagged payments for saving goals
+- [x] 4. Storage, update from version 6, backup, the two questions
+- [x] 5. Forms, list, page of a goal, "Every month", tablet first
 - [ ] 6. Samples, pictures, browser check, emulator check
 - [ ] 7. All tests, GitHub, records
 - [ ] 8. Demo. Stop.
