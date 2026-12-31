@@ -20,4 +20,5 @@
 - [x] **2. Closing balances:** `ledger.dart` (`closingsOf`), a provider, a third line in `MoneyLine`.
 - [x] **3. Money in and out:** `Way` in `ledger.dart`, buttons on the page, the choice on top of the form, the switch and totals above the list, income kinds, sentences.
 - [x] **4. Checks:** all sizes with normal and double text, contrast in the four skies, the whole suite, tablet pictures both ways, browser preview, the emulator check for Money with a card without an amount owed.
-- [ ] **5. Demo** and the owner's acceptance.
+- [ ] **5. Chart** (asked for after the demo of 1 to 4): a green column for money in, beside debit and credit card, in `UseChart` of `summary.dart`.
+- [ ] **6. Demo** and the owner's acceptance.

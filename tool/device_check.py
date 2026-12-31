@@ -840,6 +840,7 @@ def money_turned():
     write_money('300 for medicine yesterday by debit card', '^₹1,800$')
     expect('₹48,500')
     write_money('cash in 2000 from freelance work', '₹50,500')
+    expect('money in ₹2,000, debit ₹1,800, credit card ₹0')  # one month of the chart
 
 
 def money_in_by_hand():

@@ -5,9 +5,12 @@ import 'package:dear_day/money/rules/categories.dart';
 import 'package:dear_day/money/rules/ledger.dart';
 import 'package:dear_day/money/rules/repeats.dart';
 import 'package:dear_day/money/store.dart';
+import 'package:dear_day/money/ui/summary.dart' show useColours;
+import 'package:dear_day/theme/sky.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'checks.dart' show contrast;
 import 'harness.dart';
 import 'keyboard_test.dart' show raiseKeyboard;
 import 'money_checks.dart';
@@ -354,6 +357,65 @@ void main() {
       await open(tester, prepare: (s) => s.save(spent('later', 'Shoes', 2000, day: 31)));
       expect(textOf('sum-out'), 'Money out ₹0');
       expect(find.textContaining('To come'), findsOneWidget);
+    });
+  });
+
+  group('The chart, month by month', () {
+    double high(String bar, int month) =>
+        find.byKey(ValueKey('$bar-${Day.ymd(2026, month, 1).number}'), skipOffstage: false).evaluate().isEmpty
+        ? 0
+        : (find.byKey(ValueKey('$bar-${Day.ymd(2026, month, 1).number}'), skipOffstage: false).evaluate().single.renderObject! as RenderBox)
+              .size
+              .height;
+    Entry income(String id, int rupees, {int month = 12, int day = 1}) =>
+        Entry(id: id, day: Day.ymd(2026, month, day), kind: Kind.income, amount: rupees * 100, category: salaryCategory, title: 'Salary');
+
+    testWidgets('shows money in, debit and credit card side by side, all by the same measure', (tester) async {
+      final app = await open(
+        tester,
+        prepare: (s) async {
+          await s.save(income('pay', 8000));
+          await s.save(income('before', 4000, month: 11));
+          await s.save(spent('books', 'Books', 2000, day: 22));
+          await s.save(spent('shoes', 'Shoes', 1000, side: Side.card, day: 21));
+        },
+      );
+      final whole = high('bar-in', 12);
+      expect(whole, greaterThan(100));
+      expect(high('bar-debit', 12), closeTo(whole / 4, .5));
+      expect(high('bar-card', 12), closeTo(whole / 8, .5));
+      expect(high('bar-in', 11), closeTo(whole / 2, .5));
+      expect((high('bar-debit', 11), high('bar-card', 11)), (0, 0));
+      double left(String bar) => tester.getTopLeft(find.byKey(ValueKey('$bar-${Day.ymd(2026, 12, 1).number}'))).dx;
+      expect(left('bar-in') < left('bar-debit') && left('bar-debit') < left('bar-card'), isTrue);
+      expect(find.text('Money in and out'), findsOneWidget);
+      expect((textOf('chart-in'), textOf('chart-debit'), textOf('chart-card')), ('Money in ₹8,000', 'Debit ₹2,000', 'Credit card ₹1,000'));
+      expect(find.bySemanticsLabel('December 2026: money in ₹8,000, debit ₹2,000, credit card ₹1,000'), findsOneWidget);
+      await app.tap('use-${Day.ymd(2026, 11, 1).number}');
+      expect((textOf('chart-in'), textOf('chart-debit')), ('Money in ₹4,000', 'Debit ₹0'), reason: 'pressing a month shows its numbers');
+    });
+
+    testWidgets('grows with an income that is entered', (tester) async {
+      final app = await open(tester, prepare: (s) => s.save(spent('books', 'Books', 2000, day: 22)));
+      expect((textOf('chart-in'), high('bar-in', 12)), ('Money in ₹0', 0));
+      await sentence(app, 'cash in 4000 from freelance work');
+      await app.tapText('Save');
+      expect(textOf('chart-in'), 'Money in ₹4,000');
+      expect(high('bar-in', 12), closeTo(high('bar-debit', 12) * 2, .5));
+    });
+
+    testWidgets('is there as soon as something came in, also before anything was spent', (tester) async {
+      await open(tester, prepare: (s) => s.save(income('pay', 8000)));
+      expect(textOf('chart-in'), 'Money in ₹8,000');
+    });
+
+    test('its three colours stand out from every ground', () {
+      for (final part in DayPart.values) {
+        final s = Sky.of(part), c = useColours(s);
+        for (final colour in [c.into, c.debit, c.card]) {
+          expect(contrast(colour, s.ground), greaterThanOrEqualTo(3), reason: '$part $colour');
+        }
+      }
     });
   });
 

@@ -16,10 +16,10 @@ import 'accounts_form.dart';
 import 'categories_panel.dart' show colourOf;
 import 'money_form.dart';
 
-/// Debit and credit card, told apart also by eyes that do not see red and green. Checked on every ground.
-({Color debit, Color card}) useColours(Sky s) => s.dark
-    ? (debit: const Color(0xFF2C96E8), card: const Color(0xFFEC4568))
-    : (debit: const Color(0xFF0A78D1), card: const Color(0xFFD7263D));
+/// The columns of the chart, told apart also by eyes that do not see red and green. Checked on every ground.
+({Color into, Color debit, Color card}) useColours(Sky s) => s.dark
+    ? (into: const Color(0xFF3CCB7F), debit: const Color(0xFF2C96E8), card: const Color(0xFFEC4568))
+    : (into: const Color(0xFF0A7A42), debit: const Color(0xFF0A78D1), card: const Color(0xFFD7263D));
 
 /// Money that came in, always with a plus before it, so the colour is not needed to tell.
 Color inColour(Sky s) => s.dark ? const Color(0xFF8CE3B0) : const Color(0xFF0B6238);
@@ -279,7 +279,7 @@ class _CardSun extends CustomPainter {
   bool shouldRepaint(_CardSun old) => old.s != s;
 }
 
-/// How much went by debit and how much by credit card, month by month. Pressing a month shows it.
+/// How much came in, went by debit and went by credit card, month by month. Pressing a month shows it.
 class UseChart extends ConsumerWidget {
   const UseChart({super.key});
 
@@ -290,12 +290,19 @@ class UseChart extends ConsumerWidget {
     final s = SkyScope.of(context), text = Theme.of(context).textTheme, uses = ref.watch(usesProvider), month = ref.watch(shownMonth);
     final this_ = ref.watch(dateProvider).firstOfMonth, last = month > this_.monthsLater(-months) && month <= this_ ? this_ : month;
     final all = [for (var i = months - 1; i >= 0; i--) last.monthsLater(-i)], use = uses[month] ?? const Use();
-    if (all.every((m) => (uses[m]?.debit ?? 0) <= 0 && (uses[m]?.credit ?? 0) <= 0)) return const SizedBox.shrink();
-    final most = all.fold(1, (most, m) => [most, uses[m]?.debit ?? 0, uses[m]?.credit ?? 0].reduce(math.max)), c = useColours(s);
+    final most = all.fold(
+          0,
+          (most, m) => [
+            most,
+            if (uses[m] case final u?) ...[u.moneyIn, u.debit, u.credit],
+          ].reduce(math.max),
+        ),
+        c = useColours(s);
+    if (most <= 0) return const SizedBox.shrink();
     final share = use.all <= 0 ? null : (use.credit.clamp(0, use.all) * 100 / use.all).round();
     final before = uses[month.monthsLater(-1)],
         shareBefore = before == null || before.all <= 0 ? null : (before.credit * 100 / before.all).round();
-    Widget key(Color colour, String label, int amount) => Row(
+    Widget key(String key, Color colour, String label, int amount) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -305,7 +312,11 @@ class UseChart extends ConsumerWidget {
         ),
         const SizedBox(width: 8),
         Flexible(
-          child: Text('$label ${rupees(amount)}', style: anek(18, weight: 650, color: s.ink)),
+          child: Text(
+            '$label ${rupees(amount)}',
+            key: ValueKey(key),
+            style: anek(18, weight: 650, color: s.ink),
+          ),
         ),
       ],
     );
@@ -316,7 +327,7 @@ class UseChart extends ConsumerWidget {
         children: [
           Semantics(
             header: true,
-            child: Text('Debit or credit card', style: anek(24, weight: 700, width: 108, color: s.ink, height: 1.1)),
+            child: Text('Money in and out', style: anek(24, weight: 700, width: 108, color: s.ink, height: 1.1)),
           ),
           if (share != null)
             Padding(
@@ -359,7 +370,15 @@ class UseChart extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Wrap(spacing: 22, runSpacing: 6, children: [key(c.debit, 'Debit', use.debit), key(c.card, 'Credit card', use.credit)]),
+          Wrap(
+            spacing: 22,
+            runSpacing: 6,
+            children: [
+              key('chart-in', c.into, 'Money in', use.moneyIn),
+              key('chart-debit', c.debit, 'Debit', use.debit),
+              key('chart-card', c.card, 'Credit card', use.credit),
+            ],
+          ),
           if (use.bills > 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),
@@ -370,12 +389,13 @@ class UseChart extends ConsumerWidget {
     );
   }
 
-  Widget _bars(BuildContext context, WidgetRef ref, Day m, Use use, int most, ({Color debit, Color card}) c, bool on) {
-    Widget bar(int amount, Color colour) => Flexible(
+  Widget _bars(BuildContext context, WidgetRef ref, Day m, Use use, int most, ({Color into, Color debit, Color card}) c, bool on) {
+    Widget bar(String key, int amount, Color colour) => Flexible(
       child: FractionallySizedBox(
         heightFactor: (amount.clamp(0, most) / most).clamp(amount > 0 ? .02 : 0.0, 1.0),
         alignment: Alignment.bottomCenter,
         child: Container(
+          key: ValueKey('$key-${m.number}'),
           constraints: const BoxConstraints(maxWidth: 22),
           decoration: BoxDecoration(
             color: colour,
@@ -387,7 +407,9 @@ class UseChart extends ConsumerWidget {
     return Semantics(
       button: true,
       selected: on,
-      label: '${m.monthName} ${m.year}: debit ${rupees(use.debit)}, credit card ${rupees(use.credit)}',
+      label:
+          '${m.monthName} ${m.year}: money in ${rupees(use.moneyIn)}, '
+          'debit ${rupees(use.debit)}, credit card ${rupees(use.credit)}',
       excludeSemantics: true,
       onTap: () => ref.read(monthProvider.notifier).show(m),
       child: InkWell(
@@ -399,7 +421,13 @@ class UseChart extends ConsumerWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
-            children: [bar(use.debit, c.debit), const SizedBox(width: 2), bar(use.credit, c.card)],
+            children: [
+              bar('bar-in', use.moneyIn, c.into),
+              const SizedBox(width: 2),
+              bar('bar-debit', use.debit, c.debit),
+              const SizedBox(width: 2),
+              bar('bar-card', use.credit, c.card),
+            ],
           ),
         ),
       ),

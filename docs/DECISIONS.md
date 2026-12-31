@@ -138,6 +138,7 @@ The owner tested Step 4 on the tablet: "remaining of things are fine", with one 
 | Income | Any income is entered under its own button "Money in", next to "Money out". It is never under the expenses |
 | The list | One list by day as on a bank statement, money in green with a plus. A switch shows all, only money in or only money out, each with its total |
 | Words | The owner left the choice of words to the app: "Money in" and "Money out". "Cash out" would be mixed up with taking cash from the bank |
+| The chart (asked for on 2026-12-31 after testing the corrections: "remaining everything is perfect") | Every month has a green column for the money that came in, beside debit and credit card, all by the same measure, so it shows what came in against what was spent |
 
 ## 5. Reproducing the chosen design
 
@@ -267,6 +268,7 @@ The owner was not asked about these one by one. They are listed in the Step 4 de
 | Closing balance | Is worked out from the entries each time and not stored, so it follows when an earlier entry is changed or deleted. Entries from before the first balance and those still to come have none. Paying the card bill shows both, the bank and what is available on the card |
 | Money in and money out | Money that came back counts as money in. The card bill is listed under money out, but its amount stands apart, because its purchases were counted when they were made. What is still to come is not in the totals |
 | The switch above the list | Works for a month and for a search. It goes back to "All" when it would hide an entry that was just saved |
+| The chart | Is called "Money in and out" now. Its order is money in, debit, credit card, and the numbers of the chosen month stand below it. Money in is the same number as at the top, so money that came back is in it. The green is `#0A7A42`, at night `#3CCB7F`, chosen so that it can be told from the red also by eyes that do not see red and green |
 | Kinds of income | Salary, freelance and business, rent received, something sold, interest, gift, other, and the owner's own |
 | Income in a sentence | "Cash in 500 from Ravi", "income of 2,000", "sold old phone for 5,000", "client paid me 15,000" are money in. "Petrol money in cash 300" stays an expense |
 | Two entries within one second | Keep the order in which they were saved |

@@ -2,8 +2,8 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `2aa9620`. Commits after it change only these records
-**Latest owner request (31 Dec 2026):** three corrections to Step 4 after testing it: the credit card's available balance must go down with every use, income must have its own way in, apart from the expenses, and every transaction must show the balance before and after it. The rest is fine. Answers in `docs/DECISIONS.md` section 4g, plan in `docs/superpowers/plans/2026-12-31-step-4-corrections.md`. Step 4 is not accepted yet.
+**Inspected source revision:** the commit after `7b4eaea`, which adds the green column. When it was pushed, the Money page tests and the code check had passed and the whole suite was still running. The last fully checked revision is `2aa9620`
+**Latest owner request (31 Dec 2026):** after testing the three corrections to Step 4: "remaining everything is perfect", and one addition, a green column in the chart for the money that came in each month, beside debit and credit card. Their message ended in the middle of a sentence, after "it's basically an overall chart. So". Answers in `docs/DECISIONS.md` section 4g, plan in `docs/superpowers/plans/2026-12-31-step-4-corrections.md`. Step 4 is not accepted yet, no explicit yes was given.
 **Last completed action:** the demo of the three corrections to Step 4 was shown on 31 Dec 2026: tablet pictures held both ways, the updated private preview, the test APK and a checklist. The version to test is the test APK from the full run of `2aa9620`. It replaces the one of `958fa80` and also holds the correction to Step 3. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
 ## Where each step stands
@@ -129,7 +129,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Wait for the owner's test of the corrections. Correct what they find in Step 4, tests first, and show it again. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
+**Finish the green column: whole suite, push, GitHub's run, private preview. Then show it, ask for acceptance of Step 4 and stop. Do not plan or build Step 5, Goals, before the owner accepts Step 4.**
 
 ## Text to paste into a new session
 
