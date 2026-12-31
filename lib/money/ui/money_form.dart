@@ -38,35 +38,61 @@ String oftenLabel(Repeat r) {
 /// One form for everything that can happen to the money, so what was spoken, typed or came due is always checked the same way.
 /// Returns true when the owner wants to say it again.
 class MoneyForm extends ConsumerStatefulWidget {
-  const MoneyForm.add({super.key, this.every = 0}) : editing = null, repeat = null, due = null, draft = null, sentence = null, bill = null;
+  const MoneyForm.add({super.key, this.every = 0, this.way = Way.out})
+    : editing = null,
+      repeat = null,
+      due = null,
+      draft = null,
+      sentence = null,
+      bill = null;
   const MoneyForm.check(Draft this.draft, String this.sentence, {super.key})
     : every = 0,
       editing = null,
       repeat = null,
       due = null,
-      bill = null;
+      bill = null,
+      way = null;
   const MoneyForm.change(Entry this.editing, {super.key})
     : every = 0,
       repeat = null,
       due = null,
       draft = null,
       sentence = null,
-      bill = null;
+      bill = null,
+      way = null;
 
   /// One date of a repeat, with an amount or a day that only the owner knows.
-  const MoneyForm.due(Due this.due, {super.key}) : every = 0, editing = null, repeat = null, draft = null, sentence = null, bill = null;
+  const MoneyForm.due(Due this.due, {super.key})
+    : every = 0,
+      editing = null,
+      repeat = null,
+      draft = null,
+      sentence = null,
+      bill = null,
+      way = null;
   MoneyForm.repeat(Repeat this.repeat, {super.key})
     : every = repeat.every,
       editing = null,
       due = null,
       draft = null,
       sentence = null,
-      bill = null;
+      bill = null,
+      way = null;
 
   /// The card bill, with what is owed.
-  const MoneyForm.bill(int this.bill, {super.key}) : every = 0, editing = null, repeat = null, due = null, draft = null, sentence = null;
+  const MoneyForm.bill(int this.bill, {super.key})
+    : every = 0,
+      editing = null,
+      repeat = null,
+      due = null,
+      draft = null,
+      sentence = null,
+      way = null;
 
   final int every;
+
+  /// Which way a new entry goes. It can be changed in the form.
+  final Way? way;
   final Entry? editing;
   final Repeat? repeat;
   final Due? due;
@@ -91,7 +117,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
   late final Due? _next = widget.repeat == null ? null : book.next(widget.repeat!, today);
 
   late int? amount = widget.bill ?? widget.editing?.amount ?? _model?.amount ?? widget.draft?.amount;
-  late Kind kind = widget.bill != null ? Kind.bill : widget.editing?.kind ?? _model?.kind ?? widget.draft?.kind ?? Kind.spent;
+  late Kind kind = widget.bill != null ? Kind.bill : widget.editing?.kind ?? _model?.kind ?? widget.draft?.kind ?? _usual(widget.way);
   late Side? side = widget.editing?.side ?? _model?.side ?? widget.draft?.side;
   late String title = widget.editing?.title ?? _model?.title ?? widget.draft?.title ?? '';
 
@@ -118,6 +144,8 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
   /// Says what is missing. From the start for a sentence, otherwise once the owner wanted to save.
   late bool _marks = widget.draft != null;
   bool _wrong = false, saving = false, _failed = false;
+
+  static Kind _usual(Way? way) => way == Way.into ? Kind.income : Kind.spent;
 
   bool get _repeats => every > 0;
   String? get category => kind == Kind.bill ? billCategory : _chosen ?? _guess;
@@ -203,7 +231,11 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     final ok = await stored(() async => done = _repeats ? await _saveRepeat() : await _saveEntry());
     saving = false;
     if (!mounted) return;
-    if (ok && done) return Navigator.pop(context);
+    if (ok && done) {
+      // What was just saved is to be seen.
+      ref.read(wayProvider.notifier).reveal(kind.way);
+      return Navigator.pop(context);
+    }
     setState(() => _failed = !ok);
   }
 
@@ -365,7 +397,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     final all = (ref.watch(bookProvider).value ?? book).categories;
     final kinds = [
       for (final k in Kind.values)
-        if (!_repeats || k == Kind.spent || k == Kind.income) k,
+        if (k.way == kind.way && (!_repeats || k == Kind.spent || k == Kind.income)) k,
     ];
     return Panel(
       title: old != null
@@ -398,6 +430,23 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
             child: Text('“$words”', style: text.bodyLarge!.copyWith(color: s.soft)),
           ),
+        if (widget.due == null && widget.bill == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final w in Way.values)
+                  PillChoice(
+                    key: ValueKey('way-${w.name}'),
+                    label: w.label,
+                    selected: kind.way == w,
+                    onTap: () => kind.way == w ? null : _setKind(_usual(w)),
+                  ),
+              ],
+            ),
+          ),
         AmountField(
           key: _amountKey,
           name: 'amount',
@@ -424,7 +473,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text('What it was last time.', style: text.bodySmall),
           ),
-        if (widget.due == null && widget.bill == null) ...[
+        if (widget.due == null && widget.bill == null && kinds.length > 1) ...[
           const FieldLabel('What was it?'),
           Pills<Kind>(options: {for (final k in kinds) k: k.label}, value: kind, onChanged: _setKind),
         ],

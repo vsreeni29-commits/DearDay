@@ -242,6 +242,20 @@ Future<void> _money(MoneyStore store, DateTime now) async {
       );
       if (byCard) card += amount;
     }
+    final extra = month.add(24);
+    if (i.isOdd && extra < today) {
+      await store.save(
+        Entry(
+          id: newId(),
+          day: extra,
+          minute: 1010,
+          kind: Kind.income,
+          amount: (6500 + i * 250) * 100,
+          category: 'work',
+          title: 'Website for a friend',
+        ),
+      );
+    }
     final pay = month.add(i == 0 ? 3 : 33);
     if (pay > today || card == 0) continue;
     await store.save(Entry(id: newId(), day: pay, minute: 615, kind: Kind.bill, amount: card, category: billCategory));

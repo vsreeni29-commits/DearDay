@@ -73,7 +73,8 @@ class MoneyStore {
               (t) => OrderingTerm.desc(t.day),
               (t) => OrderingTerm.desc(t.minute),
               (t) => OrderingTerm.desc(t.createdAt),
-              (t) => OrderingTerm.desc(t.id),
+              // Within one second they stay as they were entered. The closing balances follow this order.
+              (t) => OrderingTerm.desc(t.rowId),
             ]))
             .get();
     final used = <String, Set<int>>{};

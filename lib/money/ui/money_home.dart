@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +11,7 @@ import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/scene.dart';
 import '../../theme/sky.dart';
+import '../rules/ledger.dart' show Way;
 import '../state.dart';
 import '../store.dart';
 import 'entries_pane.dart';
@@ -48,14 +51,15 @@ class _Buttons extends ConsumerWidget {
           fill: onSky ? sky.gold : sky.action,
           ink: onSky ? sky.goldInk : sky.actionInk,
         ),
-        PillButton(
-          key: const ValueKey('add-money'),
-          label: 'Add',
-          icon: Icons.add_rounded,
-          onTap: () => openPanel<void>(context, const MoneyForm.add()),
-          fill: onSky ? sky.deep : sky.ground,
-          ink: onSky ? Colors.white : sky.ink,
-        ),
+        for (final (key, way, icon) in const [('add-money-in', Way.into, Icons.add_rounded), ('add-money', Way.out, Icons.remove_rounded)])
+          PillButton(
+            key: ValueKey(key),
+            label: way.label,
+            icon: icon,
+            onTap: () => openPanel<void>(context, MoneyForm.add(way: way)),
+            fill: onSky ? sky.deep : sky.ground,
+            ink: onSky ? Colors.white : sky.ink,
+          ),
       ],
     );
   }
@@ -222,15 +226,22 @@ class MoneyWide extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sky = SkyScope.of(context), book = ref.watch(bookProvider).value;
-    final header = WideHeader(
-      titles: _titles(ref),
-      onDate: () => _pickMonth(context, ref),
-      buttons: [_Buttons(sky: sky, onSky: true)],
-    );
+    final titles = _titles(ref);
     Widget page(String name, List<Widget> slivers) => CustomScrollView(key: ValueKey(name), primary: false, slivers: slivers);
     return LayoutBuilder(
       builder: (context, box) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
+        final header = WideHeader(
+          titles: titles,
+          onDate: () => _pickMonth(context, ref),
+          buttons: [
+            // Three buttons go below each other before the month has too little room.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: math.max(200, box.maxWidth - 48 - 150 * scale)),
+              child: _Buttons(sky: sky, onSky: true),
+            ),
+          ],
+        );
         // Held sideways the numbers stay beside the list. Held upright all of it is one page.
         final sideways = box.maxWidth > box.maxHeight * 1.05 && box.maxWidth >= 300 + 460 * scale;
         final beside = box.maxWidth >= 200 + 540 * scale;

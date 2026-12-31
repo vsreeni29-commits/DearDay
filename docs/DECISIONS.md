@@ -127,6 +127,18 @@ The owner wrote with the text pen and the hand kept moving the cursor to other l
 | Credit card bill | The owner enters the due date once. A reminder comes 3 days before with the amount owed. The bank balance changes only when the owner confirms the payment. No statement day |
 | Payday on a Saturday or Sunday | The salary is added on the chosen date anyway. One single salary can be moved to another day |
 
+## 4g. Corrections to Step 4 after the owner's test (2026-12-31, owner request and answers)
+
+The owner tested Step 4 on the tablet: "remaining of things are fine", with one fault and two additions. Step 4 is not accepted yet.
+
+| Topic | Decision |
+|---|---|
+| Fault: the card's available balance did not go down | Every use of the credit card lowers what is available on it, just as debit lowers the bank. Cause: the set-up asked for "Limit" and "Owed now", and without the second number the card counted nothing |
+| Balance on every transaction | Each one shows, in small letters below it, the closing balance and what it was before: "Closing balance ₹19,000, was ₹20,000". A debit entry shows the bank, a credit card entry the card's available balance |
+| Income | Any income is entered under its own button "Money in", next to "Money out". It is never under the expenses |
+| The list | One list by day as on a bank statement, money in green with a plus. A switch shows all, only money in or only money out, each with its total |
+| Words | The owner left the choice of words to the app: "Money in" and "Money out". "Cash out" would be mixed up with taking cash from the bank |
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:

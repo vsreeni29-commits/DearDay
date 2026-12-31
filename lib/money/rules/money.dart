@@ -9,7 +9,7 @@ String rupees(int paise) {
   for (var end = whole.length - 3; end > 0; end -= 2) {
     text = '${whole.substring(end < 2 ? 0 : end - 2, end)},$text';
   }
-  return '${paise < 0 ? '-' : ''}₹$text${part == 0 ? '' : '.${'$part'.padLeft(2, '0')}'}';
+  return '${paise < 0 ? '−' : ''}₹$text${part == 0 ? '' : '.${'$part'.padLeft(2, '0')}'}';
 }
 
 /// "125000", or "1250.50": what stands in a field while it is being changed.

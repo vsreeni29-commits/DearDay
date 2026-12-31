@@ -1,4 +1,4 @@
-import 'package:dear_day/app/controls.dart' show notStored;
+import 'package:dear_day/app/controls.dart' show PillChoice, notStored;
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/speech.dart';
 import 'package:dear_day/money/rules/categories.dart';
@@ -47,8 +47,9 @@ void main() {
       final app = await open(tester, begun: false);
       await app.tap('set-up-money');
       await app.type('bank-now', '45,250.50');
+      await app.type('card-now', '88000');
       await app.type('card-limit', '1 lakh');
-      await app.type('card-owed', '12000');
+      expect(find.text('₹12,000 is owed on the card.'), findsOneWidget);
       await app.type('card-due-day', '5');
       await app.type('salary', '85000');
       await app.type('payday', '1');
@@ -72,6 +73,82 @@ void main() {
       await sentence(app, '200 for lunch by debit card');
       await app.tapText('Save');
       expect(textOf('available'), '₹300');
+    });
+
+    testWidgets('with only the limit written, the card goes down with every use of it', (tester) async {
+      final app = await open(tester, begun: false);
+      await app.tap('set-up-money');
+      await app.type('bank-now', '50000');
+      await app.type('card-limit', '40000');
+      await app.tapText('Save');
+      expect(textOf('credit-left'), '₹40,000');
+      await sentence(app, '30 for snacks by credit card');
+      await app.tapText('Save');
+      expect((textOf('available'), textOf('credit-left')), ('₹50,000', '₹39,970'));
+    });
+
+    testWidgets('with only what is available written, it goes down the same way', (tester) async {
+      final app = await open(tester, begun: false);
+      await app.tap('set-up-money');
+      await app.type('card-now', '40000');
+      expect(find.textContaining('starts with nothing owed'), findsOneWidget);
+      await app.tapText('Save');
+      await sentence(app, '30 for snacks by credit card');
+      await app.tapText('Save');
+      expect(textOf('credit-left'), '₹39,970');
+      expect(find.text('Add your bank balance'), findsOneWidget);
+    });
+
+    testWidgets('a card set up with only its limit before this was corrected counts everything since then', (tester) async {
+      await open(
+        tester,
+        begun: false,
+        prepare: (s) async {
+          await s.saveAccounts(Accounts(from: Day.ymd(2026, 12, 1), bank: 5000000, limit: 4000000));
+          await s.save(spent('a', 'Snacks', 30, side: Side.card));
+          await s.save(spent('b', 'Snacks', 25, side: Side.card));
+        },
+      );
+      expect(textOf('credit-left'), '₹39,945');
+      expect(find.text('₹55 owed of ₹40,000'), findsOneWidget);
+    });
+
+    testWidgets('the card can be put right, and saving without a change changes nothing', (tester) async {
+      final app = await open(tester, prepare: (s) => s.save(spent('a', 'Shoes', 2000, side: Side.card)));
+      expect(textOf('credit-left'), '₹88,000');
+      await app.tap('change-balances');
+      expect((fieldText('card-now'), fieldText('card-limit')), ('88,000', '1,00,000'));
+      await app.tapText('Save');
+      expect((await balances(app)).owed, 1200000);
+      await app.tap('change-balances');
+      await app.type('card-now', '80000');
+      expect(find.text('₹20,000 is owed on the card.'), findsOneWidget);
+      await app.tapText('Save');
+      expect((textOf('credit-left'), textOf('available')), ('₹80,000', '₹50,000'));
+      await app.tap('change-balances');
+      await app.type('card-now', '110000');
+      expect(find.textContaining('₹10,000 more than the limit'), findsOneWidget);
+    });
+
+    testWidgets('a card of which only the owed amount is known keeps it', (tester) async {
+      final app = await open(
+        tester,
+        begun: false,
+        prepare: (s) => s.saveAccounts(Accounts(from: Day.ymd(2026, 12, 1), bank: 5000000, owed: 700000)),
+      );
+      expect(find.text('₹7,000 owed'), findsOneWidget);
+      await app.tap('change-balances');
+      await app.tapText('Save');
+      expect((await balances(app)).owed, 700000);
+    });
+
+    testWidgets('a card can be taken away again', (tester) async {
+      final app = await open(tester);
+      await app.tap('change-balances');
+      await app.type('card-now', '');
+      await app.type('card-limit', '');
+      await app.tapText('Save');
+      expect(find.text('Add your credit card'), findsOneWidget);
     });
 
     testWidgets('something that cannot be an amount or a day is told and not saved', (tester) async {
@@ -112,6 +189,171 @@ void main() {
       await app.tapText('Save');
       expect(textOf('available'), '₹47,500');
       expect(await entries(app), ['20 Shoes 200000 debit food -']);
+    });
+  });
+
+  group('The balance on every entry', () {
+    /// What stands in small letters below an entry.
+    String closing(String id) => textOf('closing-$id');
+
+    testWidgets("the owner's example: 20 by credit card, then 30 by debit", (tester) async {
+      final app = await open(tester);
+      await sentence(app, '20 for tea by credit card');
+      await app.tapText('Save');
+      await sentence(app, '30 for bus by debit card');
+      await app.tapText('Save');
+      final [bus, tea] = (await book(app)).entries;
+      expect(closing(bus.id), 'Closing balance ₹49,970, was ₹50,000');
+      expect(closing(tea.id), 'Closing balance ₹89,980, was ₹90,000');
+      expect((textOf('available'), textOf('credit-left')), ('₹49,970', '₹89,980'));
+    });
+
+    testWidgets('changing or deleting an older one moves every later one', (tester) async {
+      final app = await open(
+        tester,
+        prepare: (s) async {
+          await s.save(spent('a', 'Shoes', 2000));
+          await s.save(spent('b', 'Books', 500, day: 22));
+        },
+      );
+      expect(closing('b'), 'Closing balance ₹47,500, was ₹48,000');
+      await app.tap('entry-a');
+      await app.type('amount', '1000');
+      await app.tapText('Save');
+      expect((closing('a'), closing('b')), ('Closing balance ₹49,000, was ₹50,000', 'Closing balance ₹48,500, was ₹49,000'));
+    });
+
+    testWidgets('a card bill shows the bank and the card, and what is to come shows none', (tester) async {
+      await open(
+        tester,
+        size: const Size(1400, 1800),
+        prepare: (s) async {
+          await s.save(Entry(id: 'bill', day: Day.ymd(2026, 12, 5), kind: Kind.bill, amount: 400000, category: billCategory));
+          await s.save(spent('later', 'Shoes', 2000, day: 31));
+          await s.save(spent('old', 'Rent', 9000, month: 11));
+        },
+      );
+      expect(closing('bill'), 'Closing balance ₹46,000, was ₹50,000\nAvailable on the card ₹94,000, was ₹90,000');
+      expect(find.byKey(const ValueKey('closing-later')), findsNothing);
+    });
+
+    testWidgets('it stays true while searching', (tester) async {
+      final app = await open(
+        tester,
+        prepare: (s) async {
+          await s.save(spent('a', 'Shoes', 2000));
+          await s.save(spent('b', 'Books', 500, day: 22));
+        },
+      );
+      await app.type('money-search', 'books');
+      expect(closing('b'), 'Closing balance ₹47,500, was ₹48,000');
+    });
+  });
+
+  group('Money in and money out', () {
+    Future<App> month(WidgetTester tester, {Size size = squareTablet}) => open(
+      tester,
+      size: size,
+      prepare: (s) async {
+        await s.save(spent('shoes', 'Shoes', 2000, side: Side.card, day: 21));
+        await s.save(spent('books', 'Books', 700, day: 22));
+        await s.save(
+          Entry(id: 'pay', day: Day.ymd(2026, 12, 1), kind: Kind.income, amount: 8500000, category: salaryCategory, title: 'Salary'),
+        );
+        await s.save(
+          Entry(id: 'back', day: dec29, kind: Kind.refund, amount: 50000, side: Side.card, category: 'shopping', title: 'Socks'),
+        );
+        await s.save(Entry(id: 'bill', day: Day.ymd(2026, 12, 5), kind: Kind.bill, amount: 400000, category: billCategory));
+      },
+    );
+    List<String> shown() => [
+      for (final id in ['back', 'books', 'shoes', 'bill', 'pay'])
+        if (find.byKey(ValueKey('entry-$id'), skipOffstage: false).evaluate().isNotEmpty) id,
+    ];
+
+    testWidgets('any income is entered under its own button and goes to the bank', (tester) async {
+      final app = await open(tester);
+      await app.tap('add-money-in');
+      expect(find.text('Paid with'), findsNothing);
+      await app.type('amount', '4500');
+      await app.type('what-for', 'Freelance logo');
+      await app.tapText('Save');
+      expect(await entries(app), ['29 Freelance logo income 450000 debit work 870']);
+      expect((textOf('available'), textOf('month-in'), textOf('month-debit')), ('₹54,500', '₹4,500', '₹0'));
+      expect(textOf('closing-${(await book(app)).entries.single.id}'), 'Closing balance ₹54,500, was ₹50,000');
+      expect(find.text('+₹4,500'), findsOneWidget);
+    });
+
+    testWidgets('the form can still go the other way, and back', (tester) async {
+      final app = await open(tester);
+      await app.tap('add-money');
+      expect(find.text('Paid with'), findsOneWidget);
+      await app.tap('way-into');
+      expect((find.text('Income').evaluate().length, find.text('Paid with').evaluate().length), (1, 0));
+      await app.tapText('Money back');
+      expect(find.text('Where did it go back to?'), findsOneWidget);
+      await app.tap('way-out');
+      expect(find.text('Paid with'), findsOneWidget);
+      expect(find.text('Card bill paid'), findsOneWidget);
+    });
+
+    testWidgets('a spoken income is money in before it is saved', (tester) async {
+      final app = await open(tester);
+      await sentence(app, 'cash in 2000 from freelance work');
+      expect(tester.widget<PillChoice>(find.byKey(const ValueKey('way-into'))).selected, isTrue);
+      await app.tapText('Save');
+      expect(await entries(app), ['29 Freelance work income 200000 debit work 870']);
+    });
+
+    testWidgets('the switch shows all, only money in or only money out, each with its total', (tester) async {
+      final app = await month(tester, size: const Size(1400, 1800));
+      expect(shown(), ['back', 'books', 'shoes', 'bill', 'pay']);
+      expect((textOf('sum-in'), textOf('sum-out'), textOf('sum-bill')), ('Money in ₹85,500', 'Money out ₹2,700', 'Card bill ₹4,000'));
+      expect((find.text('+₹85,000').evaluate().length, find.text('−₹700').evaluate().length), (1, 1));
+      await app.tap('show-in');
+      expect(shown(), ['back', 'pay']);
+      expect(textOf('sum-in'), 'Money in ₹85,500');
+      expect(find.byKey(const ValueKey('sum-out')), findsNothing);
+      await app.tap('show-out');
+      expect(shown(), ['books', 'shoes', 'bill']);
+      expect((textOf('sum-out'), textOf('sum-bill')), ('Money out ₹2,700', 'Card bill ₹4,000'));
+      expect(find.byKey(const ValueKey('sum-in')), findsNothing);
+      await app.tap('show-all');
+      expect(shown(), ['back', 'books', 'shoes', 'bill', 'pay']);
+      expect(textOf('month-in'), '₹85,500', reason: 'the same number on both sides');
+    });
+
+    testWidgets('it works on a search too, and says when there is nothing', (tester) async {
+      final app = await month(tester);
+      await app.type('money-search', 'so');
+      expect(shown(), ['back']);
+      await app.tap('show-out');
+      expect(shown(), isEmpty);
+      expect(find.textContaining('Nothing fits'), findsOneWidget);
+      await app.tap('clear-search');
+      await app.tap('month-${Day.ymd(2026, 11, 1).number}');
+      expect(find.textContaining('No money went out'), findsOneWidget);
+      await app.tap('show-in');
+      expect(find.textContaining('No money came in'), findsOneWidget);
+    });
+
+    testWidgets('an entry that was just saved is never hidden by the switch', (tester) async {
+      final app = await month(tester);
+      await app.tap('show-in');
+      await sentence(app, '30 for bus by debit card');
+      await app.tapText('Save');
+      expect(find.text('Bus').hitTestable(), findsOneWidget);
+      await app.tap('show-in');
+      await sentence(app, 'received 500 from Ravi');
+      await app.tapText('Other');
+      await app.tapText('Save');
+      expect(find.text('Bus'), findsNothing, reason: 'money in stays chosen while it shows what was saved');
+    });
+
+    testWidgets('what is still to come is listed but not counted', (tester) async {
+      await open(tester, prepare: (s) => s.save(spent('later', 'Shoes', 2000, day: 31)));
+      expect(textOf('sum-out'), 'Money out ₹0');
+      expect(find.textContaining('To come'), findsOneWidget);
     });
   });
 

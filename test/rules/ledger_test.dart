@@ -56,6 +56,11 @@ void main() {
       final b = balancesOn(Accounts(from: jan, bank: 0, owed: 500), const [], jan);
       expect((b.owed, b.credit), (500, null));
     });
+    test('with only the limit given, nothing was owed at the start and every use of the card counts', () {
+      final only = Accounts(from: jan, limit: 4000000), used = [entry(jan, Kind.spent, 30, side: Side.card), entry(jan, Kind.spent, 20)];
+      final b = balancesOn(only, used, jan);
+      expect((b.available, b.owed, b.credit), (null, 3000, 3997000));
+    });
     test('more than the limit can be owed, and the bank can be overdrawn', () {
       final b = after([entry(jan, Kind.spent, 95000, side: Side.card), entry(jan, Kind.spent, 60000)]);
       expect((b.available, b.credit), (-1000000, -500000));
@@ -68,6 +73,72 @@ void main() {
     final b = balancesOn(fixed, entries, jan);
     expect((b.available, b.owed), (4800000, 900000));
     expect(fixed.from, jan);
+  });
+
+  group('What the card shows', () {
+    test('what is available and the limit give what is owed', () {
+      expect(cardFrom(available: 8800000, limit: 10000000), (limit: 10000000, owed: 1200000));
+      expect(cardFrom(available: 10000000, limit: 10000000), (limit: 10000000, owed: 0));
+      expect(cardFrom(available: -50000, limit: 10000000), (limit: 10000000, owed: 10050000));
+    });
+    test('one number alone is enough: nothing was owed then', () {
+      expect(cardFrom(available: null, limit: 4000000), (limit: 4000000, owed: 0));
+      expect(cardFrom(available: 4000000, limit: null), (limit: 4000000, owed: 0));
+    });
+    test('without a number there is no card', () => expect(cardFrom(available: null, limit: null), (limit: null, owed: null)));
+  });
+
+  group('The balance before and after an entry', () {
+    /// The newest first, as the book gives them.
+    Map<String, Closing> closings(List<Entry> oldestFirst, {Accounts? of, Day? today}) =>
+        closingsOf(of ?? accounts, oldestFirst.reversed.toList(), today ?? jan.add(30));
+
+    test('by debit the bank goes down, by card what is available on it', () {
+      final snack = entry(jan, Kind.spent, 20, side: Side.card), bus = entry(jan, Kind.spent, 30), tea = entry(jan, Kind.spent, 10);
+      final c = closings([snack, bus, tea]);
+      expect(c[snack.id], (bank: null, card: (before: 9000000, after: 8998000)));
+      expect(c[bus.id], (bank: (before: 5000000, after: 4997000), card: null));
+      expect(c[tea.id], (bank: (before: 4997000, after: 4996000), card: null));
+    });
+    test('money in raises the bank, and a card bill moves both', () {
+      final salary = entry(jan, Kind.income, 1000), bill = entry(jan, Kind.bill, 4000);
+      final c = closings([salary, bill]);
+      expect(c[salary.id], (bank: (before: 5000000, after: 5100000), card: null));
+      expect(c[bill.id], (bank: (before: 5100000, after: 4700000), card: (before: 9000000, after: 9400000)));
+    });
+    test('one from before the first balance, or for a later day, has none', () {
+      final old = entry(jan.add(-1), Kind.spent, 5), now = entry(jan, Kind.spent, 7), later = entry(jan.add(3), Kind.spent, 9);
+      expect(closings([old, now, later], today: jan).keys, [now.id]);
+      expect(closings([now], of: const Accounts()), isEmpty);
+    });
+    test('without a bank balance only the card is told, and the other way round', () {
+      final a = entry(jan, Kind.spent, 5), b = entry(jan, Kind.spent, 5, side: Side.card), bill = entry(jan, Kind.bill, 5);
+      final card = closings([a, b, bill], of: Accounts(from: jan, limit: 100000));
+      expect(card, {b.id: (bank: null, card: (before: 100000, after: 99500)), bill.id: (bank: null, card: (before: 99500, after: 100000))});
+      final bank = closings([a, b, bill], of: Accounts(from: jan, bank: 100000));
+      expect(bank.keys, [a.id, bill.id]);
+      expect(bank[bill.id], (bank: (before: 99500, after: 99000), card: null));
+    });
+  });
+
+  group('Which way it went', () {
+    test('income and money back come in, purchases and card bills go out', () {
+      expect(
+        {for (final k in Kind.values) k: k.way},
+        {Kind.spent: Way.out, Kind.bill: Way.out, Kind.income: Way.into, Kind.refund: Way.into},
+      );
+    });
+    test('money that came back is money in, and does not hide what was bought', () {
+      final u = Use.of([
+        entry(jan, Kind.spent, 1000, side: Side.card),
+        entry(jan, Kind.refund, 400, side: Side.card),
+        entry(jan, Kind.spent, 50),
+        entry(jan, Kind.income, 900),
+        entry(jan, Kind.bill, 600),
+      ]);
+      expect((u.moneyIn, u.moneyOut), (130000, 105000));
+      expect((u.debit, u.credit), (65000, 60000), reason: 'what was used stays without what came back');
+    });
   });
 
   group('How much was used', () {
@@ -144,6 +215,25 @@ void main() {
     }
     final b = balancesOn(accounts, entries, today), months = useByMonth(entries, today).values;
     expect((b.available, b.owed), (bank, owed));
+
+    // The chain of closing balances begins with the first balance, has no gaps, and ends with the balance of now.
+    final sorted = [...entries]..sort((a, b) => b.day.compareTo(a.day)), closings = closingsOf(accounts, sorted, today);
+    var (atBank, onCard) = (accounts.bank!, accounts.limit! - accounts.owed!);
+    for (final e in sorted.reversed) {
+      final c = closings[e.id];
+      if (e.day < jan || e.day > today) {
+        expect(c, isNull);
+        continue;
+      }
+      expect((c!.bank != null, c.card != null), (e.bankChange != 0, e.owedChange != 0));
+      if (c.bank case final step?) {
+        expect((step.before, step.after), (atBank, atBank += e.bankChange));
+      }
+      if (c.card case final step?) {
+        expect((step.before, step.after), (onCard, onCard -= e.owedChange));
+      }
+    }
+    expect((atBank, onCard), (b.available, b.credit));
     int sum(int Function(Use) of) => months.fold(0, (a, u) => a + of(u));
     expect((sum((u) => u.debit), sum((u) => u.credit), sum((u) => u.all)), (debit, credit, all));
   });

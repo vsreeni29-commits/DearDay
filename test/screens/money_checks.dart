@@ -107,6 +107,10 @@ void moneyLayoutTests(Map<String, Size> sizes) {
         await app.type('money-search', 'nothing like it');
         await check(tester);
         await app.tap('clear-search');
+        for (final which in ['show-in', 'show-out', 'show-all']) {
+          await app.tap(which);
+          await check(tester);
+        }
         await app.tap('month-${Day.ymd(2026, 8, 1).number}');
         await check(tester);
         expect(find.byKey(const ValueKey('this-month')), findsOneWidget);
@@ -144,8 +148,13 @@ void moneyLayoutTests(Map<String, Size> sizes) {
           await tester.binding.handlePopRoute();
           await app.settle();
         }
-        await app.tap('money-filter');
-        await through(app, find.byType(Panel));
+        for (final which in ['add-money-in', 'change-balances', 'money-filter']) {
+          await app.tap(which);
+          await through(app, find.byType(Panel));
+          if (which == 'money-filter') break;
+          await tester.binding.handlePopRoute();
+          await app.settle();
+        }
         await tester.binding.handlePopRoute();
         await app.settle();
         await app.tap('add-repeat');

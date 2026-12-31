@@ -21,6 +21,9 @@ import 'money_form.dart';
     ? (debit: const Color(0xFF2C96E8), card: const Color(0xFFEC4568))
     : (debit: const Color(0xFF0A78D1), card: const Color(0xFFD7263D));
 
+/// Money that came in, always with a plus before it, so the colour is not needed to tell.
+Color inColour(Sky s) => s.dark ? const Color(0xFF8CE3B0) : const Color(0xFF0B6238);
+
 Future<void> _setUp(BuildContext context) => openPanel<void>(context, const AccountsForm());
 
 /// Asks for the first balances until they are there.
@@ -131,7 +134,7 @@ class BankBalance extends ConsumerWidget {
             padding: const EdgeInsets.only(right: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [line('month-in', 'Money in', use.income), line('month-debit', 'Used by debit', use.debit)],
+              children: [line('month-in', 'Money in', use.moneyIn), line('month-debit', 'Used by debit', use.debit)],
             ),
           ),
         ],
@@ -148,7 +151,7 @@ class CreditCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = SkyScope.of(context), book = ref.watch(bookProvider).value ?? const Book(), today = ref.watch(dateProvider);
     final now = ref.watch(balancesProvider), limit = book.accounts.limit, owed = now.owed;
-    if (owed == null && limit == null) {
+    if (owed == null) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(22, 10, 22, 4),
         child: Align(
@@ -158,7 +161,7 @@ class CreditCard extends ConsumerWidget {
       );
     }
     final due = billDue(book.accounts, book.entries, today), left = now.credit;
-    final used = limit == null || limit == 0 || owed == null ? null : (owed / limit).clamp(0.0, 1.0);
+    final used = limit == null || limit == 0 ? null : (owed / limit).clamp(0.0, 1.0);
     TextStyle white(double size, {double weight = 550}) => anek(size, weight: weight, color: Colors.white, height: 1.2);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -185,7 +188,7 @@ class CreditCard extends ConsumerWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: left == null
-                        ? Text(owed == null ? 'Limit ${rupees(limit!)}' : '${rupees(owed)} owed', style: white(34, weight: 750))
+                        ? Text('${rupees(owed)} owed', style: white(34, weight: 750))
                         : Row(
                             crossAxisAlignment: CrossAxisAlignment.baseline,
                             textBaseline: TextBaseline.alphabetic,
@@ -222,9 +225,9 @@ class CreditCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text('${rupees(owed!)} owed of ${rupees(limit!)}', style: white(17)),
+                  Text('${rupees(owed)} owed of ${rupees(limit!)}', style: white(17)),
                 ],
-                if (owed != null && owed > 0) ...[
+                if (owed > 0) ...[
                   const SizedBox(height: 12),
                   Wrap(
                     alignment: WrapAlignment.spaceBetween,
@@ -464,6 +467,7 @@ class Repeating extends ConsumerWidget {
                         : r.varies
                         ? '${dateLabel(next.day, today)}, the amount changes'
                         : dateLabel(next.day, today),
+                    amountColour: r.kind == Kind.income ? inColour(s) : null,
                     amount: '${r.kind == Kind.income ? '+' : ''}${r.varies ? 'about ' : ''}${rupees(r.amount)}',
                     style: text.titleMedium!,
                   ),
@@ -485,10 +489,18 @@ class MoneyLine extends StatelessWidget {
     required this.title,
     required this.below,
     required this.amount,
+    this.amountColour,
+    this.closing,
+    this.closingKey,
     this.style,
     this.size = 46,
   });
   final String emoji, title, below, amount;
+  final Color? amountColour;
+
+  /// The balance after it, in small letters.
+  final String? closing;
+  final Key? closingKey;
   final int colour;
   final TextStyle? style;
   final double size;
@@ -496,7 +508,7 @@ class MoneyLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = SkyScope.of(context), large = MediaQuery.textScalerOf(context).scale(16) > 21;
-    final sum = Text(amount, style: anek(19, weight: 700, color: s.ink, height: 1.2));
+    final sum = Text(amount, style: anek(19, weight: 700, color: amountColour ?? s.ink, height: 1.2));
     return Row(
       children: [
         EmojiTile(emoji: emoji, colour: colour, size: size),
@@ -509,6 +521,12 @@ class MoneyLine extends StatelessWidget {
                 Text(title, style: wholeWords(context, title, style ?? anek(19, weight: 650, color: s.ink, height: 1.2), box.maxWidth)),
                 Text(below, style: wholeWords(context, below, anek(16, color: s.soft, height: 1.25), box.maxWidth)),
                 if (large) FittedBox(fit: BoxFit.scaleDown, child: sum),
+                if (closing case final text?)
+                  Text(
+                    text,
+                    key: closingKey,
+                    style: wholeWords(context, text, anek(15, weight: 600, color: s.soft, height: 1.3), box.maxWidth),
+                  ),
               ],
             ),
           ),

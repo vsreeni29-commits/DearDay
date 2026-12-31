@@ -199,6 +199,40 @@ void main() {
     'interest of 320 rupees credited yesterday': '320, income, interest, Interest, -1 no time',
     'paid salary to the maid 4000 rupees by upi': '4000, debit, rent, Salary to the maid, now',
     'got groceries for 500 by debit': '500, debit, groceries, Groceries, now',
+    'money in 5000 from freelancing': '5000, income, work, Freelancing, now',
+    'Cash in, 500 from Ravi': '500, income, ?, Ravi, now',
+    'cash inflow 2000 from business yesterday': '2000, income, work, Business, -1 no time',
+    'Money in, 2500, dividend': '2500, income, interest, Dividend, now',
+    'income of 2000 from freelance work': '2000, income, work, Freelance work, now',
+    'rental income 12000': '12000, income, rental, Rental, now',
+    'income 2000': '2000, income, ?, ?, now',
+    'earned 3000 from tuition': '3000, income, work, Tuition, now',
+    'commission of 4500 received': '4500, income, work, Commission, now',
+    'received 12000 rent from tenant': '12000, income, rental, Rent from tenant, now',
+    'sold old phone for 5000': '5000, income, sold, Sold old phone, now',
+    'I sold my cycle for 3000 rupees yesterday': '3000, income, sold, Sold my cycle, -1 no time',
+    '5000 rupees came from my brother': '5000, income, ?, Brother, now',
+    'client paid me 15000': '15000, income, work, Client, now',
+    'Ravi gave me 500 rupees': '500, income, ?, Ravi, now',
+    'got 500 gift from uncle': '500, income, gift, Gift from uncle, now',
+    'bonus 10000': '10000, income, salary, Bonus, now',
+  });
+
+  all('What only sounds as if it came in', {
+    'paid income tax 5000 by debit': '5000, debit, bills, Income tax, now',
+    'income tax 5000 by upi': '5000, debit, bills, Income tax, now',
+    'petrol money in cash 300': '300, ?, fuel, Petrol money, now',
+    'the shop gave me 2 shirts for 500 by debit card': '500, debit, shopping, Shop gave me 2 shirts, now',
+    'bought a phone sold by Ravi for 5000 by debit': '5000, debit, shopping, Phone sold by Ravi, now',
+    'spent 200 in cash for tea': '200, ?, food, Tea, now',
+    'sold out show tickets, paid 800 by credit card': '800, card, ?, Sold out show tickets, now',
+  });
+
+  all('Money that is said to go out', {
+    'money out 300 for petrol by debit card': '300, debit, fuel, Petrol, now',
+    'Cash out, 300 for petrol by debit card': '300, debit, fuel, Petrol, now',
+    'cash outflow 300 petrol credit card': '300, card, fuel, Petrol, now',
+    'cash out 2000 from the ATM': '2000, debit, cash, Cash, now',
   });
 
   all('Money that comes back', {
@@ -300,6 +334,31 @@ void main() {
         'loans',
         reason: words,
       );
+    }
+  });
+
+  test('5,000 incomes put together at random are never taken for spending', () {
+    final random = Random(5);
+    T pick<T>(List<T> of) => of[random.nextInt(of.length)];
+    for (var i = 0; i < 5000; i++) {
+      final rupee = pick([random.nextInt(99) + 1, random.nextInt(9999) + 1, random.nextInt(300000) + 1]);
+      final amount = pick(['$rupee rupees', '₹$rupee', rupees(rupee * 100), 'Rs. $rupee', '${inWords(rupee)} rupees']);
+      final (what, category) = pick([('freelance work', 'work'), ('rent', 'rental'), ('salary', 'salary'), ('interest', 'interest')]);
+      final (day, back) = pick([('', 0), ('yesterday', 1), ('3 days ago', 3), ('on 20 December', 11)]);
+      final sentence = pick([
+        'money in $amount from $what $day',
+        'cash in $amount $what $day',
+        '$day I received $amount from $what',
+        '$what of $amount credited $day',
+        'income of $amount from $what $day',
+        '$what $amount received $day',
+        'earned $amount from $what $day',
+      ]).replaceAll(RegExp(r'\s+'), ' ').trim();
+      final d = understand(sentence, now: now, categories: standardCategories);
+      expect((d.kind, d.side, d.category), (Kind.income, Side.debit, category), reason: sentence);
+      if (d.amount != null) expect(d.amount, rupee * 100, reason: sentence);
+      expect(d.title.toLowerCase(), what, reason: sentence);
+      expect(Day.of(now).number - d.day.number, back, reason: sentence);
     }
   });
 

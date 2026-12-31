@@ -86,6 +86,37 @@ void main() {
       await a.tap('month-${Day.ymd(2026, 8, 1).number}');
     },
   );
+  shot('money-zoomed', squareTabletZoomed, tuesday(19, 30), steps: openMoney);
+  shot('money-zoomed-upright', squareTabletZoomed.flipped, tuesday(19, 30), steps: openMoney);
+  shot(
+    'money-only-in',
+    squareTabletZoomed,
+    tuesday(19, 30),
+    steps: (a) async {
+      await openMoney(a);
+      await a.tap('show-in');
+    },
+  );
+  shot(
+    'money-in-form',
+    squareTablet,
+    tuesday(14, 40),
+    steps: (a) async {
+      await openMoney(a);
+      await a.tap('add-money-in');
+      await a.type('amount', '4500');
+      await a.type('what-for', 'Freelance logo');
+    },
+  );
+  shot(
+    'money-balances',
+    squareTablet,
+    tuesday(14, 40),
+    steps: (a) async {
+      await openMoney(a);
+      await a.tap('change-balances');
+    },
+  );
   shot('money-phone', phone, tuesday(14, 40), steps: openMoney);
   shot('money-windows', desktop, tuesday(14, 40), steps: openMoney);
 }

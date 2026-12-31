@@ -86,7 +86,7 @@ const _before = {
   'charged',
   'refund',
   'refunded',
-  'me', 'worth', 'around', 'about', 'expense', 'payment', 'towards', 'toward', 'withdrew', 'only', 'off',
+  'me', 'worth', 'around', 'about', 'expense', 'payment', 'towards', 'toward', 'withdrew', 'only', 'off', 'earned', 'deposited',
 };
 const _after = {
   'for', 'on', 'to', 'of', 'the', 'a', 'an', 'my', 'from', 'at', 'by', 'with', 'using', 'via', 'through', 'in', 'and', 'was', 'is', 'it', //
@@ -374,11 +374,21 @@ Draft understand(String sentence, {required DateTime now, required List<Category
   final mayPayCard = r.has('credit card payment|paid (?:off )?(?:the |my )?credit card|(?:towards?|to) (?:the |my )?credit card');
   final cashback = r.has('cashback');
 
+  // Which way it went, when that is said first or with the words for it.
+  final fromAtm = r.has('from (?:the |an )?atm');
+  final saysOut =
+      r.take(fromAtm ? '^(?:money|cash) out' : '^(?:(?:add|enter) )?(?:money|cash) out(?:flow)?|(?:(?:money|cash) )?outflow') != null;
+  final saysIn =
+      !saysOut &&
+      r.take('^(?:(?:add|enter) )?(?:money|cash) in(?! (?:cash|hand))|(?:(?:money|cash) )?inflow|(?:(?:money|cash) )?income(?! tax)') !=
+          null;
+
   // Cash.
   final takesOut =
+      fromAtm && saysOut ||
       r.take('withdrew|withdrawn|withdraw|withdrawal') != null ||
       r.has('(?:cash|money|atm).*') && r.take('took out') != null ||
-      r.has('from (?:the |an )?atm') && r.take('took|taken|got') != null;
+      fromAtm && r.take('took|taken|got') != null;
   final saysCash = r.take('(?:(?:by|in|with|using|as) )?(?:the |my )?(?:hard )?cash(?: withdrawal)?') != null;
 
   // What it was paid with.
@@ -546,15 +556,25 @@ Draft understand(String sentence, {required DateTime now, required List<Category
     for (final w in r.words)
       if (!w.used) w.text,
   };
-  final spends = open.any(_spending.contains);
+  String? word(int i) => i >= 0 && i < r.words.length ? r.words[i].text : null;
+  // "Ravi gave me 500", but not "the shop gave me 2 shirts for 500".
+  final givesMe =
+      amount != null && word(amount.from - 1) == 'me' && const {'gave', 'paid', 'sent', 'transferred'}.contains(word(amount.from - 2));
+  if (givesMe) r.use(amount.from - 2, amount.from);
+  final spends = saysOut || !givesMe && open.any(_spending.contains);
   final refunded = cashback || r.has('refund|refunded|money back');
   final gotBack = !spends && r.has('(?:got|received) (?:.* )?back');
   if (gotBack || r.has('paid back')) r.take('back');
   final gotAmount = amount != null && amount.from > 0 && r.words[amount.from - 1].text == 'got';
   final arrives = open.any(const {'credited', 'received', 'deposited', 'earned', 'came', 'got'}.contains);
+  final cameNext = amount != null && word(amount.to) == 'came' && word(amount.to + 1) == 'from';
   final income =
       !spends &&
-      (open.any(const {'salary', 'bonus', 'stipend', 'credited', 'received', 'deposited', 'earned'}.contains) ||
+      (saysIn ||
+          givesMe ||
+          cameNext ||
+          open.contains('sold') ||
+          open.any(const {'salary', 'bonus', 'stipend', 'credited', 'received', 'deposited', 'earned'}.contains) ||
           gotAmount ||
           arrives && open.contains('interest'));
   if (amount != null) r.use(amount.from, amount.to);

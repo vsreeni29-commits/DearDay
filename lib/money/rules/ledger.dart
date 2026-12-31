@@ -11,9 +11,18 @@ enum Side {
   final String label;
 }
 
+/// Whether money came or went.
+enum Way {
+  into('Money in'),
+  out('Money out');
+
+  const Way(this.label);
+  final String label;
+}
+
 enum Kind {
   spent('Spent'),
-  income('Money in'),
+  income('Income'),
   refund('Money back'),
   bill('Card bill paid');
 
@@ -22,6 +31,8 @@ enum Kind {
 
   /// Whether the owner chooses between debit and credit. The others always belong to the bank.
   bool get hasSide => this == spent || this == refund;
+
+  Way get way => this == income || this == refund ? Way.into : Way.out;
 }
 
 /// One thing that happened to the money. Amounts are in paise and never below zero.
@@ -72,6 +83,7 @@ class Entry {
 }
 
 /// What there was when the owner began, and what the card allows. Null where nothing was given.
+/// With a [limit] and no [owed], nothing was owed.
 @immutable
 class Accounts {
   const Accounts({this.from, this.bank, this.owed, this.limit, this.dueDay});
@@ -99,6 +111,12 @@ class Accounts {
       Accounts(from: from, bank: bank, owed: owed, limit: limit, dueDay: dueDay);
 }
 
+/// The card as its numbers say it now. With only one of them, nothing was owed when it was written.
+({int? limit, int? owed}) cardFrom({required int? available, required int? limit}) {
+  final all = limit ?? available;
+  return (limit: all, owed: all == null ? null : all - (available ?? all));
+}
+
 /// What is there and what is owed. Null where the owner gave no first balance.
 typedef Balances = ({int? available, int? owed, int? credit});
 
@@ -112,7 +130,8 @@ Balances balancesOn(Accounts accounts, Iterable<Entry> entries, Day today) {
     bank += e.bankChange;
     card += e.owedChange;
   }
-  final owed = accounts.owed == null ? null : accounts.owed! + card;
+  // A card with only its limit written had nothing owed at the start. It counts all the same.
+  final first = accounts.owed ?? (accounts.limit == null ? null : 0), owed = first == null ? null : first + card;
   return (
     available: accounts.bank == null ? null : accounts.bank! + bank,
     owed: owed,
@@ -120,10 +139,35 @@ Balances balancesOn(Accounts accounts, Iterable<Entry> entries, Day today) {
   );
 }
 
+/// A balance before and after one entry.
+typedef Moved = ({int before, int after});
+
+/// What one entry did to the bank, and to what is available on the card. Null for the one it did not touch.
+typedef Closing = ({Moved? bank, Moved? card});
+
+/// The steps of every entry that changed a balance, by its number. [entries] are the newest first, and nothing here is stored,
+/// so the newest step always ends with the balance of now.
+Map<String, Closing> closingsOf(Accounts accounts, List<Entry> entries, Day today) {
+  final from = accounts.from, all = <String, Closing>{};
+  if (from == null) return all;
+  final start = balancesOn(accounts, const [], today);
+  var bank = start.available, card = start.credit;
+  Moved? step(int? before, int change) => before == null || change == 0 ? null : (before: before, after: before + change);
+  for (final e in entries.reversed) {
+    if (e.day < from || e.day > today) continue;
+    final Closing now = (bank: step(bank, e.bankChange), card: step(card, -e.owedChange));
+    if (now.bank == null && now.card == null) continue;
+    all[e.id] = now;
+    bank = now.bank?.after ?? bank;
+    card = now.card?.after ?? card;
+  }
+  return all;
+}
+
 /// How much was used, usually in one month.
 @immutable
 class Use {
-  const Use({this.bank = 0, this.bills = 0, this.credit = 0, this.income = 0});
+  const Use({this.bank = 0, this.bills = 0, this.credit = 0, this.income = 0, this.back = 0});
 
   factory Use.of(Iterable<Entry> entries) => entries.fold(const Use(), (u, e) => u.and(e));
 
@@ -137,11 +181,19 @@ class Use {
   final int credit;
   final int income;
 
+  /// What came back, to the bank or the card. [bank] and [credit] are without it.
+  final int back;
+
   /// Everything that left the bank, card bills included.
   int get debit => bank + bills;
 
   /// Everything that was bought. A card bill only pays for purchases that were counted already.
   int get all => bank + credit;
+
+  int get moneyIn => income + back;
+
+  /// Everything that was bought, also what came back later.
+  int get moneyOut => all + back;
 
   Use and(Entry e) {
     final spent = switch (e.kind) {
@@ -154,6 +206,7 @@ class Use {
       credit: credit + (e.onCard ? spent : 0),
       bills: bills + (e.kind == Kind.bill ? e.amount : 0),
       income: income + (e.kind == Kind.income ? e.amount : 0),
+      back: back + (e.kind == Kind.refund ? e.amount : 0),
     );
   }
 }

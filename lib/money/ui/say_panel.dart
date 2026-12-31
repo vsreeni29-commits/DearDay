@@ -176,7 +176,7 @@ class _SayPanelState extends ConsumerState<SayPanel> {
         Text(
           '${device.available ? 'Say' : 'Write'} how much, what for, when, and whether it was debit or credit card:\n'
           '“1,250 for shoes yesterday evening by credit card”\n'
-          '“Salary came, 85,000”\n'
+          '“Received 4,500 for freelance work”\n'
           '“Took out 2,000 from the ATM”',
           style: text.bodyMedium!.copyWith(height: 1.5),
         ),

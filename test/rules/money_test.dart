@@ -16,7 +16,7 @@ void main() {
       expect(rupees(125050), '₹1,250.50');
       expect(rupees(5), '₹0.05');
     });
-    test('below zero', () => expect(rupees(-125050), '-₹1,250.50'));
+    test('below zero', () => expect(rupees(-125050), '−₹1,250.50'));
     test('without commas in a field that is being changed', () {
       expect(plainRupees(12500000), '125000');
       expect(plainRupees(125050), '1250.50');

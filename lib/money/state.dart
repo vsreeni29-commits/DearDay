@@ -27,6 +27,12 @@ final balancesProvider = Provider<Balances>((ref) {
   final book = ref.watch(bookProvider).value ?? const Book();
   return balancesOn(book.accounts, book.entries, ref.watch(dateProvider));
 });
+
+/// The balance before and after each entry.
+final closingsProvider = Provider<Map<String, Closing>>((ref) {
+  final book = ref.watch(bookProvider).value ?? const Book();
+  return closingsOf(book.accounts, book.entries, ref.watch(dateProvider));
+});
 final usesProvider = Provider<Map<Day, Use>>(
   (ref) => useByMonth((ref.watch(bookProvider).value ?? const Book()).entries, ref.watch(dateProvider)),
 );
@@ -49,8 +55,31 @@ class SearchNotifier extends Notifier<Search> {
 
 final searchProvider = NotifierProvider<SearchNotifier, Search>(SearchNotifier.new);
 
-/// What the list shows: the month, or everything that was looked for in any month.
+/// Whether the list shows only what came in or only what went out. None shows both.
+class WayNotifier extends Notifier<Way?> {
+  @override
+  Way? build() => null;
+  void show(Way? way) => state = way;
+
+  /// Shows both again if what went this [way] would be hidden.
+  void reveal(Way way) {
+    if (state != null && state != way) state = null;
+  }
+}
+
+final wayProvider = NotifierProvider<WayNotifier, Way?>(WayNotifier.new);
+
+/// What the list shows: the month, or everything that was looked for in any month, as far as the switch allows.
 final shownEntries = Provider<List<Entry>>((ref) {
+  final way = ref.watch(wayProvider), all = ref.watch(_foundEntries);
+  return way == null
+      ? all
+      : [
+          for (final e in all)
+            if (e.kind.way == way) e,
+        ];
+});
+final _foundEntries = Provider<List<Entry>>((ref) {
   final book = ref.watch(bookProvider).value ?? const Book(), search = ref.watch(searchProvider);
   if (search.active) {
     final names = {for (final c in book.categories) c.id: c.name};

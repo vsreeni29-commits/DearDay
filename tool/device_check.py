@@ -744,7 +744,8 @@ def set_up_money(salary=False):
     open_money()
     tap('^Set up$')
     expect('', kind='EditText')
-    fill(('50000', '100000', '10000'))
+    # The card has no limit here. One number for it must be enough to count from.
+    fill(('50000', '90000'))
     if salary:
         scroll_to('from the next one on')
         for which, words in ((-2, '85000'), (-1, '1')):
@@ -827,6 +828,7 @@ def money_on_real_tablet():
     print('    screen', size())
     set_up_money(salary=True)
     write_money('250 for lunch by debit card', '₹49,750')
+    expect('Closing balance ₹49,750, was ₹50,000')
 
 
 def money_turned():
@@ -837,6 +839,31 @@ def money_turned():
     # What was spent before the balance was told is in it already. It counts for the month only.
     write_money('300 for medicine yesterday by debit card', '^₹1,800$')
     expect('₹48,500')
+    write_money('cash in 2000 from freelance work', '₹50,500')
+
+
+def money_in_by_hand():
+    """An income under its own button, what every entry did to the balance, and the switch above the list."""
+    shell('settings put system user_rotation 0')
+    time.sleep(4)
+    open_money()
+    expect('Closing balance ₹89,600, was ₹90,000')
+    expect('Closing balance ₹50,500, was ₹48,500')
+    tap('^Money in$')
+    expect('Where is it from')
+    fill(('4500', 'Rent from tenant'))
+    picture('money-in-by-hand')
+    tap('^Save$')
+    expect('Closing balance ₹55,000, was ₹50,500')
+    tap('^Show money in$')
+    expect('^Money in ₹6,500$')
+    picture('money-only-in')
+    if find(r'^Petrol\n', wait=0):
+        fail('What was spent is among the money that came in')
+    tap('^Show money out$')
+    expect(r'^Petrol\n')
+    if find(r'^Rent from tenant\n', wait=0):
+        fail('What came in is among the money that went out')
 
 
 def salary_comes_once():
@@ -964,6 +991,7 @@ if sys.argv[4:] == ['money']:
     step('The first balances and a written sentence', money_on_real_tablet)
     step('Another one with the tablet turned', money_turned)
     step('A spoken sentence', speak_money)
+    step('An income by hand, and the switch above the list', money_in_by_hand)
     step('The salary comes once on every payday', salary_comes_once)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))

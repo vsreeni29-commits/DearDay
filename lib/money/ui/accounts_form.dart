@@ -10,6 +10,7 @@ import '../../core/db/database.dart' show newId;
 import '../../theme/sky.dart';
 import '../rules/categories.dart';
 import '../rules/ledger.dart';
+import '../rules/money.dart';
 import '../rules/repeats.dart';
 import '../state.dart';
 import '../store.dart';
@@ -26,7 +27,8 @@ class _AccountsFormState extends ConsumerState<AccountsForm> {
   late final Day today = ref.read(dateProvider);
   late final Book book = ref.read(bookProvider).value ?? const Book();
   late final bool first = book.accounts.from == null;
-  late int? available = ref.read(balancesProvider).available, owed = ref.read(balancesProvider).owed, limit = book.accounts.limit;
+  late final Balances now = ref.read(balancesProvider);
+  late int? available = now.available, onCard = now.credit, limit = book.accounts.limit;
   late int? dueDay = book.accounts.dueDay;
   int? salary, payday;
   final _wrong = <String>{};
@@ -39,6 +41,21 @@ class _AccountsFormState extends ConsumerState<AccountsForm> {
     wrong ? _wrong.add(what) : _wrong.remove(what);
   });
 
+  ({int? limit, int? owed}) get _card {
+    final card = cardFrom(available: onCard, limit: limit);
+    // Of an older card perhaps only the owed amount is known. It is not lost for want of a limit.
+    return card.limit == null && book.accounts.limit == null ? (limit: null, owed: now.owed) : card;
+  }
+
+  /// What the two numbers of the card mean, so a mistake shows before it is saved.
+  String? get _cardSays {
+    final owed = _card.owed;
+    if (owed == null || _card.limit == null) return null;
+    if (onCard == null || limit == null) return 'Dear Day starts with nothing owed on the card. If something is owed, write both numbers.';
+    if (owed < 0) return 'Available is ${rupees(-owed)} more than the limit. Is that right?';
+    return owed == 0 ? 'Nothing is owed on the card.' : '${rupees(owed)} is owed on the card.';
+  }
+
   /// Pressed again after a failure, it is still the same salary.
   final _salaryId = newId();
 
@@ -49,7 +66,7 @@ class _AccountsFormState extends ConsumerState<AccountsForm> {
     final store = ref.read(moneyStore);
     final done = await stored(() async {
       await store.saveAccounts(
-        book.accounts.corrected(book.entries, today, available: available, owed: owed).withCard(limit: limit, dueDay: dueDay),
+        book.accounts.corrected(book.entries, today, available: available, owed: _card.owed).withCard(limit: _card.limit, dueDay: dueDay),
       );
       if ((salary ?? 0) > 0) {
         // One that came earlier this month is in the balance already.
@@ -102,8 +119,13 @@ class _AccountsFormState extends ConsumerState<AccountsForm> {
         const FieldLabel('Bank account'),
         amount('bank-now', 'Available now', available, (v) => available = v),
         const FieldLabel('Credit card'),
+        amount('card-now', 'Available now', onCard, (v) => onCard = v),
         amount('card-limit', 'Limit', limit, (v) => limit = v),
-        amount('card-owed', 'Owed now', owed, (v) => owed = v),
+        if (_cardSays case final says?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+            child: Semantics(liveRegion: true, child: Text(says, style: text.bodyMedium)),
+          ),
         DayOfMonthField(
           name: 'card-due-day',
           label: 'The bill is due on day',

@@ -70,6 +70,15 @@ void main() {
     expect([for (final e in (await store.read()).entries) e.title], ['d', 'c', 'b', 'e', 'a']);
   });
 
+  test('entries of the same minute stay in the order they were entered, also within one second', () async {
+    // Numbers in no order, so nothing comes right by chance.
+    final ids = ['m', 'c', 'x', 'a', 'q', 'b', 'z', 'd'];
+    for (final id in ids) {
+      await store.save(lunch(id: id));
+    }
+    expect([for (final e in (await store.read()).entries) e.id], ids.reversed);
+  });
+
   test('the first balances and the limit are kept, and can be left out', () async {
     expect((await store.read()).accounts.from, null);
     await store.saveAccounts(Accounts(from: jan, bank: -500, owed: 0, limit: 10000000, dueDay: 5));

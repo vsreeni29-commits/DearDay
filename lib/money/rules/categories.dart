@@ -102,6 +102,16 @@ const standardCategories = [
   Category(cashCategory, '💵', 'Cash'),
   Category(billCategory, '💳', 'Card bill'),
   Category(salaryCategory, '💼', 'Salary', words: 'salary, wages, bonus, stipend, pay', income: true),
+  Category(
+    'work',
+    '💻',
+    'Freelance and business',
+    words:
+        'freelance, freelancing, freelancer, business, client, commission, consulting, consultancy, project, tuition, side work, side job',
+    income: true,
+  ),
+  Category('rental', '🔑', 'Rent received', words: 'rent, rental, tenant', income: true),
+  Category('sold', '🏷️', 'Something sold', words: 'sold, sale', income: true),
   Category('interest', '🪙', 'Interest', words: 'interest, dividend', income: true),
   Category('gift', '🎁', 'Gift', words: 'gift', income: true),
   Category(otherCategory, '📦', 'Other'),
