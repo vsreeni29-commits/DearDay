@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -9,6 +10,7 @@ import 'package:dear_day/app/state.dart';
 import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/reminders.dart';
+import 'package:dear_day/core/speech.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart' show OffsetLayer;
@@ -56,11 +58,29 @@ class FakeReminders implements ReminderDevice {
   Future<void> sync(List<Reminder> wanted) async => waiting = wanted;
 }
 
+/// Hears what the test says.
+class FakeSpeech implements SpeechDevice {
+  @override
+  bool available = false;
+  bool fetched = false;
+  StreamController<Heard>? _open;
+
+  /// Whether the microphone is on.
+  bool get listening => _open != null;
+  void hear(Heard what) => _open!.add(what);
+
+  @override
+  Stream<Heard> listen() => (_open = StreamController<Heard>(onCancel: () => _open = null)).stream;
+  @override
+  Future<bool> fetchPackage() async => fetched = true;
+}
+
 class App {
-  App(this.tester, this.db, this.reminders);
+  App(this.tester, this.db, this.reminders, this.speech);
   final WidgetTester tester;
   final AppDatabase db;
   final FakeReminders reminders;
+  final FakeSpeech speech;
   late DateTime now;
 
   ProviderContainer get container => ProviderScope.containerOf(tester.element(find.byType(DearDayApp)));
@@ -72,7 +92,11 @@ class App {
   }
 
   Future<void> tap(Object what) async {
-    final f = what is Finder ? what : (what is String ? find.byKey(ValueKey(what)) : find.byWidget(what as Widget));
+    final f = switch (what) {
+      final Finder f => f,
+      final String key => await _there(find.byKey(ValueKey(key)), find.byKey(ValueKey(key), skipOffstage: false)),
+      _ => find.byWidget(what as Widget),
+    };
     await tester.ensureVisible(f);
     await tester.pump();
     await tester.tap(f);
@@ -90,8 +114,17 @@ class App {
 
   Future<void> tapText(String text) => tap(find.text(text).last);
 
+  /// Scrolls a long page to what is far below on it, as its owner would.
+  Future<Finder> _there(Finder shown, Finder anywhere) async {
+    if (shown.evaluate().isEmpty && anywhere.evaluate().isNotEmpty) {
+      await tester.ensureVisible(anywhere);
+      await settle();
+    }
+    return shown;
+  }
+
   Future<void> type(String key, String text) async {
-    await tester.enterText(find.byKey(ValueKey(key)), text);
+    await tester.enterText(await _there(find.byKey(ValueKey(key)), find.byKey(ValueKey(key), skipOffstage: false)), text);
     await settle();
   }
 }
@@ -117,6 +150,7 @@ Future<App> startApp(
   DateTime? now,
   double textScale = 1,
   bool samples = true,
+  bool speech = false,
   double pixelRatio = 1,
   Backups? backups,
   EdgeInsets padding = const EdgeInsets.only(top: 24),
@@ -143,7 +177,7 @@ Future<App> startApp(
 
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   final db = AppDatabase(NativeDatabase.memory());
-  final app = App(tester, db, FakeReminders())..now = now ?? tuesday(8, 10);
+  final app = App(tester, db, FakeReminders(), FakeSpeech()..available = speech)..now = now ?? tuesday(8, 10);
   await tester.runAsync(() async {
     if (samples) await fillWithSamples(db, app.now);
     await prepare?.call(db);
@@ -151,7 +185,7 @@ Future<App> startApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        platformProvider.overrideWithValue(AppPlatform(db: db, backups: backups, reminders: app.reminders)),
+        platformProvider.overrideWithValue(AppPlatform(db: db, backups: backups, reminders: app.reminders, speech: app.speech)),
         nowSource.overrideWithValue(() => app.now),
       ],
       child: const DearDayApp(),

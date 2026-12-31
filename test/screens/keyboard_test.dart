@@ -37,7 +37,7 @@ void main() {
       await raiseKeyboard(tester, keyboard);
 
       void seen(String when) {
-        final list = tester.getRect(find.descendant(of: find.byType(Panel), matching: find.byType(ListView)));
+        final list = tester.getRect(find.descendant(of: find.byType(Panel), matching: find.byType(SingleChildScrollView)));
         final box = tester.getRect(note);
         final free = size.height - keyboard;
         expect(list.bottom, lessThanOrEqualTo(free), reason: '$when: the page ends above the keyboard');
@@ -72,7 +72,7 @@ void main() {
           ),
         );
         await app.settle();
-        final list = tester.getRect(find.descendant(of: find.byType(Panel), matching: find.byType(ListView)));
+        final list = tester.getRect(find.descendant(of: find.byType(Panel), matching: find.byType(SingleChildScrollView)));
         final editor = tester.state<EditableTextState>(find.descendant(of: note, matching: find.byType(EditableText))).renderEditable;
         final caret = MatrixUtils.transformRect(
           editor.getTransformTo(null),

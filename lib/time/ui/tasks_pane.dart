@@ -13,39 +13,6 @@ import 'questions.dart';
 import 'task_editor.dart';
 import 'task_sheet.dart';
 
-/// A heading over one half of the Time page.
-class PaneTitle extends StatelessWidget {
-  const PaneTitle({super.key, required this.title, required this.below, this.trailing});
-  final String title, below;
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = SkyScope.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 18, 16, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(title, style: anek(28, weight: 700, width: 112, color: s.ink, height: 1.05)),
-                ),
-                const SizedBox(height: 3),
-                Text(below, style: anek(16, color: s.soft)),
-              ],
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
-}
-
 /// The day's tasks, to put in order by dragging. Finished ones come last.
 class TasksPane extends ConsumerStatefulWidget {
   const TasksPane({super.key, required this.plan, this.above = const [], this.withAdd = false});

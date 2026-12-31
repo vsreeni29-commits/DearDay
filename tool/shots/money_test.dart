@@ -1,0 +1,68 @@
+import 'package:dear_day/core/speech.dart';
+
+import '../../test/screens/harness.dart';
+import '../../test/screens/money_checks.dart';
+import 'shot.dart';
+
+void main() {
+  Future<void> say(App a, String words) async {
+    await openMoney(a);
+    await a.tap('speak');
+    await a.type('sentence', words);
+    await a.tapText('Check it');
+  }
+
+  shot('money-tablet', squareTablet, tuesday(19, 30), steps: openMoney);
+  shot('money-tablet-upright', squareTablet.flipped, tuesday(19, 30), steps: openMoney);
+  shot('money-tablet-morning', squareTablet, tuesday(9, 30), steps: openMoney);
+  shot('money-tablet-night', squareTablet, tuesday(22, 10), steps: openMoney);
+  shot(
+    'money-check',
+    squareTablet,
+    tuesday(14, 40),
+    steps: (a) => say(a, 'Spent 1,250 for shoes yesterday at half past six in the evening by credit card'),
+  );
+  shot('money-check-upright', squareTablet.flipped, tuesday(14, 40), steps: (a) => say(a, '250 for lunch'));
+  shot(
+    'money-speak',
+    squareTablet,
+    tuesday(14, 40),
+    speech: true,
+    steps: (a) async {
+      await openMoney(a);
+      await a.tap('speak');
+      a.speech.hear(const Loudness(.7));
+      a.speech.hear(const Words('two hundred and fifty for lunch'));
+      await a.settle();
+    },
+  );
+  shot(
+    'money-repeat',
+    squareTablet,
+    tuesday(14, 40),
+    steps: (a) async {
+      await openMoney(a);
+      await a.tapText('Salary');
+    },
+  );
+  shot(
+    'money-filter',
+    squareTablet,
+    tuesday(14, 40),
+    steps: (a) async {
+      await openMoney(a);
+      await a.tap('money-filter');
+    },
+  );
+  shot(
+    'money-search',
+    squareTablet,
+    tuesday(14, 40),
+    steps: (a) async {
+      await openMoney(a);
+      await a.type('money-search', 'shopping');
+    },
+  );
+  shot('money-phone', phone, tuesday(14, 40), steps: openMoney);
+  shot('money-windows', desktop, tuesday(14, 40), steps: openMoney);
+}

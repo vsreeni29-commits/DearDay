@@ -173,7 +173,7 @@ class SettingsPage extends ConsumerWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 10)),
             onPressed: () => showLicensePage(context: context, applicationName: 'Dear Day', applicationVersion: appVersion),
             child: const Text('Licences'),
           ),

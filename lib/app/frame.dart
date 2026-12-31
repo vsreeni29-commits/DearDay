@@ -48,6 +48,8 @@ class PhoneHeader extends ConsumerWidget {
     required this.strip,
     this.oneDay = true,
     this.short = false,
+    this.back,
+    this.onDate,
   });
   final Titles titles;
 
@@ -63,6 +65,12 @@ class PhoneHeader extends ConsumerWidget {
 
   /// Leaves more room for what is below.
   final bool short;
+
+  /// The way back to now, when it is not today that the page is about.
+  final Widget? back;
+
+  /// Chooses the date for a page that is not about one day.
+  final VoidCallback? onDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,12 +126,12 @@ class PhoneHeader extends ConsumerWidget {
                     if (oneDay)
                       InkWell(
                         key: const ValueKey('pick-date'),
-                        onTap: () => _pickDate(context, ref),
+                        onTap: onDate ?? () => _pickDate(context, ref),
                         child: Semantics(
                           button: true,
-                          hint: 'Choose another day',
+                          hint: onDate == null ? 'Choose another day' : 'Choose another month',
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 48),
+                            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
                             child: Align(
                               widthFactor: 1,
                               alignment: Alignment.topLeft,
@@ -142,7 +150,7 @@ class PhoneHeader extends ConsumerWidget {
                   alignment: Alignment.topLeft,
                   child: Padding(
                     padding: const EdgeInsets.only(left: 18),
-                    child: TodayButton(sky: sky),
+                    child: back ?? TodayButton(sky: sky),
                   ),
                 ),
               ),
@@ -163,13 +171,16 @@ double wordsEnd(BuildContext context) => 22 + MediaQuery.textScalerOf(context).s
 
 /// The page's name and its buttons at the top of a wide screen.
 class WideHeader extends ConsumerWidget {
-  const WideHeader({super.key, required this.titles, required this.buttons, this.oneDay = true, this.onSun = false});
+  const WideHeader({super.key, required this.titles, required this.buttons, this.oneDay = true, this.onSun = false, this.onDate});
   final Titles titles;
   final List<Widget> buttons;
   final bool oneDay;
 
   /// Whether it lies across all four skies, starting on Morning.
   final bool onSun;
+
+  /// Chooses the date for a page that is not about one day.
+  final VoidCallback? onDate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -204,7 +215,7 @@ class WideHeader extends ConsumerWidget {
                   ? words
                   : Align(
                       alignment: Alignment.topLeft,
-                      child: InkWell(key: const ValueKey('pick-date'), onTap: () => _pickDate(context, ref), child: words),
+                      child: InkWell(key: const ValueKey('pick-date'), onTap: onDate ?? () => _pickDate(context, ref), child: words),
                     ),
             ),
             const SizedBox(width: 12),
@@ -218,7 +229,10 @@ class WideHeader extends ConsumerWidget {
 
 /// The views and the days to choose from, on the dark ground of a wide screen.
 class BottomBar extends StatelessWidget {
-  const BottomBar({super.key, this.views, required this.strip});
+  const BottomBar({super.key, this.views, required this.strip, this.back});
+
+  /// The way back to now, when it is not today that the page is about.
+  final Widget? back;
   final Widget? views;
   final Widget strip;
 
@@ -247,7 +261,7 @@ class BottomBar extends StatelessWidget {
                 children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: TodayButton(sky: SkyScope.of(context)),
+                    child: back ?? TodayButton(sky: SkyScope.of(context)),
                   ),
                   const SizedBox(width: 10),
                   Flexible(

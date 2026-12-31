@@ -137,29 +137,40 @@ Reminder? billReminder(Accounts accounts, Iterable<Entry> entries, DateTime now)
   return Reminder(id: reminderId('bill|${due.number}|$body'), at: at(due), title: title, body: body);
 }
 
+bool _near(Day a, Day b) => (a.number - b.number).abs() <= 7;
+bool _similar(int amount, int other) => (amount - other).abs() * 10 <= other;
+Set<String> _words(String t) => {
+  for (final w in t.toLowerCase().split(RegExp('[^a-z0-9]+')))
+    if (w.length > 2) w,
+};
+
+/// Whether [e] is what [r] stands for.
+bool _isOne(Entry e, Repeat r) =>
+    r.kind == e.kind &&
+    r.side == e.side &&
+    r.category == e.category &&
+    (r.varies ? _words(r.title).intersection(_words(e.title)).isNotEmpty : _similar(e.amount, r.amount));
+
+/// The entry that the owner made by hand for [due], before it was set up to repeat.
+Entry? madeByHand(Due due, Iterable<Entry> entries) =>
+    entries.where((e) => e.repeat == null && _near(e.day, due.day) && _isOne(e, due.repeat)).firstOrNull;
+
 /// What a new entry may be the same as: one that is there, or one that is about to enter itself.
 typedef Twin = ({Entry? entry, Due? due});
 
 /// Salary can be spoken as well as enter itself. This finds such a pair, so the owner can be asked.
 Twin? twinOf(Entry e, Iterable<Entry> entries, Iterable<({Repeat repeat, Set<int> used})> repeats, Day today) {
-  bool near(Day day) => (day.number - e.day.number).abs() <= 7;
-  bool similar(int amount) => (amount - e.amount).abs() * 10 <= amount;
-  Set<String> words(String t) => {
-    for (final w in t.toLowerCase().split(RegExp('[^a-z0-9]+')))
-      if (w.length > 2) w,
-  };
   for (final old in entries) {
     if (old.id == e.id || old.kind != e.kind || old.side != e.side || old.category != e.category) continue;
-    if (old.repeat != null && e.repeat == null && near(old.day) && similar(old.amount)) return (entry: old, due: null);
+    if (old.repeat != null && e.repeat == null && _near(old.day, e.day) && _similar(e.amount, old.amount)) return (entry: old, due: null);
     final same = old.day == e.day && old.minute == e.minute && old.amount == e.amount;
     if (same && old.title.toLowerCase() == e.title.toLowerCase()) return (entry: old, due: null);
   }
   if (e.repeat != null) return null;
   for (final (:repeat, :used) in repeats) {
-    if (repeat.kind != e.kind || repeat.side != e.side || repeat.category != e.category) continue;
-    if (repeat.varies ? words(repeat.title).intersection(words(e.title)).isEmpty : !similar(repeat.amount)) continue;
+    if (!_isOne(e, repeat)) continue;
     for (final due in dueBy(repeat, used, e.day.add(7)).reversed) {
-      if (near(due.day)) return (entry: null, due: due);
+      if (_near(due.day, e.day)) return (entry: null, due: due);
     }
   }
   return null;

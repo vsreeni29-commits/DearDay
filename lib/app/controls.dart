@@ -340,17 +340,23 @@ class Panel extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.headlineSmall)),
+                    child: LayoutBuilder(
+                      builder: (context, box) => Semantics(
+                        header: true,
+                        child: Text(title, style: wholeWords(context, title, Theme.of(context).textTheme.headlineSmall!, box.maxWidth)),
+                      ),
+                    ),
                   ),
                   ?trailing,
                 ],
               ),
             ),
             Expanded(
-              child: ListView(
+              // Everything is there from the start, so a form can lead to a field that is out of sight.
+              child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(side, 8, side, 28),
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                children: children,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
               ),
             ),
             if (action != null)
@@ -398,7 +404,10 @@ class Pills<T> extends StatelessWidget {
 }
 
 class PillChoice extends StatelessWidget {
-  const PillChoice({super.key, required this.label, required this.selected, required this.onTap, this.semanticLabel});
+  const PillChoice({super.key, required this.label, required this.selected, required this.onTap, this.semanticLabel, this.emoji});
+
+  /// Stands before the label. It is not read out.
+  final String? emoji;
   final String label;
   final String? semanticLabel;
   final bool selected;
@@ -429,9 +438,17 @@ class PillChoice extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: Text(
-                  label,
-                  style: anek(17, weight: selected ? 700 : 550, color: selected ? s.goldInk : s.ink),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (emoji case final e?) ...[ExcludeSemantics(child: Text(e, style: anek(17))), const SizedBox(width: 6)],
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: anek(17, weight: selected ? 700 : 550, color: selected ? s.goldInk : s.ink),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -507,9 +524,17 @@ Future<T?> askChoice<T>(BuildContext context, {required String title, required S
       ),
     );
 
-void say(BuildContext context, String message) => ScaffoldMessenger.of(context)
+/// A short message at the bottom. With [undo] it can be taken back while it shows.
+void say(BuildContext context, String message, {VoidCallback? undo}) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(message)));
+  ..showSnackBar(
+    SnackBar(
+      content: Text(message),
+      persist: false,
+      duration: Duration(seconds: undo == null ? 4 : 8),
+      action: undo == null ? null : SnackBarAction(label: 'Undo', onPressed: undo),
+    ),
+  );
 
 Future<int?> pickTime(BuildContext context, int minute, {String? help}) async {
   final m = minute % minutesInDay;
@@ -545,4 +570,97 @@ class Pair extends StatelessWidget {
             Expanded(child: b),
           ],
         );
+}
+
+/// A heading over one half of a page.
+class PaneTitle extends StatelessWidget {
+  const PaneTitle({super.key, required this.title, required this.below, this.trailing});
+  final String title, below;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SkyScope.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 18, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(title, style: anek(28, weight: 700, width: 112, color: s.ink, height: 1.05)),
+                ),
+                const SizedBox(height: 3),
+                Text(below, style: anek(16, color: s.soft)),
+              ],
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+/// Something the app offers. Nothing happens until a button is pressed.
+class Offer extends StatelessWidget {
+  const Offer({super.key, required this.text, required this.buttons});
+  final String text;
+  final Map<String, VoidCallback> buttons;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SkyScope.of(context);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+      padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
+      decoration: BoxDecoration(color: s.gold, borderRadius: BorderRadius.circular(24)),
+      // The buttons move below the words when there is no room beside them.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 6, 8, 6),
+            child: Text(text, style: anek(17, weight: 600, color: s.goldInk, height: 1.25)),
+          ),
+          Align(
+            widthFactor: 1,
+            heightFactor: 1,
+            alignment: Alignment.centerRight,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              children: [
+                for (final MapEntry(key: label, value: onTap) in buttons.entries)
+                  TextButton(
+                    onPressed: onTap,
+                    style: const ButtonStyle(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+                    ),
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: anek(18, weight: 750, color: s.goldInk),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks for permission the first time a reminder is wanted.
+Future<void> askForReminders(BuildContext context, WidgetRef ref) async {
+  final device = ref.read(platformProvider).reminders;
+  if (!device.available || await device.allowed() || await device.ask()) return;
+  if (context.mounted) {
+    say(context, 'Saved, but this device blocks reminders from Dear Day. Allow notifications for Dear Day in the device settings.');
+  }
 }

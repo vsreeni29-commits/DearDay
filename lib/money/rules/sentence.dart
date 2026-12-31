@@ -304,12 +304,24 @@ class _Reader {
       for (final n in all)
         if (n.marked) n,
     ];
-    if (marked.isNotEmpty) return settle(marked);
     // "One" is rarely an amount, "5 kg" never is, and "2 coffees" says how many.
     final possible = [
       for (final n in all)
         if (!_counted.contains(text(n.to)) && !(n.to - n.from == 1 && text(n.from) == 'one') && !(few(n) && !ends(n))) n,
     ];
+    // "200 and 50" can be one amount or two.
+    final only = marked.length == 1 ? marked.single : null;
+    for (final a in possible) {
+      final b = possible.where((n) => n.from == a.to + 1 && text(a.to) == 'and').firstOrNull;
+      if (b == null || possible.length > 2 || (only != null && only != a && only != b)) continue;
+      if (a.paise case final x?) {
+        if (b.paise case final y?) {
+          use(a.from, b.to);
+          return (null, [x, y, x + y]);
+        }
+      }
+    }
+    if (marked.isNotEmpty) return settle(marked);
     final paid = [
       for (final n in possible)
         if (_amountAfter.contains(text(n.from - 1)) && ends(n)) n,

@@ -154,8 +154,6 @@ void main() {
     Future<Iterable<String>> names(Day day) async => (await on(app, day)).map((o) => o.details.name);
     await app.tap(find.byTooltip('Routines'));
     await app.tapText('Office days');
-    final page = find.descendant(of: find.byType(ListView).last, matching: find.byType(Scrollable)).first;
-    await tester.scrollUntilVisible(find.text('Stop from today'), 200, scrollable: page);
     await app.tapText('Stop from today');
     await app.tapText('Stop it from today');
     expect(await names(tue.add(1)), isNot(contains('Deep work')));

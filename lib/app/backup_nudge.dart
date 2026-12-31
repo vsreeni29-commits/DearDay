@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/backup_rules.dart';
 import '../core/settings.dart';
+import '../money/state.dart';
 import '../reflect/state.dart';
 import '../theme/sky.dart';
 import '../time/state.dart';
@@ -27,7 +28,8 @@ class BackupNudge extends ConsumerWidget {
           data.oneOffs.isNotEmpty ||
           data.routines.isNotEmpty ||
           (ref.watch(anyTasks).value ?? false) ||
-          (ref.watch(anyReflections).value ?? false),
+          (ref.watch(anyReflections).value ?? false) ||
+          (ref.watch(anyMoney).value ?? false),
     );
     if (!due || values[SettingsStore.backupLater] == '${today.number}') return const SizedBox.shrink();
     final sky = SkyScope.of(context);

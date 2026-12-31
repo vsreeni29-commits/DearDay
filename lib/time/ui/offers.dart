@@ -12,57 +12,6 @@ import '../state.dart';
 import 'questions.dart';
 import 'task_sheet.dart' show doesNotFit;
 
-/// Something the app offers. Nothing happens until a button is pressed.
-class _Offer extends StatelessWidget {
-  const _Offer({required this.text, required this.buttons});
-  final String text;
-  final Map<String, VoidCallback> buttons;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = SkyScope.of(context);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-      padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
-      decoration: BoxDecoration(color: s.gold, borderRadius: BorderRadius.circular(24)),
-      // The buttons move below the words when there is no room beside them.
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(0, 6, 8, 6),
-            child: Text(text, style: anek(17, weight: 600, color: s.goldInk, height: 1.25)),
-          ),
-          Align(
-            widthFactor: 1,
-            heightFactor: 1,
-            alignment: Alignment.centerRight,
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              children: [
-                for (final MapEntry(key: label, value: onTap) in buttons.entries)
-                  TextButton(
-                    onPressed: onTap,
-                    style: const ButtonStyle(
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-                    ),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: anek(18, weight: 750, color: s.goldInk),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Offered when the day no longer goes as planned.
 class RestOffer extends ConsumerWidget {
   const RestOffer({super.key, required this.plan});
@@ -72,7 +21,7 @@ class RestOffer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final rest = plan.rest;
     if (rest == null) return const SizedBox.shrink();
-    return _Offer(
+    return Offer(
       text: rest.why == Why.late ? 'Running late' : 'Finished early',
       buttons: {
         'Plan the rest from now': () async {
@@ -92,7 +41,7 @@ class LeftoverOffer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final left = ref.watch(leftovers).value ?? const <Task>[];
     if (left.isEmpty || ref.watch(shownDay) != ref.watch(todayProvider)) return const SizedBox.shrink();
-    return _Offer(
+    return Offer(
       text: left.length == 1 ? '1 task left from before' : '${left.length} tasks left from before',
       buttons: {
         'Choose': () => openPanel<void>(context, _Leftovers(tasks: left)),

@@ -1,0 +1,241 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/controls.dart';
+import '../../core/day_time.dart';
+import '../../theme/sky.dart';
+import '../rules/ledger.dart';
+import '../rules/money.dart';
+import '../rules/repeats.dart';
+import '../rules/search.dart';
+import '../state.dart';
+import '../store.dart';
+import 'categories_panel.dart' show colourOf;
+import 'filter_panel.dart';
+import 'money_form.dart';
+import 'summary.dart';
+
+/// Bills whose amount only the owner knows.
+class WaitingBills extends ConsumerWidget {
+  const WaitingBills({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final book = ref.watch(bookProvider).value ?? const Book(), today = ref.watch(dateProvider);
+    Future<void> leaveOut(Due due) async {
+      final store = ref.read(moneyStore);
+      if (!await store.settle(due, null) || !context.mounted) return;
+      say(context, '${due.repeat.title} on ${due.day.label} is left out.', undo: () => store.unsettle(due));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final due in book.waiting(today))
+          Offer(
+            key: ValueKey('due-${due.repeat.id}-${due.period}'),
+            text: '${due.repeat.title}, ${dateLabel(due.day, today)}. How much was it?',
+            buttons: {
+              due.repeat.kind == Kind.income ? 'It came' : 'Paid': () => openPanel<void>(context, MoneyForm.due(due)),
+              'Not this time': () => leaveOut(due),
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// "Spent ₹4,350, money in ₹85,000"
+String sumLine(Iterable<Entry> entries) {
+  final use = Use.of(entries);
+  final parts = [
+    if (use.all != 0 || (use.income == 0 && use.bills == 0)) 'Spent ${rupees(use.all)}',
+    if (use.income > 0) 'money in ${rupees(use.income)}',
+    if (use.bills > 0) 'card bill ${rupees(use.bills)}',
+  ].join(', ');
+  return '${parts[0].toUpperCase()}${parts.substring(1)}';
+}
+
+/// The search field with its limits, and what the shown entries come to.
+class EntriesTop extends ConsumerStatefulWidget {
+  const EntriesTop({super.key});
+  @override
+  ConsumerState<EntriesTop> createState() => _EntriesTopState();
+}
+
+class _EntriesTopState extends ConsumerState<EntriesTop> {
+  late final _words = TextEditingController(text: ref.read(searchProvider).words);
+
+  @override
+  void dispose() {
+    _words.dispose();
+    super.dispose();
+  }
+
+  void _look(Search search) => ref.read(searchProvider.notifier).look(search);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SkyScope.of(context), search = ref.watch(searchProvider), shown = ref.watch(shownEntries), month = ref.watch(shownMonth);
+    final found = shown.length == 1 ? '1 entry' : '${shown.length} entries',
+        limits = search.count == 1 ? '1 limit' : '${search.count} limits';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  stylusHandwritingEnabled: false, // PenWriting does this
+                  key: const ValueKey('money-search'),
+                  controller: _words,
+                  textInputAction: TextInputAction.search,
+                  style: anek(19, weight: 600, color: s.ink),
+                  decoration: InputDecoration(
+                    hintText: 'Search all months',
+                    prefixIcon: Icon(Icons.search_rounded, color: s.soft),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onChanged: (t) => _look(search.withWords(t)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              IconButton(
+                key: const ValueKey('money-filter'),
+                onPressed: () => openPanel<void>(context, const FilterPanel()),
+                icon: const Icon(Icons.tune_rounded, size: 26),
+                tooltip: 'Show only some',
+                style: IconButton.styleFrom(
+                  minimumSize: const Size(54, 54),
+                  backgroundColor: search.count > 0 ? s.gold : s.action,
+                  foregroundColor: search.count > 0 ? s.goldInk : s.actionInk,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        search.active ? found : month.monthName,
+                        style: anek(28, weight: 700, width: 112, color: s.ink, height: 1.05),
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text([sumLine(shown), if (search.count > 0) limits].join('. '), style: anek(17, color: s.soft, height: 1.25)),
+                  ],
+                ),
+                if (search.active)
+                  TextButton(
+                    key: const ValueKey('clear-search'),
+                    onPressed: () {
+                      _words.clear();
+                      _look(const Search());
+                    },
+                    child: const Text('Show the month again'),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The entries by day, the newest first.
+class EntriesList extends ConsumerWidget {
+  const EntriesList({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = SkyScope.of(context), shown = ref.watch(shownEntries), search = ref.watch(searchProvider), today = ref.watch(dateProvider);
+    final book = ref.watch(bookProvider).value ?? const Book();
+    if (shown.isEmpty) {
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
+          child: Text(
+            search.active
+                ? 'Nothing fits. Try other words, or fewer limits.'
+                : 'Nothing entered yet. Say or write one, such as “250 for lunch by debit card”.',
+            style: anek(18, color: s.ink, height: 1.35),
+          ),
+        ),
+      );
+    }
+    final rows = <Object>[];
+    for (final e in shown) {
+      if (rows.isEmpty || (rows.last as Entry).day != e.day) rows.add(e.day);
+      rows.add(e);
+    }
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 28),
+      sliver: SliverList.builder(
+        itemCount: rows.length,
+        itemBuilder: (context, i) => switch (rows[i]) {
+          final Day day => Padding(
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                day == today
+                    ? 'Today'
+                    : day == today.add(-1)
+                    ? 'Yesterday'
+                    : day.year == today.year
+                    ? '${day.weekdayName} ${day.label}'
+                    : '${day.weekdayName} ${day.label} ${day.year}',
+                style: anek(19, weight: 700, color: s.ink),
+              ),
+            ),
+          ),
+          final Entry e => _row(context, book, e, today),
+          _ => const SizedBox.shrink(),
+        },
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, Book book, Entry e, Day today) {
+    final category = book.category(e.category), comes = e.kind == Kind.income || e.kind == Kind.refund;
+    final name = e.title.isEmpty ? (e.kind == Kind.bill ? e.kind.label : category.name) : e.title;
+    final below = [
+      if (e.day > today) 'To come',
+      if (name != category.name && e.kind != Kind.bill) category.name,
+      if (e.kind == Kind.refund) 'money back',
+      if (e.kind.hasSide) e.side.label else if (e.kind == Kind.bill) 'From the bank',
+      if (e.repeat != null && e.minute == null) 'entered itself' else if (e.minute != null) clock(e.minute!),
+    ].join(', ');
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        key: ValueKey('entry-${e.id}'),
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => openPanel<void>(context, MoneyForm.change(e)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: MoneyLine(
+            emoji: category.emoji,
+            colour: colourOf(category.id),
+            title: name,
+            below: below.isEmpty ? e.kind.label : '${below[0].toUpperCase()}${below.substring(1)}',
+            amount: '${comes ? '+' : ''}${rupees(e.amount)}',
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -28,7 +28,7 @@ class PenBinding extends WidgetsFlutterBinding with PenFirst {
 /// The keyboard for a field that takes a number. A finger gets number keys. A pen gets an ordinary
 /// text field, because Android does not say that handwriting works in number fields.
 class NumberOrPen extends TextInputType {
-  const NumberOrPen() : super.numberWithOptions();
+  const NumberOrPen({super.decimal}) : super.numberWithOptions();
 
   /// What Android was told last.
   static bool _asText = false;

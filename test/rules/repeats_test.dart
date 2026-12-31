@@ -195,6 +195,46 @@ void main() {
       expect(twinOf(lunch('a', 780), [lunch('a', 780)], const [], d(2027, 1, 1)), null, reason: 'being changed');
     });
   });
+
+  group('An entry made by hand before the repeat was set up', () {
+    final day = d(2027, 1, 5);
+    Repeat rent({int amount = 2000000, bool varies = false}) => Repeat(
+      id: 'rent',
+      title: 'Rent',
+      category: 'rent',
+      kind: Kind.spent,
+      amount: amount,
+      dayOfMonth: 5,
+      month: monthOf(day),
+      since: day,
+      varies: varies,
+    );
+    Entry by({int amount = 2000000, Day? on, String category = 'rent', String title = 'Rent', Side side = Side.debit, String? repeat}) =>
+        Entry(
+          id: 'e',
+          day: on ?? day,
+          minute: 600,
+          kind: Kind.spent,
+          amount: amount,
+          side: side,
+          category: category,
+          title: title,
+          repeat: repeat,
+        );
+    Entry? found(Entry e, [Repeat? r]) => madeByHand(dueBy(r ?? rent(), const {}, day).single, [e]);
+
+    test('is found, so it is not entered again', () {
+      expect(found(by())?.id, 'e');
+      expect(found(by(on: day.add(-3), amount: 2050000))?.id, 'e');
+      expect(found(by(amount: 90000), rent(amount: 50000, varies: true))?.id, 'e', reason: 'the amount changes and the name is the same');
+    });
+    test('something else is left alone', () {
+      for (final other in [by(on: day.add(-9)), by(amount: 3000000), by(category: 'food'), by(side: Side.card), by(repeat: 'other')]) {
+        expect(found(other), isNull);
+      }
+      expect(found(by(title: 'Maid', amount: 90000), rent(amount: 50000, varies: true)), isNull);
+    });
+  });
 }
 
 Entry _bought(Day day) => Entry(id: 'b$day', day: day, kind: Kind.spent, amount: 700, side: Side.card);

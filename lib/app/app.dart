@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../activity/rules/reminders.dart';
+import '../money/rules/repeats.dart';
+import '../money/state.dart';
 import '../theme/sky.dart';
 import 'home.dart';
 import 'pen.dart';
@@ -17,13 +19,21 @@ final reminderSync = Provider<void>((ref) {
   final life = AppLifecycleListener(onShow: ref.invalidateSelf);
   ref.onDispose(life.dispose);
   final first = ref.watch(todayProvider).add(-1), last = first.add(reminderDays);
-  ref.listen(scheduleProvider((first, last)), fireImmediately: true, (_, next) {
-    final schedule = next.value;
-    if (schedule == null) return;
+  void sync() {
+    final schedule = ref.read(scheduleProvider((first, last))).value, book = ref.read(bookProvider);
+    if (schedule == null || (book.isLoading && !book.hasValue)) return;
+    final now = ref.read(nowSource)(), money = book.value;
     device
-        .sync(planReminders(schedule.between(first, last), ref.read(nowSource)(), windowEnd: last.add(1).date))
+        .sync([
+          ...planReminders(schedule.between(first, last), now, windowEnd: last.add(1).date),
+          if (money != null) ?billReminder(money.accounts, money.entries, now),
+        ])
         .catchError((Object e) => debugPrint('Reminders could not be updated: $e'));
-  });
+  }
+
+  ref.listen(scheduleProvider((first, last)), (_, _) => sync());
+  ref.listen(bookProvider, (_, _) => sync());
+  sync();
 });
 
 /// Weeks start on Monday in the date picker too.
@@ -72,6 +82,7 @@ class _Dressed extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(reminderSync);
+    ref.watch(moneyKeeper);
     final part = isWide(context) ? ref.watch(currentPart) : ref.watch(shownPart);
     if (!ref.watch(settingsProvider).hasValue) return ColoredBox(color: Sky.of(part).sky);
     return MediaQuery(

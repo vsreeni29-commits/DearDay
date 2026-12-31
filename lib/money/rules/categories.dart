@@ -119,16 +119,18 @@ List<String> _split(String text) => [
     if (w.isNotEmpty) w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.substring(0, w.length - 1) : w,
 ];
 
+const _strong = {'emi', 'loan'};
+
 /// The category that [text] speaks of, or null. The owner's own names come first, then longer words, then earlier ones.
 String? categoryFor(String text, Kind kind, List<Category> categories) {
   final said = _split(text);
   String? found;
   var best = (0, 0, 0);
-  void look(Category c, String words, int own) {
+  void look(Category c, String words, int rank) {
     final wanted = _split(words);
     for (var i = 0; wanted.isNotEmpty && i + wanted.length <= said.length; i++) {
       if (!listEquals(said.sublist(i, i + wanted.length), wanted)) continue;
-      final score = (own, wanted.length, -i);
+      final score = (rank, wanted.length, -i);
       if (found == null || _more(score, best)) (found, best) = (c.id, score);
       return;
     }
@@ -137,9 +139,10 @@ String? categoryFor(String text, Kind kind, List<Category> categories) {
   for (final c in categories) {
     if (c.hidden || !fits(c, kind)) continue;
     final standard = standardCategories.any((s) => s.id == c.id && s.name == c.name);
-    look(c, c.name, standard ? 0 : 1);
+    look(c, c.name, standard ? 0 : 2);
     for (final words in c.words.split(',')) {
-      look(c, words, 0);
+      // A "laptop EMI" is no shopping.
+      look(c, words, _strong.contains(words.trim()) ? 1 : 0);
     }
   }
   return found;

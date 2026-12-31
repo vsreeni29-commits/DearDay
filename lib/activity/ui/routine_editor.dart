@@ -9,7 +9,6 @@ import '../../core/day_time.dart';
 import '../../theme/sky.dart';
 import '../rules/model.dart';
 import '../rules/schedule.dart';
-import 'activity_editor.dart';
 import 'details_form.dart';
 
 /// "Every day", "Monday to Friday", or "Mon, Wed and Fri".

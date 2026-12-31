@@ -170,12 +170,3 @@ Future<Scope?> askScope(BuildContext context, {required String title, required D
   body: 'This activity belongs to a routine.',
   answers: {Scope.thisDay: 'Only ${day.shortLabel}', Scope.onwards: '${day.shortLabel} and later', Scope.allDays: 'All days'},
 );
-
-/// Asks for permission the first time a reminder is wanted.
-Future<void> askForReminders(BuildContext context, WidgetRef ref) async {
-  final device = ref.read(platformProvider).reminders;
-  if (!device.available || await device.allowed() || await device.ask()) return;
-  if (context.mounted) {
-    say(context, 'Saved, but this device blocks reminders from Dear Day. Allow notifications for Dear Day in the device settings.');
-  }
-}

@@ -156,8 +156,8 @@ class MoneyStore {
       ),
   ];
 
-  /// Changing one never changes what it entered already.
-  Future<void> saveRepeat(Repeat r) => db.transaction(() async {
+  /// Changing one never changes what it entered already. [there] names entries that were made by hand for some of its dates.
+  Future<void> saveRepeat(Repeat r, {Map<Due, String> there = const {}}) => db.transaction(() async {
     final row = MoneyRepeatsCompanion.insert(
       id: Value(r.id),
       title: r.title,
@@ -174,6 +174,10 @@ class MoneyStore {
     );
     final found = await (db.update(db.moneyRepeats)..where((t) => t.id.equals(r.id))).write(row.copyWith(updatedAt: Value(DateTime.now())));
     if (found == 0) await db.into(db.moneyRepeats).insert(row);
+    for (final MapEntry(key: due, value: id) in there.entries) {
+      if (!await _settle(due, null)) continue;
+      await (db.update(db.moneyEntries)..where((t) => t.id.equals(id))).write(MoneyEntriesCompanion(repeat: Value(r.id)));
+    }
   });
 
   /// What it entered stays.

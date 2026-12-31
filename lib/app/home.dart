@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../activity/ui/activity_home.dart';
 import '../core/day_time.dart';
+import '../money/state.dart';
+import '../money/ui/money_home.dart';
 import '../reflect/ui/reflect_home.dart';
 import '../theme/sky.dart';
 import '../time/ui/time_home.dart';
@@ -33,6 +35,7 @@ class Home extends ConsumerWidget {
                       Module.activity => const ActivityWide(),
                       Module.time => const TimeWide(),
                       Module.reflect => const ReflectWide(),
+                      Module.money => const MoneyWide(),
                     },
                   ),
                 ],
@@ -46,6 +49,7 @@ class Home extends ConsumerWidget {
                       Module.activity => const ActivityPhone(),
                       Module.time => const TimePhone(),
                       Module.reflect => const ReflectPhone(),
+                      Module.money => const MoneyPhone(),
                     },
                   ),
                   _PhoneTabs(sky: sky),
@@ -57,8 +61,11 @@ class Home extends ConsumerWidget {
 }
 
 /// Pressing the module that is already open goes back to today.
-void _open(WidgetRef ref, Module module) =>
-    ref.read(moduleProvider) == module ? ref.read(placeProvider.notifier).today() : ref.read(moduleProvider.notifier).open(module);
+void _open(WidgetRef ref, Module module) {
+  if (ref.read(moduleProvider) != module) return ref.read(moduleProvider.notifier).open(module);
+  if (module == Module.money) return ref.read(monthProvider.notifier).show(null);
+  ref.read(placeProvider.notifier).today();
+}
 
 /// The modules along the bottom of a phone.
 class _PhoneTabs extends ConsumerWidget {

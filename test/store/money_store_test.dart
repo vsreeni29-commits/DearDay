@@ -165,6 +165,18 @@ void main() {
       expect((await store.read()).next(salary(), Day.ymd(2027, 1, 29))!.day, Day.ymd(2027, 3, 1));
     });
 
+    test('what was made by hand before counts as its first', () async {
+      await store.save(Entry(id: 'hand', day: jan, kind: Kind.income, amount: 8500000, category: salaryCategory, title: 'Salary'));
+      final [due] = dueBy(salary(), const {}, jan);
+      await store.saveRepeat(salary(), there: {due: 'hand'});
+      expect(await store.enterDue(jan.add(9)), isEmpty);
+      final book = await store.read();
+      expect(book.entries.single.repeat, 'salary');
+      expect(book.used, {
+        'salary': {monthOf(jan)},
+      });
+    });
+
     test('ending it keeps what it entered', () async {
       await store.saveRepeat(salary());
       await store.enterDue(jan);

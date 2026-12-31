@@ -281,6 +281,27 @@ void main() {
     final d = understand('spent 500 rupees for shoes and 200 rupees for socks', now: now, categories: standardCategories);
     expect(d.amounts, [50000, 20000]);
   });
+  test('"200 and 50" may be one amount or two, so all of them are shown', () {
+    for (final (words, amounts) in [
+      ('spent 200 and 50 on lunch by debit card', [20000, 5000, 25000]),
+      ('spent 200 and 350 on lunch by debit card', [20000, 35000, 55000]),
+      ('paid 200 and 50 rupees for lunch by debit card', [20000, 5000, 25000]),
+      ('200 rupees and 350 for lunch by debit card', [20000, 35000, 55000]),
+    ]) {
+      final d = understand(words, now: now, categories: standardCategories);
+      expect((d.amount, d.title, d.side), (null, 'Lunch', Side.debit), reason: words);
+      expect(d.amounts, amounts, reason: words);
+    }
+  });
+  test('An EMI is an EMI, whatever it pays for', () {
+    for (final words in ['laptop emi 7500 by debit', 'phone EMI 2000 by credit card', '9000 for the car loan by debit card']) {
+      expect(
+        understand(words, now: now, categories: standardCategories).category,
+        'loans',
+        reason: words,
+      );
+    }
+  });
 
   test('20,000 sentences put together at random are understood, or asked about, but never misread', () {
     final random = Random(3);
