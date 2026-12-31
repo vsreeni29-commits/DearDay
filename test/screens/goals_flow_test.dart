@@ -348,7 +348,11 @@ void main() {
         expect(find.byKey(const ValueKey('goals-ask-sign')), findsOneWidget);
         await openGoals(app);
         await app.tapText('Yes');
+        // On a phone the message lies over the tabs until it goes away.
+        await tester.pump(const Duration(seconds: 9));
+        await app.settle();
         await openMoney(app);
+        expect(find.text('Your goals'), findsNothing, reason: 'Money is open');
         expect(find.byKey(const ValueKey('goals-ask-sign')), findsNothing);
         await tester.pumpWidget(const SizedBox());
       }

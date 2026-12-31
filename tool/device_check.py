@@ -1068,7 +1068,7 @@ def density():
 def goals_reminder():
     """It comes at 9 on the day for goals, while the app is closed."""
     open_goals()
-    scroll_to('Asks on the 1st of each month')
+    scroll_to('Asks on the 1st of each month', at=.75)  # below the list of goals, in the right half
     tap('Asks on the 1st of each month')
     tap('Remind me on that day')
     tap('^Save$')
@@ -1101,14 +1101,14 @@ def rd_is_over():
     tap('^Yes$')
     expect('Laptop loan is paid back. ₹30,000 a month goes on to Car')
     open_goals()
-    expect('Paid back in August 2027')
     expect('Everything is reached by October 2027')
+    scroll_to('Paid back in August 2027', at=.75)
     if find('The RD for', wait=0):
         fail('It asks again')
     open_money()
     expect('^₹1,10,000$')
-    expect('Back from the RD for Laptop loan')
-    expect('Extra for Laptop loan')
+    scroll_to('Extra for Laptop loan', at=.75)
+    scroll_to('Back from the RD for Laptop loan', at=.75)
     scroll_to(r'^Laptop EMI\nHas ended', at=.4)
     picture('goals-loan-closed')
 
