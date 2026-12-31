@@ -2,9 +2,9 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `de99b06`. Commits after it change only these records and the pictures
+**Inspected source revision:** `4a02092`. Commits after it change only these records and the pictures
 **Latest owner request (31 Dec 2026):** "I approve the changes. Go ahead and move to the next step or the next module." This accepts Step 4 with its corrections and the chart with two columns, and opens Step 5, Goals
-**Last completed action:** Step 5, Goals, is built and tested here. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
+**Last completed action:** Step 5, Goals, is built, passed every check here and on GitHub, and its demo was sent to the owner on 31 December 2026. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
 
 ## Where each step stands
 
@@ -15,7 +15,7 @@
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
-| 5 Goals | Yes | Here, all pass. GitHub's run is under way | No | No |
+| 5 Goals | Yes | Automated, all pass | Yes | No, waiting for the owner |
 | 6 and 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -52,6 +52,10 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `4a02092`, Step 5 with the keyboard correction | `flutter analyze` and all 1,351 tests here. New for Step 5: the forecast with savings, loans, freed money and the order of the list, the smallest amount for a wished date, loans and their EMIs in Money, the monthly question with all its answers and "Undo", what was really spent, the update from older data, every Goals page at the tested screen sizes with normal and double text, stars clear of the title, and the keyboard that stays away after choosing a day, a time or a month (3 of these 4 failed before) | Pass. Tablet pictures held both ways and in the four skies looked at |
+| Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a question answered, "What if I add a little more?", a new goal, the loan form, the set-aside line in Money, no outside requests | Pass |
+| Same | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money and with Goals. New: a loan and a car goal with their dates, the tablet turned, the question answered on 1 July, the EMI entered once on 5 July, a goal slid above another, the reminder shown at 9:00 on 1 August | Pass |
+| `de99b06`, before the keyboard correction | GitHub, the new check for Goals | Failed. The keyboard came back after choosing a day and covered the result of the loan form. The other four emulator checks, the tests, Windows and the APK passed |
 | `cb2f2c4`, the chart with two columns | `flutter analyze` and all 1,146 tests here. New: the credit card on top of debit, both by the same measure as money in, their sum equal to money out above the list, no card bill counted twice, a month that turns from more in to more out while entries are made, money that came back, a very small part that can still be seen | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size, no outside requests | Pass |
 | Same as the line above for `cb2f2c4` | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 and with the one for Money | Pass |
@@ -139,7 +143,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Finish the checks of Step 5 on GitHub, show the demo, and stop. The owner's explicit acceptance is needed. Do not start Step 6, Food, before it.**
+**Wait for the owner's answer to the demo of Step 5. Make the corrections the owner asks for. The owner's explicit acceptance is needed. Do not start Step 6, Food, before it.**
 
 ## Text to paste into a new session
 
