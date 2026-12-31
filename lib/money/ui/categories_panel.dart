@@ -9,6 +9,7 @@ import '../../theme/sky.dart';
 import '../rules/categories.dart';
 import '../rules/ledger.dart';
 import '../state.dart';
+import 'money_form.dart' show Missing;
 
 /// The categories to choose from, with a way to change them at the end.
 class CategoryPills extends StatelessWidget {
@@ -122,7 +123,7 @@ class _CategoryForm extends ConsumerStatefulWidget {
 class _CategoryFormState extends ConsumerState<_CategoryForm> {
   late final _name = TextEditingController(text: widget.editing?.name ?? '');
   late String emoji = widget.editing?.emoji ?? defaultEmoji;
-  bool income = false, saving = false;
+  bool income = false, saving = false, _failed = false;
 
   @override
   void dispose() {
@@ -134,11 +135,16 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
     if (saving) return;
     saving = true;
     final all = ref.read(bookProvider).value?.categories ?? standardCategories, old = widget.editing, name = _name.text.trim();
-    await ref.read(moneyStore).saveCategories([
-      for (final c in all) c.id == old?.id ? c.copyWith(name: name, emoji: emoji, hidden: hidden) : c,
-      if (old == null) Category(newId(), emoji, name, income: income),
-    ]);
-    if (mounted) Navigator.pop(context);
+    final done = await stored(
+      () => ref.read(moneyStore).saveCategories([
+        for (final c in all) c.id == old?.id ? c.copyWith(name: name, emoji: emoji, hidden: hidden) : c,
+        if (old == null) Category(newId(), emoji, name, income: income),
+      ]),
+    );
+    saving = false;
+    if (!mounted) return;
+    if (done) return Navigator.pop(context);
+    setState(() => _failed = true);
   }
 
   @override
@@ -185,6 +191,7 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             onChanged: (v) => setState(() => income = v),
           ),
         ],
+        if (_failed) const Missing(notStored),
         const SizedBox(height: 24),
         FilledButton(
           key: const ValueKey('save-category'),

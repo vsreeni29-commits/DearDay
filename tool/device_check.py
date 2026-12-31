@@ -738,11 +738,18 @@ def open_money():
     tap('^Money$')
 
 
-def set_up_money():
+def set_up_money(salary=False):
     open_money()
     tap('^Set up$')
     expect('', kind='EditText')
     fill(('50000', '100000', '10000'))
+    if salary:
+        scroll_to('from the next one on')
+        for which, words in ((-2, '85000'), (-1, '1')):
+            touch(fields()[which])
+            shell(f'input text {words}')
+            time.sleep(1)
+            hide_keyboard()
     picture('money-set-up')
     tap('^Save$')
     expect('₹50,000')
@@ -814,7 +821,7 @@ def money_on_real_tablet():
     shell('settings put system accelerometer_rotation 0; settings put system user_rotation 0')
     time.sleep(4)
     print('    screen', size())
-    set_up_money()
+    set_up_money(salary=True)
     write_money('250 for lunch by debit card', '₹49,750')
 
 
@@ -823,6 +830,33 @@ def money_turned():
     time.sleep(4)
     print('    screen', size())
     write_money('1,250 for shoes yesterday by debit card', '₹48,500')
+
+
+def salary_comes_once():
+    """The salary was told at the beginning. After each of the next two paydays it is there exactly once, however often the app is opened."""
+    shell('settings put system user_rotation 0')
+    root()
+    open_money()
+    before = balance()
+    year, month = map(int, shell('date "+%Y %m"').split())
+    for turn in (1, 2):
+        month += 1
+        close_app()
+        shell(f'date {(month - 1) % 12 + 1:02}010800{year + (month - 1) // 12}.00')
+        shell('am broadcast -a android.intent.action.TIME_SET', check=False)
+        for _ in range(2):
+            open_money()
+            expect(r'^Salary\n')
+            if balance() != before + turn * 85000:
+                fail(f'After payday {turn} the balance is {balance()}, before it was {before}')
+        print('    on', shell('date "+%d %B %Y"'), 'there is', balance())
+        picture(f'money-payday-{turn}')
+
+
+def balance():
+    """What the bank has, by the largest amount on the page."""
+    words = [n for n in screen() if re.fullmatch(r'₹[\d,]+', n[0])]
+    return int(re.sub(r'\D', '', max(words, key=lambda n: n[5] - n[3])[0]))
 
 
 def use_test_keyboard():
@@ -924,6 +958,7 @@ if sys.argv[4:] == ['money']:
     step('The first balances and a written sentence', money_on_real_tablet)
     step('Another one with the tablet turned', money_turned)
     step('A spoken sentence', speak_money)
+    step('The salary comes once on every payday', salary_comes_once)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)

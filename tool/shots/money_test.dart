@@ -1,4 +1,7 @@
+import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/speech.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../test/screens/harness.dart';
 import '../../test/screens/money_checks.dart';
@@ -61,6 +64,26 @@ void main() {
     steps: (a) async {
       await openMoney(a);
       await a.type('money-search', 'shopping');
+    },
+  );
+  shot(
+    'money-lower',
+    squareTablet,
+    tuesday(14, 40),
+    steps: (a) async {
+      await openMoney(a);
+      final entries = find.descendant(of: find.byKey(const ValueKey('money-numbers')), matching: find.byType(Scrollable)).first;
+      a.tester.state<ScrollableState>(entries).position.jumpTo(420);
+      await a.settle();
+    },
+  );
+  shot(
+    'money-earlier',
+    squareTablet.flipped,
+    tuesday(14, 40),
+    steps: (a) async {
+      await openMoney(a);
+      await a.tap('month-${Day.ymd(2026, 8, 1).number}');
     },
   );
   shot('money-phone', phone, tuesday(14, 40), steps: openMoney);

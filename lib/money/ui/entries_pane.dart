@@ -24,7 +24,11 @@ class WaitingBills extends ConsumerWidget {
     final book = ref.watch(bookProvider).value ?? const Book(), today = ref.watch(dateProvider);
     Future<void> leaveOut(Due due) async {
       final store = ref.read(moneyStore);
-      if (!await store.settle(due, null) || !context.mounted) return;
+      var left = false;
+      final ok = await stored(() async => left = await store.settle(due, null));
+      if (!context.mounted) return;
+      if (!ok) return say(context, notStored);
+      if (!left) return;
       say(context, '${due.repeat.title} on ${due.day.label} is left out.', undo: () => store.unsettle(due));
     }
 
@@ -211,12 +215,13 @@ class EntriesList extends ConsumerWidget {
   Widget _row(BuildContext context, Book book, Entry e, Day today) {
     final category = book.category(e.category), comes = e.kind == Kind.income || e.kind == Kind.refund;
     final name = e.title.isEmpty ? (e.kind == Kind.bill ? e.kind.label : category.name) : e.title;
+    final itself = e.repeat != null && e.minute == null && !book.repeats.any((r) => r.id == e.repeat && r.varies);
     final below = [
       if (e.day > today) 'To come',
       if (name != category.name && e.kind != Kind.bill) category.name,
       if (e.kind == Kind.refund) 'money back',
       if (e.kind.hasSide) e.side.label else if (e.kind == Kind.bill) 'From the bank',
-      if (e.repeat != null && e.minute == null) 'entered itself' else if (e.minute != null) clock(e.minute!),
+      if (itself) 'entered itself' else if (e.minute != null) clock(e.minute!),
     ].join(', ');
     return Material(
       color: Colors.transparent,

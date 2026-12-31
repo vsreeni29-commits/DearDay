@@ -78,11 +78,11 @@ The first balances, the limit, the due day and own categories are settings.
 
 - [x] **1. Rules of money** (`lib/money/rules/`): `money.dart` (writing and reading rupees with Indian commas), `ledger.dart` (entries, balances, month totals), `repeats.dart` (due dates, periods, next bill), `search.dart` (filter). Tests: the table above, D2's example, 20,000 random entries against a slow and simple count, short months, leap years, a changed payday, months without opening the app.
 - [x] **2. Sentences** (`sentence.dart`): tests with at least 150 spoken and written sentences, and random ones that must never be misread in silence: whatever is unclear is left open.
-- [ ] **3. Storage** (`database.dart`, `lib/money/store.dart`, `backup.dart`): tables, version 5, update from versions 1 to 4, a kept version 5 file. Tests: entering twice at the same moment, deleting what entered itself, undo, backup and back.
-- [ ] **4. The Expense page and its forms**, tablet first.
-- [ ] **5. What repeats, what waits, the card bill and its reminder.**
+- [x] **3. Storage** (`database.dart`, `lib/money/store.dart`, `backup.dart`): tables, version 5, update from versions 1 to 4, a kept version 5 file. Tests: entering twice at the same moment, deleting what entered itself, undo, backup and back.
+- [x] **4. The Expense page and its forms**, tablet first.
+- [x] **5. What repeats, what waits, the card bill and its reminder.**
 - [ ] **6. Speech** (`Speech.kt`, `lib/money/speech.dart`): listening, partial words, errors, no package, no permission. Windows and older Androids show only the written line.
-- [ ] **7. Screen tests** at every size of the earlier steps, at normal and 2x text, plus flows by finger, stylus and keyboard.
+- [x] **7. Screen tests** at every size of the earlier steps, at normal and 2x text, plus flows by finger, stylus and keyboard.
 - [ ] **8. GitHub Actions:** the emulator check sets the page up, enters by a sentence, stops the app by force, moves the clock past a payday twice, and finds one salary each and the right balance.
 - [ ] **9. Demo:** tablet pictures held both ways, private preview, test APK, checklist. Stop.
 

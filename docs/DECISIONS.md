@@ -244,6 +244,28 @@ The owner was not asked about these one by one. They are listed in the Step 3 de
 | Leaving | Done and Back both save first. If saving does not work, the page stays open and says so. Only the owner can give the last changes up |
 | Deleting | Asks first, then removes text, ink and emoji for good |
 
+## 7d. Choices made while building Step 4
+
+The owner was not asked about these one by one. They are listed in the Step 4 demo and can change if the owner asks.
+
+| Area | What was built |
+|---|---|
+| Starting | The bank balance, the card's limit and what is owed are written once. Entries of that day and later change them, earlier ones do not. Every part can be left out and added later |
+| Putting a balance right | Changes the balance only, never the entries |
+| What counts as debit | Bank purchases, cash taken out and card bills paid. A card bill is shown separately and is not counted as buying again. UPI, net banking and the like are debit unless "credit card" is said |
+| An entry for a later day | Is in the list as "To come" and changes the balance on its day |
+| A sentence | Is always shown for checking first. Nothing said about the day means now. After midnight the calendar day counts. A time without "am" or "pm" is guessed from what is likely and marked. "Card" alone, two amounts, or no clear category are asked |
+| "200 and 50" | Both amounts and their sum are offered |
+| Categories | A ready list that can be renamed, added to and put away. Entries keep a category that was put away |
+| The same twice | Saving the same form twice makes one entry. Two real purchases of the same amount are two entries. An entry that looks like one that entered itself is asked about, and "the same" keeps the old one with the new amount |
+| What enters itself | Every 1, 3, 6 or 12 months, with or without an end. The 31st becomes the last day of a shorter month. After weeks without opening the app, everything due is entered once with its own dates. One date can come on another day or be left out. Changing or ending it never changes the past |
+| Made by hand before it was set up to repeat | An entry within a week with nearly the same amount counts as the first one, so rent is not entered twice |
+| First salary | Enters itself from the next payday on |
+| Card bill | Stays due for about ten days after its date. Payments in the 20 days before the date count for it |
+| Searching | Looks in all months. Without words or limits the chosen month is shown |
+| Speech | Only Android's recogniser that works on the device itself, in Indian English, or another English if the device has no Indian one. The microphone is asked for at the first press on "Speak" and stops as soon as the page is closed or the app is left. Android marks this way of calling it as outdated for a future version, so it must be looked at again then |
+| Permission | The app may now ask for the microphone. It still has no internet permission |
+
 ## 8. Superseded
 
 | Old position | Replaced by |

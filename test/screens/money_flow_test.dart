@@ -1,3 +1,4 @@
+import 'package:dear_day/app/controls.dart' show notStored;
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/speech.dart';
 import 'package:dear_day/money/rules/categories.dart';
@@ -426,6 +427,7 @@ void main() {
       await app.type('amount', '1120');
       await app.tapText('Save');
       expect(await entries(app), ['28 Electricity 112000 debit bills -']);
+      expect(find.text('Bills, Debit'), findsOneWidget, reason: 'it did not enter itself');
       expect(find.text('Paid'), findsNothing);
       expect((await book(app)).repeats.single.amount, 112000);
     });
@@ -492,6 +494,63 @@ void main() {
       await app.tap('this-month');
       expect(find.byKey(const ValueKey('entry-a')), findsOneWidget);
     });
+  });
+
+  testWidgets('when saving fails, the form stays open, says so, and works again', (tester) async {
+    final app = await open(tester, begun: false);
+    Future<void> sql(String words) async => tester.runAsync(() => app.db.customStatement(words));
+    await sql("CREATE TRIGGER full BEFORE INSERT ON money_entries BEGIN SELECT RAISE(ABORT, 'full'); END");
+    await sql("CREATE TRIGGER full_too BEFORE INSERT ON settings BEGIN SELECT RAISE(ABORT, 'full'); END");
+    await sentence(app, '250 for lunch by debit card');
+    await app.tapText('Save');
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+    expect(fieldText('amount'), '250');
+    await sql('DROP TRIGGER full');
+    await app.tapText('Save');
+    expect(await entries(app), hasLength(1));
+
+    await app.tap('set-up-money');
+    await app.type('bank-now', '500');
+    await app.tapText('Save');
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+    await sql('DROP TRIGGER full_too');
+    await app.tapText('Save');
+    expect(textOf('available'), '₹500');
+  });
+
+  testWidgets('a category or a bill left out that is not stored says so', (tester) async {
+    final app = await open(
+      tester,
+      prepare: (s) => s.saveRepeat(
+        Repeat(
+          id: 'power',
+          title: 'Electricity',
+          category: 'bills',
+          kind: Kind.spent,
+          amount: 90000,
+          dayOfMonth: 28,
+          month: monthOf(dec29),
+          since: Day.ymd(2026, 12, 1),
+          varies: true,
+        ),
+      ),
+    );
+    Future<void> sql(String words) async => tester.runAsync(() => app.db.customStatement(words));
+    await sql("CREATE TRIGGER full_dues BEFORE INSERT ON money_dues BEGIN SELECT RAISE(ABORT, 'full'); END");
+    await app.tapText('Not this time');
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+    expect(find.text('Paid'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await app.settle();
+    expect(find.text(notStored), findsNothing);
+    await sql("CREATE TRIGGER full BEFORE INSERT ON settings BEGIN SELECT RAISE(ABORT, 'full'); END");
+    await app.tap('add-money');
+    await app.tap('change-categories');
+    await app.tap('new-category');
+    await app.type('category-name', 'Dog');
+    await app.tap('save-category');
+    expect(find.text(notStored), findsOneWidget);
+    expect(fieldText('category-name'), 'Dog');
   });
 
   testWidgets('categories can be named, added and put away', (tester) async {

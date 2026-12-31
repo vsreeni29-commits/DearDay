@@ -117,7 +117,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
 
   /// Says what is missing. From the start for a sentence, otherwise once the owner wanted to save.
   late bool _marks = widget.draft != null;
-  bool _wrong = false, saving = false;
+  bool _wrong = false, saving = false, _failed = false;
 
   bool get _repeats => every > 0;
   String? get category => kind == Kind.bill ? billCategory : _chosen ?? _guess;
@@ -199,9 +199,12 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
       return;
     }
     saving = true;
-    final done = _repeats ? await _saveRepeat() : await _saveEntry();
+    var done = false;
+    final ok = await stored(() async => done = _repeats ? await _saveRepeat() : await _saveEntry());
     saving = false;
-    if (done && mounted) Navigator.pop(context);
+    if (!mounted) return;
+    if (ok && done) return Navigator.pop(context);
+    setState(() => _failed = !ok);
   }
 
   static const _same = {true: 'It is the same', false: 'It is another one'};
@@ -275,8 +278,10 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     if (saving) return;
     saving = true;
     final root = Navigator.of(context).context, store = ref.read(moneyStore), e = widget.editing!;
-    await store.remove(e.id);
+    final gone = await stored(() => store.remove(e.id));
+    saving = false;
     if (!mounted || !root.mounted) return;
+    if (!gone) return setState(() => _failed = true);
     Navigator.pop(context);
     say(root, 'Deleted: ${e.title.isEmpty ? e.kind.label : e.title}, ${rupees(e.amount)}', undo: () => store.save(e));
   }
@@ -285,8 +290,10 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     if (saving) return;
     saving = true;
     final root = Navigator.of(context).context, store = ref.read(moneyStore);
-    await store.settle(due, null);
+    final left = await stored(() => store.settle(due, null));
+    saving = false;
     if (!mounted || !root.mounted) return;
+    if (!left) return setState(() => _failed = true);
     Navigator.pop(context);
     say(root, '${due.repeat.title} on ${due.day.label} is left out.', undo: () => store.unsettle(due));
   }
@@ -301,8 +308,10 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     );
     if (sure != true || saving) return;
     saving = true;
-    await ref.read(moneyStore).removeRepeat(r.id);
+    final ended = await stored(() => ref.read(moneyStore).removeRepeat(r.id));
+    saving = false;
     if (!mounted || !root.mounted) return;
+    if (!ended) return setState(() => _failed = true);
     Navigator.pop(context);
     say(root, '${r.title} has ended.');
   }
@@ -380,6 +389,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
               icon: Icon(ref.watch(platformProvider).speech.available ? Icons.mic_rounded : Icons.edit_rounded, size: 26),
               tooltip: ref.watch(platformProvider).speech.available ? 'Say it again' : 'Write it again',
             ),
+      problem: _failed ? notStored : null,
       action: 'Save',
       onAction: _save,
       children: [

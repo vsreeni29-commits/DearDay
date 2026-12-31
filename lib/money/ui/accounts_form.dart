@@ -30,7 +30,7 @@ class _AccountsFormState extends ConsumerState<AccountsForm> {
   late int? dueDay = book.accounts.dueDay;
   int? salary, payday;
   final _wrong = <String>{};
-  bool _marks = false, saving = false;
+  bool _marks = false, saving = false, _failed = false;
 
   bool get _halfSalary => (salary ?? 0) > 0 && payday == null;
 
@@ -39,29 +39,37 @@ class _AccountsFormState extends ConsumerState<AccountsForm> {
     wrong ? _wrong.add(what) : _wrong.remove(what);
   });
 
+  /// Pressed again after a failure, it is still the same salary.
+  final _salaryId = newId();
+
   Future<void> _save() async {
     if (saving) return;
     if (_wrong.isNotEmpty || _halfSalary) return setState(() => _marks = true);
     saving = true;
     final store = ref.read(moneyStore);
-    await store.saveAccounts(
-      book.accounts.corrected(book.entries, today, available: available, owed: owed).withCard(limit: limit, dueDay: dueDay),
-    );
-    if ((salary ?? 0) > 0) {
-      // One that came earlier this month is in the balance already.
-      await store.saveRepeat(
-        Repeat(
-          id: newId(),
-          title: 'Salary',
-          category: salaryCategory,
-          kind: Kind.income,
-          amount: salary!,
-          dayOfMonth: payday!,
-          month: monthOf(today),
-          since: today.add(1),
-        ),
+    final done = await stored(() async {
+      await store.saveAccounts(
+        book.accounts.corrected(book.entries, today, available: available, owed: owed).withCard(limit: limit, dueDay: dueDay),
       );
-    }
+      if ((salary ?? 0) > 0) {
+        // One that came earlier this month is in the balance already.
+        await store.saveRepeat(
+          Repeat(
+            id: _salaryId,
+            title: 'Salary',
+            category: salaryCategory,
+            kind: Kind.income,
+            amount: salary!,
+            dayOfMonth: payday!,
+            month: monthOf(today),
+            since: today.add(1),
+          ),
+        );
+      }
+    });
+    saving = false;
+    if (!mounted) return;
+    if (!done) return setState(() => _failed = true);
     if (dueDay != null && mounted) await askForReminders(context, ref);
     if (mounted) Navigator.pop(context);
   }
@@ -81,6 +89,7 @@ class _AccountsFormState extends ConsumerState<AccountsForm> {
     );
     return Panel(
       title: 'Bank and card',
+      problem: _failed ? notStored : null,
       action: 'Save',
       onAction: _save,
       children: [

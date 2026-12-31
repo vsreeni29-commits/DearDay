@@ -2,9 +2,9 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `8566470`
+**Inspected source revision:** `8335513` and the commit after it
 **Latest owner request (31 Dec 2026):** accepted Step 3 with one correction: accidental touches of the hand must not move the cursor while the text pen writes. Then go on to Step 4, Expense. Their answers are in `docs/DECISIONS.md` sections 4e and 4f.
-**Last completed action:** Step 3 is built and its demo was shown on 30 Dec 2026: tablet pictures held both ways, the private preview, the test APK and a checklist. The version to test is the test APK and Windows app from the full run of `8566470`. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
+**Last completed action:** the correction to Step 3 passed every check on GitHub (`4b85939`). Step 4 is built: storage, the Money page, its forms, what repeats, the card bill and speech. Being done now: its emulator checks, then the demo. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
 ## Where each step stands
 
@@ -13,8 +13,8 @@
 | 0 Design samples and preview | Yes | Automated, with a simulated pen | Yes | **Yes, 29 Dec 2026** |
 | 1 Activity Tracker | Yes | Automated, all pass | Yes | **Yes, 30 Dec 2026** |
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
-| 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction that is being made |
-| 4 Expense | No | No | No | No |
+| 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
+| 4 Expense | Yes | Here all pass, on GitHub not finished | No | No |
 | 5 to 7 | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -37,7 +37,7 @@ Flutter 3.50.4 stable (Dart 3.14.4) is needed and is not part of the repository.
 |---|---|
 | Get packages | `flutter pub get --enforce-lockfile` |
 | Check the code | `flutter analyze` |
-| All tests | `flutter test`, about 3 minutes. Not more than 3 test processes at once here, the compiler runs out of memory |
+| All tests | `flutter test`, about 5 minutes in two halves. Not more than 4 test processes at once here, the compiler runs out of memory |
 | Screenshots | `flutter test -j 2 --dart-define=SHOTS=<folder> tool/shots` |
 | Database code after a table change | `dart run build_runner build` |
 | Browser preview with samples | `tool/build_preview.sh <folder>` |
@@ -53,6 +53,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `08bfbd1`, the correction to Step 3 | `flutter analyze` and all 647 tests here. New: a hand that taps, rests, presses long or slides between the words, at three tablet sizes and up to 12 seconds after the pen, two quick taps, a pen right below the cursor, moving the page after writing, a space behind the last word | Pass. 13 of the new tests failed before the change |
 | Same | GitHub, full run: tests, Windows, APK, tablet emulator held both ways with a hand touching the page while the pen is with the keyboard | The app did it right both ways: the next word went behind the first, and two quick taps moved to a lower line. The check itself called that wrong, because it did not expect the empty lines below. The check is corrected and runs again with the next push |
+| `4b85939`, the correction to Step 3 with the corrected check | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with a hand beside the pen | Pass |
+| `2500744`, the Money page | `flutter analyze` and all 1,057 tests here. New: 41 flows, every form at 10 screen sizes with normal and double text, contrast in the four skies, the update from database versions 1 to 4 | Pass. Tablet pictures held both ways looked at |
 | Rules of Step 4, first commit after `51dfc1c` | `flutter analyze` and all 927 tests here. New: rupees written and read, balances and months against 20,000 random entries, repeats, the card bill and its reminder, search, about 160 sentences and 20,000 put together at random that must never be misread | Pass |
 | `690b8ad` | `flutter analyze` and all 625 tests here. New for Step 3: ink, paper, time and undo rules, 400 random rounds with the eraser, the update from database versions 1 to 3, the pictures of the parchment without holes and with enough contrast at every size, writing by keyboard and pen, ink with pressure, the wrist before, during and after the pen, the eraser, undo of everything, saving that fails, leaving twice, turning the tablet, every Reflections page at 10 screen sizes with normal and double text | Pass. Tablet pictures held both ways looked at |
 | `8566470`, same app code with the pen fix below | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways. New: a reflection written on a lower line and drawn on, given a mood, the app stopped by force, everything found again and deleted. By pen on Android 16, by keyboard and finger on Android 10 | Pass |
@@ -97,6 +99,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 - Found and corrected after the owner's test of Step 3, two causes of a cursor that jumps to other lines: (1) from the first stroke until the writing ends, 10 seconds without the pen by default, Android gives the pen to the keyboard app only, while hands still reach the app, so the app thought the pen was gone (`HandsOff`, `PenFirst.near`). (2) After a pause of 0.9 seconds the page removed the space behind the last word, and the cursor behind it landed on the next line (`fillPage`).
 - Found and corrected in Step 3: pressing a button twice before its page had closed also closed what lay under it and left an empty screen, on the writing page and on Step 2's form for unfinished tasks. Any new button that saves and then closes needs the same guard.
 - Found and corrected in Step 3: the side menu did not fit above the open keyboard on the tablet once it had three entries. It scrolls now.
+- Found and corrected in Step 4: closing the page while listening left the microphone on until the next sound, because an `async*` stream stops only at its next event (`DeviceSpeech.listen`). And a search field inside a lazy list lost its words when it was scrolled away (`_block` in `money_home.dart`).
+- Android's own source and its shell commands for speech could not be read from here. The emulator check uses a pretend recogniser (`tool/pen_keyboard/PretendEar.java`). Whether the owner's tablet has speech that works without internet is only known after trying it there.
 - The cloud session cannot download the ready-made SQLite engine (403) and has no Android emulator. Tests there use the system SQLite. The real APK and Windows app are built and tried out by GitHub Actions.
 - The cloud session's network does not allow the address GitHub serves finished files from, so the pictures taken on the emulators have not been looked at. The written results in the logs have.
 - By its published source, Android 10 saves which apps are used about every 20 minutes and at a normal shutdown. In one emulator run the power was cut before the first save after installing, and it held a reminder back. After a normal restart it did not. Android 16 never did. Opening the app should release the reminder, which was not tried.
@@ -111,7 +115,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Read the GitHub result of the correction to Step 3 (section 4e) and give the owner its test APK. Then build Step 4 by `docs/superpowers/plans/2026-12-31-step-4-expense.md`, task by task, with rule tests first, up to its demo. Do not start Step 5 before the owner accepts Step 4.**
+**Read the GitHub result of Step 4's emulator checks and correct what they find. Then update the private preview, and show the demo of Step 4: tablet pictures held both ways, the preview, the test APK (it also holds the correction to Step 3) and a checklist. Ask for acceptance and stop. Do not start Step 5 before the owner accepts Step 4.**
 
 ## Text to paste into a new session
 

@@ -312,8 +312,11 @@ Future<void> openSheet(BuildContext context, Widget page) => isWide(context)
 
 /// The frame for everything opened with [openPanel].
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.title, required this.children, this.action, this.onAction, this.trailing});
+  const Panel({super.key, required this.title, required this.children, this.action, this.onAction, this.trailing, this.problem});
   final String title;
+
+  /// Stands above the main button.
+  final String? problem;
   final List<Widget> children;
 
   /// The main button at the bottom. It is greyed out without [onAction].
@@ -359,6 +362,14 @@ class Panel extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
               ),
             ),
+            if (problem case final words?)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(side, 8, side, 0),
+                  child: Text(words, style: anek(18, weight: 650, color: Theme.of(context).colorScheme.error)),
+                ),
+              ),
             if (action != null)
               Padding(
                 padding: EdgeInsets.fromLTRB(side, 8, side, 16),
@@ -523,6 +534,20 @@ Future<T?> askChoice<T>(BuildContext context, {required String title, required S
         ),
       ),
     );
+
+/// What a form says when its change is not stored. It stays open, so nothing has to be entered again.
+const notStored = 'That could not be saved. Try again.';
+
+/// Does [work] and tells whether it is stored.
+Future<bool> stored(Future<void> Function() work) async {
+  try {
+    await work();
+    return true;
+  } catch (e) {
+    debugPrint('Not saved: $e');
+    return false;
+  }
+}
 
 /// A short message at the bottom. With [undo] it can be taken back while it shows.
 void say(BuildContext context, String message, {VoidCallback? undo}) => ScaffoldMessenger.of(context)

@@ -227,7 +227,7 @@ Future<void> _money(MoneyStore store, DateTime now) async {
     for (final (k, (day, title, category, rupees, at)) in things.indexed) {
       final on = month.add(day - 1);
       if (on > today || (on == today && at > minute)) continue;
-      final byCard = k * 7 % 10 < 6 - i, amount = (rupees + (k * 13 + i * 29) % 7 * 10) * 100;
+      final byCard = k * 7 % 10 < 8 - i, amount = (rupees + (k * 13 + i * 29) % 7 * 10) * 100;
       await store.save(
         Entry(
           id: newId(),
