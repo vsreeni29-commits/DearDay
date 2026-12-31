@@ -14,14 +14,15 @@ import '../store.dart';
 import 'money_form.dart';
 
 /// Listens to a sentence or takes a written one, then shows what was understood. Nothing is saved before that was checked.
-Future<void> speak(BuildContext context, WidgetRef ref) async {
+Future<void> speak(BuildContext context) async {
+  final ref = ProviderScope.containerOf(context, listen: false), root = lasting(context);
   for (;;) {
-    if (!context.mounted) return;
-    final sentence = await openPanel<String>(context, const SayPanel());
-    if (sentence == null || !context.mounted) return;
+    if (!root.mounted) return;
+    final sentence = await openPanel<String>(root, const SayPanel());
+    if (sentence == null || !root.mounted) return;
     final book = ref.read(bookProvider).value ?? const Book();
     final draft = understand(sentence, now: ref.read(nowSource)(), categories: book.categories, known: book.known);
-    if (await openPanel<bool>(context, MoneyForm.check(draft, sentence)) != true) return;
+    if (await openPanel<bool>(root, MoneyForm.check(draft, sentence)) != true) return;
   }
 }
 

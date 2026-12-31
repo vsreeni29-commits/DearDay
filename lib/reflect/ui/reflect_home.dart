@@ -21,8 +21,8 @@ const _notYet = 'You can write about this day once it has begun.';
 
 /// Asks for the time and opens an empty page.
 Future<void> _write(BuildContext context, Day day) async {
-  final span = await pickSpan(context, day);
-  if (span != null && context.mounted) await openReflection(context, Reflection(id: newId(), day: day, span: span));
+  final root = lasting(context), span = await pickSpan(context, day);
+  if (span != null && root.mounted) await openReflection(root, Reflection(id: newId(), day: day, span: span));
 }
 
 class _WriteButton extends ConsumerWidget {

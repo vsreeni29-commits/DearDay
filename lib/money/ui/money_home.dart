@@ -22,8 +22,8 @@ Titles _titles(WidgetRef ref) {
 }
 
 Future<void> _pickMonth(BuildContext context, WidgetRef ref) async {
-  final d = await pickDay(context, ref.read(shownMonth));
-  if (d != null) ref.read(monthProvider.notifier).show(d);
+  final month = ref.read(monthProvider.notifier), d = await pickDay(context, ref.read(shownMonth));
+  if (d != null) month.show(d);
 }
 
 /// Speaking where the device can do it by itself, writing a line everywhere else.
@@ -44,7 +44,7 @@ class _Buttons extends ConsumerWidget {
           key: const ValueKey('speak'),
           label: speaks ? 'Speak' : 'Write',
           icon: speaks ? Icons.mic_rounded : Icons.edit_rounded,
-          onTap: () => speak(context, ref),
+          onTap: () => speak(context),
           fill: onSky ? sky.gold : sky.action,
           ink: onSky ? sky.goldInk : sky.actionInk,
         ),

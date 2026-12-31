@@ -107,7 +107,7 @@ Future<bool> rearrange(
   DayPlan day,
   Change? Function({Set<String> move, Set<String> keep}) work,
 ) async {
-  final save = ref.read(planner).save, change = await askActivities(context, day, work);
+  final save = ref.read(planner).save, change = await askActivities(lasting(context), day, work);
   if (change == null) return false;
   await save(change);
   return true;

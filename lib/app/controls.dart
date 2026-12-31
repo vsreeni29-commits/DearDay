@@ -274,6 +274,10 @@ class _TickPainter extends CustomPainter {
 }
 
 /// Opens [page] over the whole phone, or as a window in the middle of a wide screen.
+/// Where to go on after a question. The page behind it is built anew when the tablet is turned or the keyboard opens,
+/// and what was pressed is gone then. With its own context the answer would be lost.
+BuildContext lasting(BuildContext context) => Navigator.of(context).context;
+
 Future<T?> openPanel<T>(BuildContext context, Widget page) => isWide(context)
     ? showDialog<T>(
         context: context,

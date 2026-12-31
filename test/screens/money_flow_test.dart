@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'harness.dart';
+import 'keyboard_test.dart' show raiseKeyboard;
 import 'money_checks.dart';
 
 void main() {
@@ -495,6 +496,27 @@ void main() {
       expect(find.byKey(const ValueKey('entry-a')), findsOneWidget);
     });
   });
+
+  for (final (name, size) in [
+    ('sideways', squareTablet),
+    ('upright', squareTablet.flipped),
+    ('zoomed', squareTabletZoomed),
+    ('phone', phone),
+  ]) {
+    testWidgets('a sentence written with the keyboard open is not lost, $name', (tester) async {
+      final app = await open(tester, size: size);
+      await app.tap('speak');
+      await app.tap('sentence');
+      await raiseKeyboard(tester, 480);
+      await app.type('sentence', '250 for lunch by debit card');
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await app.settle();
+      await app.tapText('Check it');
+      expect(fieldText('amount'), '250');
+      await app.tapText('Save');
+      expect(await entries(app), hasLength(1));
+    });
+  }
 
   testWidgets('when saving fails, the form stays open, says so, and works again', (tester) async {
     final app = await open(tester, begun: false);

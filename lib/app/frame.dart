@@ -17,8 +17,8 @@ Titles dayTitles(WidgetRef ref) {
 }
 
 Future<void> _pickDate(BuildContext context, WidgetRef ref) async {
-  final d = await pickDay(context, ref.read(shownDay));
-  if (d != null) ref.read(placeProvider.notifier).goTo(d);
+  final place = ref.read(placeProvider.notifier), d = await pickDay(context, ref.read(shownDay));
+  if (d != null) place.goTo(d);
 }
 
 class TodayButton extends ConsumerWidget {

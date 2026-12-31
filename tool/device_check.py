@@ -780,6 +780,8 @@ def speak_money():
     """The real way from the microphone button to the entry. Only what is heard is pretended."""
     use_test_keyboard()
     shell('pm grant com.dearday.penkeyboard android.permission.RECORD_AUDIO')
+    # Refused twice before, so Android would not ask any more.
+    shell(f'pm clear-permission-flags {APP} android.permission.RECORD_AUDIO user-set user-fixed')
     print('    this Android understands speech by itself:', can_hear())
     open_money()
     if not find('^Speak$', wait=5):
@@ -829,7 +831,10 @@ def money_turned():
     shell('settings put system user_rotation 1')
     time.sleep(4)
     print('    screen', size())
-    write_money('1,250 for shoes yesterday by debit card', '₹48,500')
+    write_money('1,250 for shoes by debit card', '₹48,500')
+    # What was spent before the balance was told is in it already.
+    write_money('300 for medicine yesterday by debit card', '^Medicine\n')
+    expect('₹48,500')
 
 
 def salary_comes_once():
