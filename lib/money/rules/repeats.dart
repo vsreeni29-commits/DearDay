@@ -22,6 +22,7 @@ class Repeat {
     required this.month,
     required this.since,
     this.until,
+    this.last,
     this.varies = false,
   });
 
@@ -44,6 +45,9 @@ class Repeat {
   /// The last day it can come.
   final Day? until;
 
+  /// How much comes on that last day, when it is another amount. A loan in Goals sets it, and [until] with it.
+  final int? last;
+
   /// Waits for the owner to say how much it was.
   final bool varies;
 }
@@ -63,7 +67,7 @@ class Due {
     day: on ?? day,
     minute: minute,
     kind: repeat.kind,
-    amount: amount ?? repeat.amount,
+    amount: amount ?? (day == repeat.until ? repeat.last : null) ?? repeat.amount,
     side: repeat.side,
     category: repeat.category,
     title: repeat.title,

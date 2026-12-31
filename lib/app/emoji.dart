@@ -11,7 +11,7 @@ const defaultEmoji = '⭐';
 
 typedef EmojiEntry = ({String emoji, String words});
 
-/// Everyday activities, including ones the general list does not know.
+/// Everyday activities and wishes, including ones the general list does not know.
 const _everyday = {
   'yoga': '🧘', 'meditation': '🧘', 'meditate': '🧘', 'walk': '🚶', 'run': '🏃', 'jog': '🏃', 'gym': '🏋️', 'workout': '🏋️', //
   'exercise': '🏋️', 'stretch': '🤸', 'swim': '🏊', 'cycle': '🚴', 'cycling': '🚴', 'badminton': '🏸', 'cricket': '🏏', 'football': '⚽',
@@ -31,6 +31,17 @@ const _everyday = {
   'puja': '🪔', 'pooja': '🪔', 'music': '🎵', 'guitar': '🎸', 'movie': '🎬', 'tv': '📺', 'game': '🎮', 'games': '🎮', 'family': '👪',
   'friends': '🥳', 'party': '🥳', 'birthday': '🎂', 'travel': '🚆', 'commute': '🚌', 'drive': '🚗', 'flight': '✈️', 'garden': '🪴',
   'plants': '🪴', 'dog': '🐕', 'cat': '🐈', 'baby': '👶', 'kids': '🧒', 'school': '🏫', 'paint': '🎨', 'draw': '🎨', 'dance': '💃',
+  'car': '🚗',
+  'bike': '🏍️',
+  'scooter': '🛵',
+  'bicycle': '🚲',
+  'house': '🏡',
+  'flat': '🏢',
+  'wedding': '💍',
+  'trip': '🏔️',
+  'holiday': '🏖️', //
+  'vacation': '🏖️', 'laptop': '💻', 'mobile': '📱', 'camera': '📷', 'gold': '🪙', 'education': '🎓', 'college': '🎓', 'emergency': '☔',
+  'sofa': '🛋️', 'furniture': '🛋️', 'loan': '🏦', 'emi': '🏦', 'gift': '🎁',
 };
 
 class EmojiIndex {
@@ -178,8 +189,22 @@ class EmojiTile extends StatelessWidget {
 
 /// Emoji, name and colour, for everything that has them.
 class NameFields extends ConsumerStatefulWidget {
-  const NameFields({super.key, required this.name, required this.emoji, required this.colour, required this.hint, required this.onChanged});
-  final String name, emoji, hint;
+  const NameFields({
+    super.key,
+    required this.name,
+    required this.emoji,
+    required this.colour,
+    required this.hint,
+    required this.onChanged,
+    this.usual = defaultEmoji,
+    this.autofocus,
+  });
+
+  /// [usual] is the emoji for a name that suits none.
+  final String name, emoji, hint, usual;
+
+  /// Whether to write at once. Without it, when there is no name yet.
+  final bool? autofocus;
   final int colour;
   final void Function(String name, String emoji, int colour) onChanged;
 
@@ -230,14 +255,14 @@ class _NameFieldsState extends ConsumerState<NameFields> {
                 stylusHandwritingEnabled: false, // PenWriting does this
                 key: const ValueKey('name'),
                 controller: _name,
-                autofocus: widget.name.isEmpty,
+                autofocus: widget.autofocus ?? widget.name.isEmpty,
                 textCapitalization: TextCapitalization.sentences,
                 maxLength: 60,
                 buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
                 style: anek(21, weight: 650, color: s.ink),
                 decoration: InputDecoration(hintText: widget.hint),
                 onChanged: (t) {
-                  final best = _ownEmoji ? null : (ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? defaultEmoji);
+                  final best = _ownEmoji ? null : (ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? widget.usual);
                   _set(name: t, emoji: best);
                 },
               ),

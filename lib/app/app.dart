@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../activity/rules/reminders.dart';
+import '../goals/rules/link.dart';
+import '../goals/state.dart';
 import '../money/rules/repeats.dart';
 import '../money/state.dart';
 import '../theme/sky.dart';
@@ -21,18 +23,21 @@ final reminderSync = Provider<void>((ref) {
   final first = ref.watch(todayProvider).add(-1), last = first.add(reminderDays);
   void sync() {
     final schedule = ref.read(scheduleProvider((first, last))).value, book = ref.read(bookProvider);
-    if (schedule == null || (book.isLoading && !book.hasValue)) return;
+    final goals = ref.read(goalBookProvider);
+    if (schedule == null || (book.isLoading && !book.hasValue) || (goals.isLoading && !goals.hasValue)) return;
     final now = ref.read(nowSource)(), money = book.value;
     device
         .sync([
           ...planReminders(schedule.between(first, last), now, windowEnd: last.add(1).date),
           if (money != null) ?billReminder(money.accounts, money.entries, now),
+          if (ref.read(goalPlanProvider) case final plan? when goals.value?.reminds ?? false) ?goalReminder(plan, now),
         ])
         .catchError((Object e) => debugPrint('Reminders could not be updated: $e'));
   }
 
   ref.listen(scheduleProvider((first, last)), (_, _) => sync());
   ref.listen(bookProvider, (_, _) => sync());
+  ref.listen(goalBookProvider, (_, _) => sync());
   sync();
 });
 
@@ -83,6 +88,7 @@ class _Dressed extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(reminderSync);
     ref.watch(moneyKeeper);
+    ref.watch(goalKeeper);
     final part = isWide(context) ? ref.watch(currentPart) : ref.watch(shownPart);
     if (!ref.watch(settingsProvider).hasValue) return ColoredBox(color: Sky.of(part).sky);
     return MediaQuery(

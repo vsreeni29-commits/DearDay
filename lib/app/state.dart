@@ -61,7 +61,8 @@ enum Module {
   activity('Activity', Icons.calendar_today_rounded),
   time('Time', Icons.hourglass_top_rounded),
   reflect('Reflect', Icons.auto_stories_rounded),
-  money('Money', Icons.account_balance_wallet_rounded);
+  money('Money', Icons.account_balance_wallet_rounded),
+  goals('Goals', Icons.flag_rounded);
 
   const Module(this.label, this.icon);
   final String label;

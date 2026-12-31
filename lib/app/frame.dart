@@ -166,8 +166,8 @@ class PhoneHeader extends ConsumerWidget {
   }
 }
 
-/// Where the longest weekday ends, for a sky behind it.
-double wordsEnd(BuildContext context) => 22 + MediaQuery.textScalerOf(context).scale(290);
+/// Where the title ends, for a sky behind it. Without [longest] that is the longest weekday.
+double wordsEnd(BuildContext context, {double longest = 290}) => 22 + MediaQuery.textScalerOf(context).scale(longest);
 
 /// The page's name and its buttons at the top of a wide screen.
 class WideHeader extends ConsumerWidget {

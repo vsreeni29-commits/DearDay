@@ -22,7 +22,12 @@ class Category {
 }
 
 /// Used by the app itself.
-const cashCategory = 'cash', billCategory = 'bill', otherCategory = 'other', salaryCategory = 'salary';
+const cashCategory = 'cash',
+    billCategory = 'bill',
+    otherCategory = 'other',
+    salaryCategory = 'salary',
+    loanCategory = 'loans',
+    goalCategory = 'goals';
 
 const standardCategories = [
   Category(
@@ -98,7 +103,7 @@ const standardCategories = [
     words:
         'education, school, college, tuition, course, exam, tuition fees, stationery, notebook, pen, school fees, college fees, textbook',
   ),
-  Category('loans', '🏦', 'EMI and loans', words: 'emi, loan, home loan, car loan, personal loan, loan interest'),
+  Category(loanCategory, '🏦', 'EMI and loans', words: 'emi, loan, home loan, car loan, personal loan, loan interest'),
   Category(cashCategory, '💵', 'Cash'),
   Category(billCategory, '💳', 'Card bill'),
   Category(salaryCategory, '💼', 'Salary', words: 'salary, wages, bonus, stipend, pay', income: true),
@@ -115,13 +120,15 @@ const standardCategories = [
   Category('interest', '🪙', 'Interest', words: 'interest, dividend', income: true),
   Category('gift', '🎁', 'Gift', words: 'gift', income: true),
   Category(otherCategory, '📦', 'Other'),
+  Category(goalCategory, '🎯', 'Goals'),
 ];
 
 /// Whether [c] is offered for entries of this [kind].
 bool fits(Category c, Kind kind) => switch (kind) {
   Kind.bill => c.id == billCategory,
+  Kind.saved || Kind.taken => c.id == goalCategory,
   Kind.income => c.income || c.id == otherCategory,
-  _ => !c.income && c.id != billCategory,
+  _ => !c.income && c.id != billCategory && c.id != goalCategory,
 };
 
 List<String> _split(String text) => [

@@ -40,6 +40,9 @@ class Forecast {
 /// other goals gave theirs. Below zero, it needs less and leaves the rest to others.
 typedef Ask = ({Goal goal, int month, int amount, int free});
 
+/// What happens when [goal] is reached: [amount] a month is free, and goes [to] the next one.
+typedef Handover = ({int month, Goal goal, int amount, Goal? to});
+
 /// One goal while the months go by.
 class _Run {
   _Run(this.s) : amount = s.amount, inside = s.inside, day = s.reached;
@@ -178,9 +181,44 @@ class GoalPlan {
     return asks;
   }
 
+  /// Every goal that is still to be reached, the earliest first, and what goes on from it. The highest open goal passes on all
+  /// that got free before, the others only their own amount.
+  List<Handover> handovers(Forecast forecast) {
+    int? reached(Standing s) => s.reached == null ? forecast.of(s.goal.id).reached : null;
+    final done = [
+      for (final s in all)
+        if (reached(s) != null) s,
+    ]..sort((a, b) => reached(a)! == reached(b)! ? all.indexOf(a) - all.indexOf(b) : reached(a)! - reached(b)!);
+    return [
+      for (final s in done)
+        (
+          month: reached(s)!,
+          goal: s.goal,
+          amount: [
+            for (final x in all)
+              if (x == s ||
+                  s == all.firstWhere((x) => x.reached == null && (reached(x) ?? reached(s)!) >= reached(s)!) &&
+                      (x.reached != null || reached(x) != null && reached(x)! < reached(s)!))
+                x.goal.each,
+          ].fold(0, (a, b) => a + b),
+          to: all.where((x) => x.goal.id == forecast.of(s.goal.id).next).firstOrNull?.goal,
+        ),
+    ];
+  }
+
+  /// The same with [goal] in its place, or at the end of the list when it is new.
+  GoalPlan having(Standing goal) {
+    final known = all.any((s) => s.goal.id == goal.goal.id);
+    return GoalPlan(
+      [for (final s in all) s.goal.id == goal.goal.id ? goal : s, if (!known) goal],
+      today: today,
+      askDay: askDay,
+      promised: promised,
+    );
+  }
+
   /// The same with other numbers for one goal, to try something out.
-  GoalPlan trying(Goal goal) =>
-      GoalPlan([for (final s in all) s.goal.id == goal.id ? s.as(goal) : s], today: today, askDay: askDay, promised: promised);
+  GoalPlan trying(Goal goal) => having(all.firstWhere((s) => s.goal.id == goal.id).as(goal));
 
   /// The smallest amount in whole rupees that has to be saved each month for [goal] to be reached [by] a month. Null when it is too
   /// close. With [share], what gets free on the way counts.

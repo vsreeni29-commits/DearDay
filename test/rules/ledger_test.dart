@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dear_day/core/day_time.dart';
+import 'package:dear_day/money/rules/categories.dart';
 import 'package:dear_day/money/rules/ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -125,7 +126,7 @@ void main() {
     test('income and money back come in, purchases and card bills go out', () {
       expect(
         {for (final k in Kind.values) k: k.way},
-        {Kind.spent: Way.out, Kind.bill: Way.out, Kind.income: Way.into, Kind.refund: Way.into},
+        {Kind.spent: Way.out, Kind.bill: Way.out, Kind.income: Way.into, Kind.refund: Way.into, Kind.saved: null, Kind.taken: null},
       );
     });
     test('money that came back is money in, and does not hide what was bought', () {
@@ -195,7 +196,7 @@ void main() {
     var bank = accounts.bank!, owed = accounts.owed!;
     var debit = 0, credit = 0, all = 0;
     for (var i = 0; i < 20000; i++) {
-      final day = jan.add(random.nextInt(900) - 100), kind = Kind.values[random.nextInt(4)], card = random.nextBool();
+      final day = jan.add(random.nextInt(900) - 100), kind = Kind.values[random.nextInt(Kind.values.length)], card = random.nextBool();
       final amount = random.nextInt(500000) + 1;
       entries.add(Entry(id: '$i', day: day, kind: kind, amount: amount, side: card ? Side.card : Side.debit, category: 'food', title: ''));
       if (day > today) continue;
@@ -223,6 +224,10 @@ void main() {
           if (counts) bank -= amount;
           if (counts) owed -= amount;
           debit += amount;
+        case Kind.saved:
+          if (counts) bank -= amount;
+        case Kind.taken:
+          if (counts) bank += amount;
       }
     }
     final b = balancesOn(accounts, entries, today), months = useByMonth(entries, today).values;
@@ -248,5 +253,43 @@ void main() {
     expect((atBank, onCard), (b.available, b.credit));
     int sum(int Function(Use) of) => months.fold(0, (a, u) => a + of(u));
     expect((sum((u) => u.debit), sum((u) => u.credit), sum((u) => u.all)), (debit, credit, all));
+  });
+
+  group('Money for a goal that is kept elsewhere', () {
+    Entry e(String id, Kind kind, int rupees) =>
+        Entry(id: id, day: Day.ymd(2027, 1, 2), kind: kind, amount: rupees * 100, side: Side.card, category: goalCategory, goal: 'car');
+    final all = [e('back', Kind.taken, 2000), e('put', Kind.saved, 12500)], today = Day.ymd(2027, 1, 3);
+    final accounts = Accounts(from: Day.ymd(2027, 1, 1), bank: 5000000, owed: 100000, limit: 1000000);
+
+    test('leaves the bank and comes back to it, never the card', () {
+      final b = balancesOn(accounts, all, today);
+      expect((b.available, b.owed), (5000000 - 1250000 + 200000, 100000));
+      final steps = closingsOf(accounts, all, today);
+      expect(steps['put'], (bank: (before: 5000000, after: 3750000), card: null));
+      expect(steps['back'], (bank: (before: 3750000, after: 3950000), card: null));
+    });
+    test('is neither money in nor money out, and in no part of the chart', () {
+      final use = Use.of(all);
+      expect((use.moneyIn, use.moneyOut, use.debit, use.credit, use.all), (0, 0, 0, 0, 0));
+      expect((Kind.saved.way, Kind.taken.way), (null, null));
+    });
+    test('has a category of its own that no other entry is offered', () {
+      final own = standardCategories.firstWhere((c) => c.id == goalCategory);
+      expect(
+        [
+          for (final k in Kind.values)
+            if (fits(own, k)) k,
+        ],
+        [Kind.saved, Kind.taken],
+      );
+      expect(
+        [
+          for (final c in standardCategories)
+            if (fits(c, Kind.saved)) c.id,
+        ],
+        [goalCategory],
+      );
+      expect(categoryFor('money for my goals', Kind.spent, standardCategories), isNot(goalCategory));
+    });
   });
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show DelayedMultiDragGestureRecognizer, MultiDragGestureRecognizer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,13 +96,7 @@ class _TasksPaneState extends ConsumerState<TasksPane> {
           sliver: SliverReorderableList(
             itemCount: open.length,
             itemBuilder: (context, i) => _TaskRow(key: ValueKey(open[i].id), task: open[i], plan: plan, index: i),
-            proxyDecorator: (child, _, _) => Material(
-              color: sky.ground,
-              elevation: 8,
-              shadowColor: sky.deep,
-              borderRadius: BorderRadius.circular(24),
-              child: SkyScope(sky: sky, child: child),
-            ),
+            proxyDecorator: (child, _, _) => LiftedRow(sky: sky, child: child),
             onReorderItem: (from, to) {
               final ids = [for (final t in open) t.id], id = ids.removeAt(from);
               setState(() => _dragged = [...ids]..insert(to, id));
@@ -192,22 +185,9 @@ class _TaskRow extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(2, 9, 12, 9),
             child: Row(
               children: [
-                if (index != null)
-                  ReorderableDragStartListener(
-                    index: index!,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.grab,
-                      child: SizedBox.square(
-                        key: ValueKey('drag-${t.id}'),
-                        dimension: 48,
-                        child: Icon(Icons.drag_indicator_rounded, color: soft, size: 26, semanticLabel: 'Drag to change the order'),
-                      ),
-                    ),
-                  )
-                else
-                  const SizedBox(width: 12),
+                if (index != null) DragHandle(key: ValueKey('drag-${t.id}'), index: index!, colour: soft) else const SizedBox(width: 12),
                 Expanded(
-                  child: index == null ? words : _LongPressToDrag(index: index!, child: words),
+                  child: index == null ? words : LongPressToDrag(index: index!, child: words),
                 ),
                 const SizedBox(width: 6),
                 TickButton(
@@ -226,11 +206,4 @@ class _TaskRow extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// Lifts a row of the list after [longPress].
-class _LongPressToDrag extends ReorderableDragStartListener {
-  const _LongPressToDrag({required super.index, required super.child});
-  @override
-  MultiDragGestureRecognizer createRecognizer() => DelayedMultiDragGestureRecognizer(debugOwner: this, delay: longPress);
 }

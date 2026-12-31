@@ -68,6 +68,25 @@ Entry spent(
 String textOf(String key) => (find.byKey(ValueKey(key)).evaluate().single.widget as Text).data!;
 String fieldText(String key) => (find.byKey(ValueKey(key)).evaluate().single.widget as TextField).controller!.text;
 
+/// Checks everything that scrolls within [of] from its top to its end.
+Future<void> through(App app, Finder of, {int pages = 30}) async {
+  final lists = find.descendant(
+    of: of,
+    matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down && w.restorationId != 'editable'),
+  );
+  await check(app.tester);
+  for (var n = 0; n < lists.evaluate().length; n++) {
+    final at = app.tester.state<ScrollableState>(lists.at(n)).position;
+    for (var i = 0; i < pages && at.pixels < at.maxScrollExtent - 1; i++) {
+      at.jumpTo((at.pixels + at.viewportDimension * .8).clamp(0, at.maxScrollExtent));
+      await app.settle();
+      await check(app.tester);
+    }
+    at.jumpTo(0);
+    await app.settle();
+  }
+}
+
 void moneyLayoutTests(Map<String, Size> sizes) {
   for (final MapEntry(key: name, value: size) in sizes.entries) {
     for (final scale in [1.0, 2.0]) {
@@ -75,27 +94,6 @@ void moneyLayoutTests(Map<String, Size> sizes) {
         final app = await startApp(tester, size: size, textScale: scale, samples: samples, speech: speech, now: tuesday(19, 30));
         await openMoney(app);
         return app;
-      }
-
-      /// Checks everything that scrolls within [of] from its top to its end.
-      Future<void> through(App app, Finder of, {int pages = 30}) async {
-        final lists = find.descendant(
-          of: of,
-          matching: find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down && w.restorationId != 'editable',
-          ),
-        );
-        await check(app.tester);
-        for (var n = 0; n < lists.evaluate().length; n++) {
-          final at = app.tester.state<ScrollableState>(lists.at(n)).position;
-          for (var i = 0; i < pages && at.pixels < at.maxScrollExtent - 1; i++) {
-            at.jumpTo((at.pixels + at.viewportDimension * .8).clamp(0, at.maxScrollExtent));
-            await app.settle();
-            await check(app.tester);
-          }
-          at.jumpTo(0);
-          await app.settle();
-        }
       }
 
       testWidgets('$name, text x$scale: the month, searching and an earlier month', (tester) async {

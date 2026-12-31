@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
 import '../../core/day_time.dart';
+import '../../goals/state.dart' show setAsideProvider;
 import '../../theme/sky.dart';
 import '../rules/ledger.dart';
 import '../rules/money.dart';
@@ -70,6 +71,7 @@ class BankBalance extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = SkyScope.of(context), available = ref.watch(balancesProvider).available;
     final month = ref.watch(shownMonth), use = ref.watch(usesProvider)[month] ?? const Use();
+    final aside = ref.watch(setAsideProvider);
     Widget line(String key, String label, int amount) => Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Wrap(
@@ -130,6 +132,17 @@ class BankBalance extends ConsumerWidget {
               ),
             ],
           ),
+          if (available != null && aside > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, right: 8),
+              child: Text(
+                aside > available
+                    ? 'Your goals should have ${rupees(aside)} of it. That is ${rupees(aside - available)} more than there is.'
+                    : '${rupees(aside)} of it is set aside for goals. Without that it is ${rupees(available - aside)}.',
+                key: const ValueKey('set-aside'),
+                style: anek(17, weight: 600, color: s.ink, height: 1.3),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Column(

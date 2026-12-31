@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../activity/ui/activity_home.dart';
 import '../core/day_time.dart';
+import '../goals/state.dart';
+import '../goals/ui/goals_home.dart';
 import '../money/state.dart';
 import '../money/ui/money_home.dart';
 import '../reflect/ui/reflect_home.dart';
 import '../theme/sky.dart';
 import '../time/ui/time_home.dart';
+import 'controls.dart';
 import 'settings_page.dart';
 import 'state.dart';
 
@@ -36,6 +39,7 @@ class Home extends ConsumerWidget {
                       Module.time => const TimeWide(),
                       Module.reflect => const ReflectWide(),
                       Module.money => const MoneyWide(),
+                      Module.goals => const GoalsWide(),
                     },
                   ),
                 ],
@@ -50,6 +54,7 @@ class Home extends ConsumerWidget {
                       Module.time => const TimePhone(),
                       Module.reflect => const ReflectPhone(),
                       Module.money => const MoneyPhone(),
+                      Module.goals => const GoalsPhone(),
                     },
                   ),
                   _PhoneTabs(sky: sky),
@@ -64,7 +69,38 @@ class Home extends ConsumerWidget {
 void _open(WidgetRef ref, Module module) {
   if (ref.read(moduleProvider) != module) return ref.read(moduleProvider.notifier).open(module);
   if (module == Module.money) return ref.read(monthProvider.notifier).show(null);
-  ref.read(placeProvider.notifier).today();
+  if (module != Module.goals) ref.read(placeProvider.notifier).today();
+}
+
+/// A small sun on the tab while something waits for an answer there.
+class _TabIcon extends ConsumerWidget {
+  const _TabIcon(this.module, {required this.sky, required this.size, required this.ink});
+  final Sky sky;
+  final Module module;
+  final double size;
+  final Color ink;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final icon = Icon(module.icon, size: size, color: ink);
+    if (module != Module.goals || ref.watch(moduleProvider) == module || ref.watch(asksProvider).isEmpty) return icon;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Semantics(label: 'Has a question for you', child: icon),
+        Positioned(
+          top: -4,
+          right: -9,
+          child: Container(
+            key: const ValueKey('goals-ask-sign'),
+            width: 11,
+            height: 11,
+            decoration: BoxDecoration(color: sky.gold, shape: BoxShape.circle),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The modules along the bottom of a phone.
@@ -99,11 +135,20 @@ class _PhoneTabs extends ConsumerWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(m.icon, size: 25, color: m == open ? sky.goldInk : Colors.white),
+                            _TabIcon(m, size: 25, ink: m == open ? sky.goldInk : Colors.white, sky: sky),
                             const SizedBox(height: 2),
-                            Text(
-                              m.label,
-                              style: anek(16, weight: m == open ? 700 : 550, color: m == open ? sky.goldInk : Colors.white),
+                            LayoutBuilder(
+                              builder: (context, box) => Text(
+                                m.label,
+                                softWrap: false,
+                                // With five names there is little room on a small phone.
+                                style: wholeWords(
+                                  context,
+                                  m.label,
+                                  anek(16, weight: m == open ? 700 : 550, color: m == open ? sky.goldInk : Colors.white),
+                                  box.maxWidth,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -127,8 +172,9 @@ class _Rail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    Widget tab(IconData icon, String label, {bool selected = false, required VoidCallback onTap}) {
+    Widget tab(IconData sign, String label, {Module? module, bool selected = false, required VoidCallback onTap}) {
       final ink = selected ? sky.goldInk : Colors.white;
+      final icon = module == null ? Icon(sign, color: ink, size: 26) : _TabIcon(module, size: 26, ink: ink, sky: sky);
       final text = FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
@@ -152,19 +198,12 @@ class _Rail extends ConsumerWidget {
               child: wide
                   ? Row(
                       children: [
-                        Icon(icon, color: ink, size: 26),
+                        icon,
                         const SizedBox(width: 14),
                         Flexible(child: text),
                       ],
                     )
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(icon, color: ink, size: 26),
-                        const SizedBox(height: 4),
-                        text,
-                      ],
-                    ),
+                  : Column(mainAxisAlignment: MainAxisAlignment.center, children: [icon, const SizedBox(height: 4), text]),
             ),
           ),
         ),
@@ -200,7 +239,7 @@ class _Rail extends ConsumerWidget {
                     ),
                   ),
                   for (final m in Module.values) ...[
-                    tab(m.icon, m.label, selected: m == open, onTap: () => _open(ref, m)),
+                    tab(m.icon, m.label, module: m, selected: m == open, onTap: () => _open(ref, m)),
                     const SizedBox(height: 6),
                   ],
                 ],

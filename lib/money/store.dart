@@ -42,7 +42,7 @@ class Book {
   /// The category each wording had last time.
   Map<String, String> get known => {
     for (final e in entries.reversed)
-      if (e.title.isNotEmpty && e.kind != Kind.bill) e.title.toLowerCase(): e.category,
+      if (e.title.isNotEmpty && e.kind != Kind.bill && !e.kind.forGoal) e.title.toLowerCase(): e.category,
   };
 }
 
@@ -115,6 +115,7 @@ class MoneyStore {
     category: r.category,
     title: r.title,
     repeat: r.repeat,
+    goal: r.goal,
   );
 
   static MoneyEntriesCompanion row(Entry e) => MoneyEntriesCompanion.insert(
@@ -127,6 +128,7 @@ class MoneyStore {
     category: e.category,
     title: e.title,
     repeat: Value(e.repeat),
+    goal: Value(e.goal),
   );
 
   /// Adds [e], or changes the one with its number.
@@ -153,6 +155,7 @@ class MoneyStore {
         month: r.month,
         since: Day(r.since),
         until: r.until == null ? null : Day(r.until!),
+        last: r.last,
         varies: r.varies,
       ),
   ];
@@ -171,6 +174,7 @@ class MoneyStore {
       month: r.month,
       since: r.since.number,
       until: Value(r.until?.number),
+      last: Value(r.last),
       varies: r.varies,
     );
     final found = await (db.update(db.moneyRepeats)..where((t) => t.id.equals(r.id))).write(row.copyWith(updatedAt: Value(DateTime.now())));

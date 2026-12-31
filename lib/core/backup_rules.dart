@@ -27,6 +27,9 @@ abstract interface class CheckedBackup {
 
   /// Entries about money.
   int get money;
+
+  /// Goals and loans.
+  int get goals;
 }
 
 abstract interface class Backups {

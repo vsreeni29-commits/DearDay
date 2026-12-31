@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show DelayedMultiDragGestureRecognizer, MultiDragGestureRecognizer;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -273,46 +274,55 @@ class _TickPainter extends CustomPainter {
   bool shouldRepaint(_TickPainter old) => old.t != t || old.w.done != w.done || old.w.fill != w.fill || old.w.ring != w.ring;
 }
 
-/// Opens [page] over the whole phone, or as a window in the middle of a wide screen.
 /// Where to go on after a question. The page behind it is built anew when the tablet is turned or the keyboard opens,
 /// and what was pressed is gone then. With its own context the answer would be lost.
 BuildContext lasting(BuildContext context) => Navigator.of(context).context;
 
-Future<T?> openPanel<T>(BuildContext context, Widget page) => isWide(context)
-    ? showDialog<T>(
-        context: context,
-        builder: (context) => Dialog(
-          clipBehavior: Clip.antiAlias,
-          // On a tablet held sideways the keyboard leaves little room.
-          insetPadding: EdgeInsets.symmetric(horizontal: 24, vertical: MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 24),
-          // It has to move with the keyboard. When it follows later, the field being typed in ends up behind the keyboard.
-          insetAnimationDuration: Duration.zero,
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580, maxHeight: 780), child: page),
-        ),
-      )
-    : Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => page));
+/// Puts the last message away. It would lie over the Save button of a form that opens right after it.
+void _quiet(BuildContext context) => ScaffoldMessenger.of(context).hideCurrentSnackBar();
+
+/// Opens [page] over the whole phone, or as a window in the middle of a wide screen.
+Future<T?> openPanel<T>(BuildContext context, Widget page) {
+  _quiet(context);
+  return isWide(context)
+      ? showDialog<T>(
+          context: context,
+          builder: (context) => Dialog(
+            clipBehavior: Clip.antiAlias,
+            // On a tablet held sideways the keyboard leaves little room.
+            insetPadding: EdgeInsets.symmetric(horizontal: 24, vertical: MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 24),
+            // It has to move with the keyboard. When it follows later, the field being typed in ends up behind the keyboard.
+            insetAnimationDuration: Duration.zero,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580, maxHeight: 780), child: page),
+          ),
+        )
+      : Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => page));
+}
 
 /// Shows details that fit in a small window, or on a sheet that slides up on a phone.
-Future<void> openSheet(BuildContext context, Widget page) => isWide(context)
-    ? showDialog(
-        context: context,
-        builder: (context) => Dialog(
-          clipBehavior: Clip.antiAlias,
-          insetPadding: EdgeInsets.symmetric(horizontal: 24, vertical: MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 24),
-          insetAnimationDuration: Duration.zero,
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: page),
-        ),
-      )
-    : showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        useSafeArea: true,
-        showDragHandle: true,
-        builder: (context) => Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-          child: page,
-        ),
-      );
+Future<void> openSheet(BuildContext context, Widget page) {
+  _quiet(context);
+  return isWide(context)
+      ? showDialog(
+          context: context,
+          builder: (context) => Dialog(
+            clipBehavior: Clip.antiAlias,
+            insetPadding: EdgeInsets.symmetric(horizontal: 24, vertical: MediaQuery.viewInsetsOf(context).bottom > 0 ? 8 : 24),
+            insetAnimationDuration: Duration.zero,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: page),
+          ),
+        )
+      : showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          builder: (context) => Padding(
+            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+            child: page,
+          ),
+        );
+}
 
 /// The frame for everything opened with [openPanel].
 class Panel extends StatelessWidget {
@@ -575,9 +585,14 @@ Future<int?> pickTime(BuildContext context, int minute, {String? help}) async {
   return t == null ? null : t.hour * 60 + t.minute;
 }
 
-Future<Day?> pickDay(BuildContext context, Day day, {Day? first}) async {
-  final from = (first ?? day.add(-3650)).date, to = day.add(3650).date;
-  final d = await showDatePicker(context: context, initialDate: day.date.isBefore(from) ? from : day.date, firstDate: from, lastDate: to);
+Future<Day?> pickDay(BuildContext context, Day day, {Day? first, Day? last}) async {
+  final from = first ?? day.add(-3650), to = last ?? day.add(3650);
+  final shown = day < from
+      ? from
+      : day > to
+      ? to
+      : day;
+  final d = await showDatePicker(context: context, initialDate: shown.date, firstDate: from.date, lastDate: to.date);
   return d == null ? null : Day.of(d);
 }
 
@@ -636,15 +651,16 @@ class PaneTitle extends StatelessWidget {
 
 /// Something the app offers. Nothing happens until a button is pressed.
 class Offer extends StatelessWidget {
-  const Offer({super.key, required this.text, required this.buttons});
+  const Offer({super.key, required this.text, required this.buttons, this.margin = const EdgeInsets.fromLTRB(14, 6, 14, 8)});
   final String text;
   final Map<String, VoidCallback> buttons;
+  final EdgeInsets margin;
 
   @override
   Widget build(BuildContext context) {
     final s = SkyScope.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+      margin: margin,
       padding: const EdgeInsets.fromLTRB(18, 6, 6, 6),
       decoration: BoxDecoration(color: s.gold, borderRadius: BorderRadius.circular(24)),
       // The buttons move below the words when there is no room beside them.
@@ -692,4 +708,46 @@ Future<void> askForReminders(BuildContext context, WidgetRef ref) async {
   if (context.mounted) {
     say(context, 'Saved, but this device blocks reminders from Dear Day. Allow notifications for Dear Day in the device settings.');
   }
+}
+
+/// Lifts a row of a list after [longPress].
+class LongPressToDrag extends ReorderableDragStartListener {
+  const LongPressToDrag({super.key, required super.index, required super.child});
+  @override
+  MultiDragGestureRecognizer createRecognizer() => DelayedMultiDragGestureRecognizer(debugOwner: this, delay: longPress);
+}
+
+/// Lifts a row of a list at once.
+class DragHandle extends StatelessWidget {
+  const DragHandle({super.key, required this.index, required this.colour});
+  final int index;
+  final Color colour;
+
+  @override
+  Widget build(BuildContext context) => ReorderableDragStartListener(
+    index: index,
+    child: MouseRegion(
+      cursor: SystemMouseCursors.grab,
+      child: SizedBox.square(
+        dimension: 48,
+        child: Icon(Icons.drag_indicator_rounded, color: colour, size: 26, semanticLabel: 'Drag to change the order'),
+      ),
+    ),
+  );
+}
+
+/// How a row looks while it is dragged.
+class LiftedRow extends StatelessWidget {
+  const LiftedRow({super.key, required this.sky, required this.child});
+  final Sky sky;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: sky.ground,
+    elevation: 8,
+    shadowColor: sky.deep,
+    borderRadius: BorderRadius.circular(24),
+    child: SkyScope(sky: sky, child: child),
+  );
 }

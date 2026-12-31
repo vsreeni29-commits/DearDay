@@ -24,7 +24,12 @@ enum Kind {
   spent('Spent'),
   income('Income'),
   refund('Money back'),
-  bill('Card bill paid');
+  bill('Card bill paid'),
+
+  /// Money that went to a goal which is kept elsewhere, such as a fixed deposit, and money that came back from it.
+  /// It still belongs to the owner, so it is neither money in nor money out.
+  saved('Saved for a goal'),
+  taken('Back from a goal');
 
   const Kind(this.label);
   final String label;
@@ -32,7 +37,13 @@ enum Kind {
   /// Whether the owner chooses between debit and credit. The others always belong to the bank.
   bool get hasSide => this == spent || this == refund;
 
-  Way get way => this == income || this == refund ? Way.into : Way.out;
+  bool get forGoal => this == saved || this == taken;
+
+  Way? get way => switch (this) {
+    income || refund => Way.into,
+    spent || bill => Way.out,
+    saved || taken => null,
+  };
 }
 
 /// One thing that happened to the money. Amounts are in paise and never below zero.
@@ -48,6 +59,7 @@ class Entry {
     this.category = '',
     this.title = '',
     this.repeat,
+    this.goal,
   }) : side = kind == Kind.spent || kind == Kind.refund ? side : Side.debit;
 
   final String id;
@@ -65,19 +77,22 @@ class Entry {
   /// The repeat that entered it.
   final String? repeat;
 
+  /// The goal it went to, or came back from.
+  final String? goal;
+
   bool get onCard => side == Side.card;
 
   int get bankChange => switch (kind) {
     Kind.spent => onCard ? 0 : -amount,
     Kind.refund => onCard ? 0 : amount,
-    Kind.income => amount,
-    Kind.bill => -amount,
+    Kind.income || Kind.taken => amount,
+    Kind.bill || Kind.saved => -amount,
   };
 
   int get owedChange => switch (kind) {
     Kind.spent => onCard ? amount : 0,
     Kind.refund => onCard ? -amount : 0,
-    Kind.income => 0,
+    Kind.income || Kind.saved || Kind.taken => 0,
     Kind.bill => -amount,
   };
 }

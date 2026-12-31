@@ -62,7 +62,7 @@ class WayNotifier extends Notifier<Way?> {
   void show(Way? way) => state = way;
 
   /// Shows both again if what went this [way] would be hidden.
-  void reveal(Way way) {
+  void reveal(Way? way) {
     if (state != null && state != way) state = null;
   }
 }

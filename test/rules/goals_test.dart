@@ -358,6 +358,74 @@ void main() {
     });
   });
 
+  group('Trying something out', () {
+    int? reached(GoalPlan p, String id) => p.forecast().of(id).reached;
+    test('with a higher target a goal that was reached is open again, and with a lower one it is reached', () {
+      final done = plan(fresh([saving('car', 5000, 1000, start: 5000)]));
+      expect(reached(done, 'car'), m(2026, 12));
+      expect(reached(done.trying(saving('car', 7000, 1000, start: 5000)), 'car'), m(2027, 2));
+      final open = plan(fresh([saving('car', 9000, 1000, start: 5000)]));
+      expect(reached(open, 'car'), m(2027, 4));
+      expect(reached(open.trying(saving('car', 5000, 1000, start: 5000)), 'car'), lessThanOrEqualTo(m(2027, 1)));
+    });
+    test('more or less money than there is can be tried too', () {
+      final s = fresh([saving('car', 5000, 1000)]).single;
+      expect(s.as(s.goal, amount: r(3000), inside: r(1000)).left, r(1000));
+      expect(s.as(s.goal, inside: r(6000)).left, 0);
+    });
+    test('a goal that was put away stays put away', () {
+      final all = [standingOf(saving('car', 5000, 1000, closed: dec31), today: dec31)];
+      expect(all.single.as(saving('car', 7000, 2000, closed: dec31)).reached, dec31);
+    });
+    test('a goal that is not saved yet stands at the end, and the others stay as they were', () {
+      final before = plan(fresh([saving('car', 5000, 1000)]));
+      final after = before.having(standingOf(saving('trip', 3000, 500), today: dec31));
+      expect((reached(after, 'car'), reached(after, 'trip')), (m(2027, 5), m(2027, 6)));
+      expect(reached(after.having(standingOf(saving('trip', 500, 500), today: dec31)), 'trip'), m(2027, 1), reason: 'only once');
+    });
+  });
+
+  group('What goes on to the next goal', () {
+    List<(int, String, int, String?)> handed(List<Standing> all) {
+      final p = plan(all);
+      return [for (final h in p.handovers(p.forecast())) (h.month, h.goal.id, h.amount, h.to?.id)];
+    }
+
+    test('everything that got free so far moves on together', () {
+      expect(handed(fresh([loan('laptop', 360000, 15000), saving('car', 600000, 12500), saving('trip', 200000, 1000)])), [
+        (m(2028, 12), 'laptop', r(15000), 'car'),
+        (m(2029, 11), 'car', r(27500), 'trip'),
+        (m(2030, 5), 'trip', r(28500), null),
+      ]);
+    });
+    test('a goal that never had the free money gives only its own', () {
+      expect(handed(fresh([saving('car', 100000, 5000), saving('phone', 20000, 2000), saving('trip', 58000, 1000)])), [
+        (m(2027, 10), 'phone', r(2000), 'car'),
+        // Ten months of 5,000, then eight of 7,000. By then the trip has 18,000 and what the car did not need.
+        (m(2028, 6), 'car', r(7000), 'trip'),
+        (m(2028, 11), 'trip', r(8000), null),
+      ]);
+    });
+    test('two at once, and what was reached before', () {
+      final done = standingOf(saving('old', 1000, 700, start: 1000), today: dec31);
+      expect(done.reached, isNotNull);
+      expect(
+        handed([
+          done,
+          ...fresh([saving('a', 10700, 1000), saving('b', 10000, 1000), saving('c', 90000, 100)]),
+        ]).take(2),
+        [(m(2027, 7), 'a', r(1700), 'b'), (m(2027, 8), 'b', r(2700), 'c')],
+      );
+      expect(handed(fresh([saving('a', 10000, 1000), saving('b', 10000, 1000), saving('c', 90000, 100)])).take(2), [
+        (m(2027, 10), 'a', r(1000), 'c'),
+        (m(2027, 10), 'b', r(1000), 'c'),
+      ]);
+    });
+    test('nothing to say about what is never reached or gives nothing', () {
+      expect(handed(fresh([loan('forever', 100000, 100, rate: 24), saving('later', 5000, 0)])), isEmpty);
+    });
+  });
+
   group('What the owner writes anew', () {
     test('the amount owed is right at once and payments of today are not taken off twice', () {
       final l = loan('l', 100000, 10000, rate: 12), today = d(2027, 2, 5);

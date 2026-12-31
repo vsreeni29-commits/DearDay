@@ -247,12 +247,15 @@ class EntriesList extends ConsumerWidget {
   }
 
   Widget _row(BuildContext context, Book book, Entry e, Day today, Closing? closing) {
-    final category = book.category(e.category), comes = e.kind.way == Way.into;
+    final category = book.category(e.category), comes = e.kind.way == Way.into || e.kind == Kind.taken;
     final name = e.title.isEmpty ? (e.kind == Kind.bill ? e.kind.label : category.name) : e.title;
     final itself = e.repeat != null && e.minute == null && !book.repeats.any((r) => r.id == e.repeat && r.varies);
     final below = [
       if (e.day > today) 'To come',
-      if (name != category.name && e.kind != Kind.bill) category.name,
+      if (e.kind.forGoal)
+        e.kind == Kind.saved ? 'Kept outside this account' : 'Back in this account'
+      else if (name != category.name && e.kind != Kind.bill)
+        category.name,
       if (e.kind == Kind.refund) 'money back',
       if (e.kind.hasSide) e.side.label else if (e.kind == Kind.bill) 'From the bank',
       if (itself) 'entered itself' else if (e.minute != null) clock(e.minute!),
@@ -272,7 +275,7 @@ class EntriesList extends ConsumerWidget {
             title: name,
             below: below.isEmpty ? e.kind.label : '${below[0].toUpperCase()}${below.substring(1)}',
             amount: '${comes ? '+' : '−'}${rupees(e.amount)}',
-            amountColour: comes ? inColour(SkyScope.of(context)) : null,
+            amountColour: comes && !e.kind.forGoal ? inColour(SkyScope.of(context)) : null,
             closing: closingLine(closing),
             closingKey: ValueKey('closing-${e.id}'),
           ),

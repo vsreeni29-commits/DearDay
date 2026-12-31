@@ -11,6 +11,8 @@ import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/settings.dart';
+import 'package:dear_day/goals/rules/goal.dart';
+import 'package:dear_day/goals/store.dart';
 import 'package:dear_day/money/rules/categories.dart';
 import 'package:dear_day/money/rules/ledger.dart';
 import 'package:dear_day/money/rules/repeats.dart' as money;
@@ -143,6 +145,50 @@ Future<void> fill(Device d, String name) async {
       varies: true,
     ),
   );
+  final goals = GoalStore(d.db), loan = newId();
+  final car = Saving(
+    id: newId(),
+    name: '$name car',
+    emoji: '🚗',
+    colour: 2,
+    from: mon,
+    start: 5000,
+    target: 60000000,
+    monthly: 1250000,
+    elsewhere: true,
+    rate: 6500,
+  );
+  await goals.setDay(2);
+  await goals.save(car);
+  await goals.save(
+    Loan(
+      id: newId(),
+      name: '$name loan',
+      emoji: '🏦',
+      from: mon,
+      start: 4000000,
+      whole: 5000000,
+      monthly: 1500000,
+      extra: 10000,
+      rate: 8500,
+      dueDay: 5,
+      repeat: loan,
+    ),
+    emi: money.Repeat(
+      id: loan,
+      title: '$name loan',
+      category: 'loans',
+      kind: Kind.spent,
+      amount: 1500000,
+      dayOfMonth: 5,
+      month: month + 1,
+      since: mon.add(20),
+    ),
+  );
+  final trip = Saving(id: newId(), name: '$name trip', emoji: '🏖️', from: mon, target: 100000, monthly: 0, by: month + 5);
+  await goals.save(trip);
+  await goals.put(trip, 70000, mon);
+  await goals.answer((goal: car, month: month + 1, amount: 1250000, free: 0), 1000000, askDay: 2);
 }
 
 Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
@@ -167,7 +213,7 @@ void main() {
     final (wasA, wasB) = (await a.everything(), await b.everything());
 
     final checked = await a.backup.check(await b.backup.export());
-    expect((checked.activities, checked.routines, checked.tasks, checked.reflections, checked.money), (1, 2, 4, 2, 2));
+    expect((checked.activities, checked.routines, checked.tasks, checked.reflections, checked.money, checked.goals), (1, 2, 4, 2, 3, 3));
     expect(await a.everything(), wasA, reason: 'checking, or cancelling after it, changes nothing');
     expect(a.backup.canUndo, isFalse);
 
@@ -301,11 +347,6 @@ void main() {
   // Never change this file. Every future version must still open it.
   test('a backup made by version 5 still opens', () async {
     final fixture = File('test/fixtures/backup_v5.dearday');
-    if (Platform.environment['MAKE_FIXTURE'] == '5') {
-      final d = Device();
-      await fill(d, 'Sample');
-      fixture.writeAsBytesSync(await d.backup.export());
-    }
     final a = Device();
     await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
     expect(await ReflectionStore(a.db).read(mon), hasLength(2));
@@ -319,6 +360,29 @@ void main() {
     expect(await MoneyStore(a.db).enterDue(end), isEmpty, reason: 'the salary was entered before');
     expect(book.waiting(end).single.repeat.title, 'Sample electricity');
     expect(money.billDue(book.accounts, book.entries, mon), Day.ymd(2027, 1, 31));
+  });
+
+  // Never change this file. Every future version must still open it.
+  test('a backup made by version 6 still opens', () async {
+    final fixture = File('test/fixtures/backup_v6.dearday');
+    if (Platform.environment['MAKE_FIXTURE'] == '6') {
+      final d = Device();
+      await fill(d, 'Sample');
+      fixture.writeAsBytesSync(await d.backup.export());
+    }
+    final a = Device();
+    await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
+    final book = await MoneyStore(a.db).read(), goals = await GoalStore(a.db).read();
+    expect((book.entries.first.title, book.entries.first.amount, book.entries.first.kind), ('Saved for Sample car', 1000000, Kind.saved));
+    expect([for (final g in goals.goals) g.name], ['Sample car', 'Sample loan', 'Sample trip']);
+    final plan = goals.plan(book.entries, book.repeats, book.used, Day.ymd(2027, 2, 4));
+    expect(
+      [for (final s in plan.all) (s.there, s.left)],
+      [(1005027, 58994973), (971667, 4028333), (70000, 30000)],
+      reason: 'the loan has one month of interest',
+    );
+    expect(plan.all.first.answered, {money.monthOf(mon) + 1});
+    expect((plan.askDay, (plan.all.last.goal as Saving).by), (2, money.monthOf(mon) + 5));
   });
 
   test('the reminder comes after 7 days, and never for an empty app', () {

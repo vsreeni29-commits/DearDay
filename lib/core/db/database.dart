@@ -194,6 +194,9 @@ class MoneyEntries extends Table with Record {
 
   /// The repeat that entered it, which may be gone by now.
   TextColumn get repeat => text().nullable()();
+
+  /// The goal it went to or came back from, which may be gone too.
+  TextColumn get goal => text().nullable()();
 }
 
 /// A salary, an EMI, a subscription.
@@ -212,6 +215,9 @@ class MoneyRepeats extends Table with Record {
   IntColumn get since => integer()();
   IntColumn get until => integer().nullable()();
   BoolColumn get varies => boolean()();
+
+  /// How much comes on the last day, when it is another amount.
+  IntColumn get last => integer().nullable()();
 }
 
 /// The months of a repeat that are settled, so nothing can enter itself twice.
@@ -223,6 +229,69 @@ class MoneyDues extends Table with Record {
   @override
   List<Set<Column>> get uniqueKeys => [
     {repeatId, period},
+  ];
+}
+
+/// Something to save for, or a loan to pay back. How far it is and when it is reached are always worked out anew.
+@DataClassName('GoalRow')
+class Goals extends Table with Record {
+  /// Its place in the owner's list. The first is the most important.
+  IntColumn get position => integer()();
+  TextColumn get name => text()();
+  TextColumn get emoji => text()();
+  IntColumn get colour => integer()();
+
+  /// "saving" or "loan".
+  TextColumn get kind => text()();
+
+  /// The day [start] was true: what was kept elsewhere, or what was owed. Amounts are in paise.
+  IntColumn get fromDay => integer()();
+  IntColumn get start => integer()();
+
+  /// What it takes: the amount to save, or what was owed at first.
+  IntColumn get whole => integer()();
+
+  /// Interest a year, in thousandths of a percent.
+  IntColumn get rate => integer()();
+
+  /// The amount saved each month, or the EMI, and what is paid on top of the EMI.
+  IntColumn get monthly => integer()();
+  IntColumn get extra => integer()();
+
+  /// The month it is wished for.
+  IntColumn get wished => integer().nullable()();
+
+  /// Whether the money is kept outside the bank account.
+  BoolColumn get elsewhere => boolean()();
+
+  /// For a loan: the day its EMI is due, and the repeat in Money that pays it.
+  IntColumn get dueDay => integer().nullable()();
+  TextColumn get repeat => text().nullable()();
+
+  /// The day it was put away.
+  IntColumn get closed => integer().nullable()();
+}
+
+/// Money set aside for a goal inside the bank account, or taken back when it is below zero.
+@DataClassName('GoalMoveRow')
+class GoalMoves extends Table with Record {
+  TextColumn get goalId => text().references(Goals, #id, onDelete: KeyAction.cascade)();
+  IntColumn get day => integer()();
+  IntColumn get amount => integer()();
+}
+
+/// The months whose question was answered, so nothing is asked twice.
+@DataClassName('GoalMonthRow')
+class GoalMonths extends Table with Record {
+  TextColumn get goalId => text().references(Goals, #id, onDelete: KeyAction.cascade)();
+  IntColumn get period => integer()();
+
+  /// How much money of reached goals was in the question. Below zero, it left some to others.
+  IntColumn get free => integer()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {goalId, period},
   ];
 }
 
@@ -239,14 +308,14 @@ class Settings extends Table {
 @DriftDatabase(
   tables: [
     Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays, Reflections, Strokes, //
-    MoneyEntries, MoneyRepeats, MoneyDues,
+    MoneyEntries, MoneyRepeats, MoneyDues, Goals, GoalMoves, GoalMonths,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 5;
+  static const version = 6;
 
   @override
   int get schemaVersion => version;
@@ -281,6 +350,14 @@ class AppDatabase extends _$AppDatabase {
         await m.create(moneyEntriesDay);
         await m.createTable(moneyRepeats);
         await m.createTable(moneyDues);
+      }
+      // Version 6, Step 5: new tables, and an empty column in two tables of money.
+      if (from < 6) {
+        await m.alterTable(TableMigration(moneyEntries, newColumns: [moneyEntries.goal]));
+        await m.alterTable(TableMigration(moneyRepeats, newColumns: [moneyRepeats.last]));
+        await m.createTable(goals);
+        await m.createTable(goalMoves);
+        await m.createTable(goalMonths);
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),

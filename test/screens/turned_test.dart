@@ -1,6 +1,8 @@
+import 'package:dear_day/money/rules/repeats.dart' show monthOf;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'goals_checks.dart';
 import 'harness.dart';
 import 'money_checks.dart';
 import 'time_checks.dart';
@@ -47,6 +49,40 @@ void main() {
       await turn(app);
       await app.tapText('Check it');
       expect(find.text('Is this right?'), findsOneWidget);
+    });
+
+    testWidgets('a goal, its month and an answer while the tablet is turned, first held $held', (tester) async {
+      final app = await startApp(tester, size: size);
+      await openGoals(app);
+      await app.tapText('Another amount');
+      await turn(app);
+      await app.type('goal-amount', '9000');
+      await app.tapText('Save');
+      expect(find.textContaining('Saved. Car '), findsOneWidget);
+      await app.tap('add-goal');
+      await app.type('name', 'Camera');
+      await app.type('goal-target', '50000');
+      await app.tapText('The date');
+      await app.tap('goal-by');
+      await turn(app);
+      await app.tap('year-after');
+      await app.tap(find.byKey(ValueKey('pick-month-${monthOf(dec29) + 18}')));
+      expect(textOf('outcome'), isNotEmpty);
+      await turn(app);
+      await app.tapText('Save');
+      expect((await goalBook(app)).goals.last.name, 'Camera');
+      await openGoal(app, 'car');
+      await app.tap('more-5000');
+      await turn(app);
+      await app.tap('more-take');
+      expect((await goalBook(app)).goals.firstWhere((g) => g.id == 'car').monthly, 1750000);
+      // The message lies over the end of the page for a while.
+      await tester.pump(const Duration(seconds: 5));
+      await app.settle();
+      await app.tap('goal-delete');
+      await turn(app);
+      await app.tapText('Delete it');
+      expect((await goalBook(app)).goals.where((g) => g.id == 'car'), isEmpty);
     });
 
     testWidgets('a time chosen for a reflection while the tablet is turned, first held $held', (tester) async {

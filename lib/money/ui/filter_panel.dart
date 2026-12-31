@@ -59,7 +59,9 @@ class _FilterPanelState extends ConsumerState<FilterPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final today = ref.watch(dateProvider), all = ref.watch(bookProvider).value?.categories ?? standardCategories;
+    final today = ref.watch(dateProvider), book = ref.watch(bookProvider).value, all = book?.categories ?? standardCategories;
+    // Only of use once money went to a goal.
+    final goals = book?.entries.any((e) => e.kind.forGoal) ?? false;
     void toggle<T>(Set<T> set, T what) => setState(() => set.contains(what) ? set.remove(what) : set.add(what));
     Widget day(String key, String label, Day? value, ValueChanged<Day?> onChanged) => FieldButton(
       key: ValueKey(key),
@@ -101,7 +103,10 @@ class _FilterPanelState extends ConsumerState<FilterPanel> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [for (final k in Kind.values) PillChoice(label: k.label, selected: kinds.contains(k), onTap: () => toggle(kinds, k))],
+          children: [
+            for (final k in Kind.values)
+              if (!k.forGoal || goals) PillChoice(label: k.label, selected: kinds.contains(k), onTap: () => toggle(kinds, k)),
+          ],
         ),
         const FieldLabel('Category'),
         Wrap(
@@ -109,13 +114,14 @@ class _FilterPanelState extends ConsumerState<FilterPanel> {
           runSpacing: 8,
           children: [
             for (final c in all)
-              PillChoice(
-                key: ValueKey('show-${c.id}'),
-                emoji: c.emoji,
-                label: c.name,
-                selected: categories.contains(c.id),
-                onTap: () => toggle(categories, c.id),
-              ),
+              if (c.id != goalCategory || goals)
+                PillChoice(
+                  key: ValueKey('show-${c.id}'),
+                  emoji: c.emoji,
+                  label: c.name,
+                  selected: categories.contains(c.id),
+                  onTap: () => toggle(categories, c.id),
+                ),
           ],
         ),
       ],

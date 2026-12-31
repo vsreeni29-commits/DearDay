@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
+import 'package:dear_day/goals/rules/goal.dart';
+import 'package:dear_day/goals/store.dart';
 import 'package:dear_day/money/rules/ledger.dart';
 import 'package:dear_day/money/store.dart';
 import 'package:dear_day/reflect/rules/reflection.dart';
@@ -58,7 +60,7 @@ void main() {
     await db.close();
   }
 
-  for (final version in [1, 2, 3, 4]) {
+  for (final version in [1, 2, 3, 4, 5]) {
     test('updating from version $version keeps every entry and ends like a new installation', () async {
       final file = made(version, dir);
       final old = look(file, tables), was = look(file, (db) => rows(db, old));
@@ -73,6 +75,13 @@ void main() {
       for (final t in now['tasks'] ?? const <Map<String, Object?>>[]) {
         if (version < 3) expect(t.remove('at'), isNull);
       }
+      for (final t in now['money_entries'] ?? const <Map<String, Object?>>[]) {
+        expect((t.containsKey('goal'), t.remove('goal')), (true, null));
+      }
+      for (final t in now['money_repeats'] ?? const <Map<String, Object?>>[]) {
+        expect((t.containsKey('last'), t.remove('last')), (true, null));
+      }
+      if (version > 4) expect([now['money_entries']!.length, now['money_repeats']!.length, now['money_dues']!.length], [2, 2, 1]);
       expect(now, was);
       final fresh = File('${dir.path}/fresh.sqlite');
       await open(fresh);
@@ -82,11 +91,17 @@ void main() {
         file,
         (db) => TimeStore(db).add(const Day(1), (name: 'A', emoji: '⭐', colour: 0, guess: const Guess(1, 2, 3)), start: 540),
       );
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [1, 4, 5, 5][version - 1]));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [1, 4, 5, 5, 5][version - 1]));
       await open(file, (db) => ReflectionStore(db).save(const Reflection(id: 'r', day: Day(1), span: Span(1, 2), text: 'A')));
       expect(look(file, (db) => rows(db, ['reflections']))['reflections'], hasLength(version < 4 ? 1 : 3));
       await open(file, (db) => MoneyStore(db).save(const Entry(id: 'm', day: Day(1), kind: Kind.spent, amount: 100)));
-      expect(look(file, (db) => rows(db, ['money_entries']))['money_entries'], hasLength(1));
+      expect(look(file, (db) => rows(db, ['money_entries']))['money_entries'], hasLength(version < 5 ? 1 : 3));
+      const goal = Saving(id: 'g', name: 'Car', emoji: '🚗', from: Day(1), monthly: 100, target: 1000);
+      await open(file, (db) async {
+        await GoalStore(db).save(goal);
+        await GoalStore(db).put(goal, 100, const Day(1));
+      });
+      expect(look(file, (db) => rows(db, ['goal_moves']))['goal_moves'], hasLength(1));
     });
   }
 
@@ -99,16 +114,30 @@ void main() {
     });
   });
 
+  test('entries of money keep the order in which they were saved', () async {
+    final file = made(5, dir);
+    look(file, (db) {
+      db.execute('DELETE FROM money_entries');
+      for (final id in ['z', 'a', 'm', 'b']) {
+        db.execute(
+          "INSERT INTO money_entries (id, created_at, updated_at, day, kind, side, amount, category, title) "
+          "VALUES ('$id', 5, 5, 1, 'spent', 'debit', 100, 'food', '')",
+        );
+      }
+    });
+    await open(file, (db) async => expect([for (final e in (await MoneyStore(db).read()).entries) e.id], ['b', 'm', 'a', 'z']));
+  });
+
   test('an update that was cut off in the middle can be finished later', () async {
     final fresh = File('${dir.path}/fresh.sqlite');
     await open(fresh);
-    for (final version in [1, 2, 3, 4]) {
+    for (final version in [1, 2, 3, 4, 5]) {
       final file = made(version, dir);
       await open(file);
       look(file, (db) => db.userVersion = version);
       await open(file);
       expect(look(file, shape), look(fresh, shape));
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [0, 3, 4, 4][version - 1]));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [0, 3, 4, 4, 4][version - 1]));
     }
     final file = made(1, dir);
     await open(file);

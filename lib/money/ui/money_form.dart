@@ -7,6 +7,7 @@ import '../../app/controls.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../core/db/database.dart' show newId;
+import '../../goals/state.dart' show loanOfEmi;
 import '../../theme/sky.dart';
 import '../rules/categories.dart';
 import '../rules/ledger.dart';
@@ -148,6 +149,12 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
   static Kind _usual(Way? way) => way == Way.into ? Kind.income : Kind.spent;
 
   bool get _repeats => every > 0;
+
+  /// The loan in Goals that this EMI belongs to.
+  String? get _loan => ref.read(loanOfEmi)[widget.repeat?.id];
+
+  /// Belongs to a goal, so only how much and when can change here.
+  bool get _forGoal => widget.editing?.goal != null;
   String? get category => kind == Kind.bill ? billCategory : _chosen ?? _guess;
   bool get _noAmount => _wrong || amount == null || amount == 0;
   bool get _noSide => kind.hasSide && side == null;
@@ -184,6 +191,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     category: category!,
     title: title.trim(),
     repeat: widget.editing?.repeat ?? widget.due?.repeat.id,
+    goal: widget.editing?.goal,
   );
 
   late final _id = widget.repeat?.id ?? widget.editing?.id ?? newId();
@@ -209,6 +217,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
           ? today
           : day,
       until: until,
+      last: until == old?.until ? old?.last : null,
       varies: varies,
     );
   }
@@ -288,6 +297,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     category: e.category,
     title: e.title,
     repeat: repeat ?? e.repeat,
+    goal: e.goal,
   );
 
   Future<bool> _saveRepeat() async {
@@ -335,7 +345,9 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
     final sure = await askChoice(
       context,
       title: 'End ${r.title}?',
-      body: 'It will not enter itself any more.',
+      body: _loan == null
+          ? 'It will not enter itself any more.'
+          : 'It will not enter itself any more. $_loan stays in Goals, but no EMI is counted until you put it back there.',
       answers: const {true: 'End it, keep its entries'},
     );
     if (sure != true || saving) return;
@@ -412,6 +424,8 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
           ? 'What repeats'
           : widget.editing == null
           ? 'New entry'
+          : _forGoal
+          ? title
           : 'Change entry',
       trailing: draft == null
           ? null
@@ -430,7 +444,12 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
             child: Text('“$words”', style: text.bodyLarge!.copyWith(color: s.soft)),
           ),
-        if (widget.due == null && widget.bill == null)
+        if (_forGoal)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+            child: Text('It belongs to Goals. What you change here counts there too.', style: text.bodyLarge),
+          )
+        else if (widget.due == null && widget.bill == null)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Wrap(
@@ -473,11 +492,11 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text('What it was last time.', style: text.bodySmall),
           ),
-        if (widget.due == null && widget.bill == null && kinds.length > 1) ...[
+        if (widget.due == null && widget.bill == null && !_forGoal && kinds.length > 1) ...[
           const FieldLabel('What was it?'),
           Pills<Kind>(options: {for (final k in kinds) k: k.label}, value: kind, onChanged: _setKind),
         ],
-        if (kind.hasSide) ...[
+        if (kind.hasSide && !_forGoal) ...[
           FieldLabel(kind == Kind.refund ? 'Where did it go back to?' : 'Paid with', key: _sideKey),
           Pills<Side>(options: {for (final x in Side.values) x: x.label}, value: side, onChanged: (x) => setState(() => side = x)),
           if (draft?.cash ?? false)
@@ -490,7 +509,7 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
             ),
           if (_marks && _noSide) const Missing('Choose debit or credit card'),
         ],
-        if (kind != Kind.bill) ...[
+        if (kind != Kind.bill && !_forGoal) ...[
           FieldLabel(kind == Kind.income ? 'Where is it from?' : 'What for?'),
           TextField(
             stylusHandwritingEnabled: false, // PenWriting does this
@@ -579,17 +598,29 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
         onChanged: (v) => setState(() => varies = v),
       ),
       const SizedBox(height: 10),
-      FieldButton(
-        key: const ValueKey('money-until'),
-        label: 'Last on',
-        value: until == null ? 'It goes on' : dateLabel(until!, today),
-        icon: Icons.event_busy_rounded,
-        onTap: () async {
-          final d = await pickDay(context, until ?? day, first: day);
-          if (d != null && mounted) setState(() => until = d);
-        },
-      ),
-      if (until != null)
+      if (_loan case final loan?)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+          child: Text(
+            old?.until == null || old?.last == null
+                ? 'It pays $loan in Goals.'
+                : 'It pays $loan in Goals and ends with it: the last one is ${rupees(old!.last!)} on ${dateLabel(old.until!, today)}.',
+            key: const ValueKey('until-goal'),
+            style: text.bodyLarge,
+          ),
+        )
+      else
+        FieldButton(
+          key: const ValueKey('money-until'),
+          label: 'Last on',
+          value: until == null ? 'It goes on' : dateLabel(until!, today),
+          icon: Icons.event_busy_rounded,
+          onTap: () async {
+            final d = await pickDay(context, until ?? day, first: day);
+            if (d != null && mounted) setState(() => until = d);
+          },
+        ),
+      if (until != null && _loan == null)
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(onPressed: () => setState(() => until = null), child: const Text('No last day')),

@@ -181,9 +181,21 @@ class Standing {
   /// The months whose question was answered.
   final Set<int> answered;
 
-  /// The same with other numbers for the goal.
-  Standing as(Goal goal) =>
-      Standing(goal, amount: amount, inside: inside, reached: reached, took: took, grows: grows, pays: pays, answered: answered);
+  /// The same with other numbers for the goal. With more to do than before it is open again.
+  Standing as(Goal goal, {int? amount, int? inside}) {
+    Standing at(Day? reached, int took) => Standing(
+      goal,
+      amount: amount ?? this.amount,
+      inside: inside ?? this.inside,
+      reached: reached,
+      took: took,
+      grows: grows,
+      pays: pays,
+      answered: answered,
+    );
+    final open = at(null, 0);
+    return goal.closed == null && open.left > 0 ? open : at(reached, took);
+  }
 
   /// What is saved altogether, or was paid back.
   int get there => switch (goal) {

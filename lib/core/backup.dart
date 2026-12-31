@@ -11,12 +11,12 @@ import 'db/database.dart';
 import 'settings.dart';
 
 class _Checked implements CheckedBackup {
-  const _Checked(this.data, this.created, this.activities, this.routines, this.tasks, this.reflections, this.money);
+  const _Checked(this.data, this.created, this.activities, this.routines, this.tasks, this.reflections, this.money, this.goals);
   final File data;
   @override
   final DateTime created;
   @override
-  final int activities, routines, tasks, reflections, money;
+  final int activities, routines, tasks, reflections, money, goals;
 }
 
 /// One file holds everything. It is a zip with a manifest and the database.
@@ -102,6 +102,7 @@ class BackupService implements Backups {
         await count(other.tasks),
         await count(other.reflections),
         await count(other.moneyEntries),
+        await count(other.goals),
       );
     } on BackupProblem {
       rethrow;

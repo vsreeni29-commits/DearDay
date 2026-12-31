@@ -6,6 +6,8 @@ import '../activity/rules/schedule.dart';
 import '../activity/store.dart';
 import '../core/day_time.dart';
 import '../core/db/database.dart';
+import '../goals/rules/goal.dart';
+import '../goals/store.dart';
 import '../money/rules/categories.dart';
 import '../money/rules/ledger.dart';
 import '../money/rules/repeats.dart' as money;
@@ -90,6 +92,7 @@ Future<void> fillWithSamples(AppDatabase db, DateTime now) async {
   await _tasks(TimeStore(db), Schedule(await store.read(today.add(-1), today.add(2)), parts), today, now);
   await _reflections(ReflectionStore(db), today, now);
   await db.transaction(() => _money(MoneyStore(db), now));
+  await db.transaction(() => _goals(GoalStore(db), MoneyStore(db), today));
 }
 
 /// Today's tasks start at 8:30. The one that should be finished by now is still open,
@@ -260,6 +263,48 @@ Future<void> _money(MoneyStore store, DateTime now) async {
     if (pay > today || card == 0) continue;
     await store.save(Entry(id: newId(), day: pay, minute: 615, kind: Kind.bill, amount: card, category: billCategory));
   }
+}
+
+/// Four made-up goals since five months. This month one question is still open.
+Future<void> _goals(GoalStore store, MoneyStore money, Day today) async {
+  final from = today.monthsLater(-5), emi = (await money.read()).repeats.firstWhere((r) => r.title == 'Laptop EMI');
+  await store.setDay(2);
+  for (final g in <Goal>[
+    Saving(id: 'trip', name: 'Trip to the mountains', emoji: '🏔️', colour: 1, from: from, target: 6000000, monthly: 500000),
+    Loan(
+      id: 'laptop',
+      name: 'Laptop loan',
+      emoji: '💻',
+      colour: 4,
+      from: from,
+      start: 7400000,
+      whole: 7400000,
+      rate: 13000,
+      monthly: emi.amount,
+      dueDay: emi.dayOfMonth,
+      repeat: emi.id,
+    ),
+    Saving(id: 'car', name: 'Car', emoji: '🚗', colour: 2, from: from, target: 60000000, monthly: 1250000),
+    Saving(
+      id: 'fund',
+      name: 'Emergency fund',
+      emoji: '☔',
+      colour: 3,
+      from: from,
+      start: 6000000,
+      target: 20000000,
+      rate: 6500,
+      monthly: 600000,
+      elsewhere: true,
+    ),
+  ]) {
+    await store.save(g);
+  }
+  final asks = (await store.plan(today)).asks;
+  await store.answerAll([
+    for (final a in asks)
+      if (a.month < asks.last.month || a.goal.id != 'car') a,
+  ], askDay: 2);
 }
 
 /// Two mountains over water, a sun, a plant and a heart, as if drawn with a pen.

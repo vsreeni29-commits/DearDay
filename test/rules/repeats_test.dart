@@ -235,6 +235,24 @@ void main() {
       expect(found(by(title: 'Maid', amount: 90000), rent(amount: 50000, varies: true)), isNull);
     });
   });
+
+  test('a last amount belongs to the last one only', () {
+    final r = Repeat(
+      id: 'r',
+      title: 'Home loan',
+      category: 'loans',
+      kind: Kind.spent,
+      amount: 1000000,
+      dayOfMonth: 31,
+      month: monthOf(d(2027, 1, 1)),
+      since: d(2027, 1, 1),
+      until: d(2027, 2, 28),
+      last: 421050,
+    );
+    final all = dueBy(r, const {}, d(2027, 9, 1));
+    expect([for (final x in all) (x.day, x.entry('').amount)], [(d(2027, 1, 31), 1000000), (d(2027, 2, 28), 421050)]);
+    expect(all.last.entry('', amount: 5).amount, 5);
+  });
 }
 
 Entry _bought(Day day) => Entry(id: 'b$day', day: day, kind: Kind.spent, amount: 700, side: Side.card);

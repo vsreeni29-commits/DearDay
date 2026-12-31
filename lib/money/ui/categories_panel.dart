@@ -66,7 +66,7 @@ class CategoriesPanel extends ConsumerWidget {
       ),
       children: [
         for (final c in all)
-          if (c.id != billCategory)
+          if (c.id != billCategory && c.id != goalCategory)
             Material(
               color: Colors.transparent,
               child: InkWell(
