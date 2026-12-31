@@ -76,8 +76,8 @@ The first balances, the limit, the due day and own categories are settings.
 
 ## Tasks
 
-- [ ] **1. Rules of money** (`lib/money/rules/`): `money.dart` (writing and reading rupees with Indian commas), `ledger.dart` (entries, balances, month totals), `repeats.dart` (due dates, periods, next bill), `search.dart` (filter). Tests: the table above, D2's example, 20,000 random entries against a slow and simple count, short months, leap years, a changed payday, months without opening the app.
-- [ ] **2. Sentences** (`sentence.dart`): tests with at least 150 spoken and written sentences, and random ones that must never be misread in silence: whatever is unclear is left open.
+- [x] **1. Rules of money** (`lib/money/rules/`): `money.dart` (writing and reading rupees with Indian commas), `ledger.dart` (entries, balances, month totals), `repeats.dart` (due dates, periods, next bill), `search.dart` (filter). Tests: the table above, D2's example, 20,000 random entries against a slow and simple count, short months, leap years, a changed payday, months without opening the app.
+- [x] **2. Sentences** (`sentence.dart`): tests with at least 150 spoken and written sentences, and random ones that must never be misread in silence: whatever is unclear is left open.
 - [ ] **3. Storage** (`database.dart`, `lib/money/store.dart`, `backup.dart`): tables, version 5, update from versions 1 to 4, a kept version 5 file. Tests: entering twice at the same moment, deleting what entered itself, undo, backup and back.
 - [ ] **4. The Expense page and its forms**, tablet first.
 - [ ] **5. What repeats, what waits, the card bill and its reminder.**

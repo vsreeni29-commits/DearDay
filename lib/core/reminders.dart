@@ -45,3 +45,12 @@ class NoReminders implements ReminderDevice {
     ],
   );
 }
+
+/// A steady 31-bit number for a reminder's text, so an unchanged reminder keeps its number (FNV-1a).
+int reminderId(String text) {
+  var h = 0x811c9dc5;
+  for (final c in text.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xffffffff;
+  }
+  return h & 0x7fffffff;
+}

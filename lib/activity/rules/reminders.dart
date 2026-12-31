@@ -23,7 +23,7 @@ List<Reminder> planReminders(List<Occurrence> all, DateTime now, {int limit = re
     final when = lead == 0 ? 'Starts now' : 'Starts at ${clock(o.details.start)}';
     final body = [when, if (o.details.note.isNotEmpty) o.details.note].join('. ');
     if (o.repeats && windowEnd != null && windowEnd.difference(at).inDays < 7) goesOn = true;
-    result.add(Reminder(id: _id('${o.key}|${at.millisecondsSinceEpoch}|$title|$body'), at: at, title: title, body: body));
+    result.add(Reminder(id: reminderId('${o.key}|${at.millisecondsSinceEpoch}|$title|$body'), at: at, title: title, body: body));
   }
   result.sort((a, b) => a.at.compareTo(b.at));
   if (result.length <= limit - 1 && !goesOn) return result;
@@ -32,19 +32,10 @@ List<Reminder> planReminders(List<Occurrence> all, DateTime now, {int limit = re
   return [
     ...kept,
     Reminder(
-      id: _id('refresh|$at'),
+      id: reminderId('refresh|$at'),
       at: at,
       title: '🌅 Open Dear Day to keep your reminders',
       body: 'Your next reminders are set up when you open the app.',
     ),
   ];
-}
-
-/// A steady 31-bit number for a piece of text (FNV-1a).
-int _id(String text) {
-  var h = 0x811c9dc5;
-  for (final c in text.codeUnits) {
-    h = ((h ^ c) * 0x01000193) & 0xffffffff;
-  }
-  return h & 0x7fffffff;
 }

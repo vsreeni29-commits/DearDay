@@ -711,7 +711,8 @@ def hand_beside_the_pen(x, y, lower):
         time.sleep(1)
     words = fields()[0][0].strip()
     print(f'    a hand beside the pen, then two taps ({turn} tries): {words!r}')
-    if not re.fullmatch(r'Hello Hello *\n+two', words):
+    # Android adds the empty lines below and the name of the field.
+    if not re.fullmatch(r'Hello Hello *\n+two(\n+Your reflection)?', words):
         what_android_says()
         fail('The hand moved the cursor, or the two taps did not')
     end = time.time() + 12
