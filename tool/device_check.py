@@ -143,12 +143,14 @@ def size():
 
 
 clock = None  # when the clock was set, and to how many seconds after midnight
+date = '2027-06-15'  # always later than the real date, which comes back at a restart
 
 
-def set_clock(hour, minute, second=0):
-    """15 June 2027, always later than the real date, which comes back at a restart."""
-    global clock
-    shell(f'date 0615{hour:02}{minute:02}2027.{second:02}')
+def set_clock(hour, minute, second=0, day=None):
+    global clock, date
+    date = day or date
+    year, month, dom = date.split('-')
+    shell(f'date {month}{dom}{hour:02}{minute:02}{year}.{second:02}')
     clock = (time.monotonic(), hour * 3600 + minute * 60 + second)
     shell('am broadcast -a android.intent.action.TIME_SET', check=False)
 
@@ -156,7 +158,7 @@ def set_clock(hour, minute, second=0):
 def clock_is_off():
     """Whether something other than this script has changed the clock."""
     now = shell('date "+%Y-%m-%d %H %M %S %z"')
-    m = re.fullmatch(r'2027-06-15 (\d+) (\d+) (\d+) \+0530', now)
+    m = re.fullmatch(re.escape(date) + r' (\d+) (\d+) (\d+) \+0530', now)
     expected = clock[1] + time.monotonic() - clock[0]
     if m and abs(int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3]) - expected) < 15:
         return False
@@ -832,8 +834,8 @@ def money_turned():
     time.sleep(4)
     print('    screen', size())
     write_money('1,250 for shoes by debit card', '₹48,500')
-    # What was spent before the balance was told is in it already.
-    write_money('300 for medicine yesterday by debit card', '^Medicine\n')
+    # What was spent before the balance was told is in it already. It counts for the month only.
+    write_money('300 for medicine yesterday by debit card', '^₹1,800$')
     expect('₹48,500')
 
 
@@ -847,8 +849,7 @@ def salary_comes_once():
     for turn in (1, 2):
         month += 1
         close_app()
-        shell(f'date {(month - 1) % 12 + 1:02}010800{year + (month - 1) // 12}.00')
-        shell('am broadcast -a android.intent.action.TIME_SET', check=False)
+        set_clock(8, 0, day=f'{year + (month - 1) // 12}-{(month - 1) % 12 + 1:02}-01')
         for _ in range(2):
             open_money()
             expect(r'^Salary\n')

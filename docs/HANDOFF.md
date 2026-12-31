@@ -2,9 +2,9 @@
 
 **Date:** 31 December 2026
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `8335513` and the commit after it
+**Inspected source revision:** `f8cc04b` and the commit after it, which changes only the emulator check and these records
 **Latest owner request (31 Dec 2026):** accepted Step 3 with one correction: accidental touches of the hand must not move the cursor while the text pen writes. Then go on to Step 4, Expense. Their answers are in `docs/DECISIONS.md` sections 4e and 4f.
-**Last completed action:** the correction to Step 3 passed every check on GitHub (`4b85939`). Step 4 is built: storage, the Money page, its forms, what repeats, the card bill and speech. Being done now: its emulator checks, then the demo. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
+**Last completed action:** the correction to Step 3 passed every check on GitHub (`4b85939`). Step 4 is built: storage, the Money page, its forms, what repeats, the card bill and speech. The private preview holds it. Being done now: the last emulator run, then the demo. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`.
 
 ## Where each step stands
 
@@ -43,7 +43,7 @@ Flutter 3.50.4 stable (Dart 3.14.4) is needed and is not part of the repository.
 | Browser preview with samples | `tool/build_preview.sh <folder>` |
 | App icon files | `python3 tool/build_icons.py` |
 | The parchment's pictures | `python3 tool/build_parchment.py` |
-| Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch |
+| Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch. `tool/device_check.py` runs in four emulators: Android 16 and 10 phones, the Android 16 tablet with the checks of Steps 1 to 3 (`tablet`), and the same tablet with Money (`money`) |
 
 Without the owner's signing key the APK is a separate app called "Dear Day Test" (`com.dearday.dear_day.test`). With the four `DEAR_DAY_KEY...` settings it becomes "Dear Day" (`com.dearday.dear_day`).
 
@@ -54,9 +54,11 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 | `08bfbd1`, the correction to Step 3 | `flutter analyze` and all 647 tests here. New: a hand that taps, rests, presses long or slides between the words, at three tablet sizes and up to 12 seconds after the pen, two quick taps, a pen right below the cursor, moving the page after writing, a space behind the last word | Pass. 13 of the new tests failed before the change |
 | Same | GitHub, full run: tests, Windows, APK, tablet emulator held both ways with a hand touching the page while the pen is with the keyboard | The app did it right both ways: the next word went behind the first, and two quick taps moved to a lower line. The check itself called that wrong, because it did not expect the empty lines below. The check is corrected and runs again with the next push |
 | `4b85939`, the correction to Step 3 with the corrected check | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with a hand beside the pen | Pass |
-| The commit after `be34f97`, answers kept when the page behind is built anew | `flutter analyze` and all 1,083 tests here. New: forms that stay open when saving fails, a sentence written with the keyboard open, dates, months, times and questions answered while the tablet is turned (6 of these 14 failed before) | Pass |
+| `f8cc04b`, answers kept when the page behind is built anew | `flutter analyze` and all 1,083 tests here. New: forms that stay open when saving fails, a sentence written with the keyboard open, dates, months, times and questions answered while the tablet is turned (6 of these 14 failed before) | Pass |
+| Same | GitHub: tests, Windows and APK | Pass |
+| Same | GitHub, tablet emulator with Android 16, the check for Money, held both ways | The app did all of it right: the first balances, sentences written sideways and upright, one from before the first balance, a sentence spoken to a pretended recogniser (asked for in Indian English and offline, a refused and an allowed microphone), and the salary exactly once on each of the next two paydays. Two steps were called wrong by mistakes of the check itself, which are corrected |
 | `be34f97` | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a sentence written, checked and saved, the card bill paid, a search, another month, no outside requests | Pass |
-| `8335513`, speech | GitHub: tests, Windows and APK | Pass |
+| `8335513`, speech | GitHub: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator held both ways with the checks of Steps 1 to 3 | Pass |
 | Same | GitHub, tablet emulator with Android 16, the new check for Money | Failed. A sentence written with the tablet held sideways was lost (a fault of the app, corrected, see below). Two other steps failed by mistakes of the check itself, corrected too. The balances, a sentence held upright, and that Android offers speech on the device worked |
 | `2500744`, the Money page | `flutter analyze` and all 1,057 tests here. New: 41 flows, every form at 10 screen sizes with normal and double text, contrast in the four skies, the update from database versions 1 to 4 | Pass. Tablet pictures held both ways looked at |
 | Rules of Step 4, first commit after `51dfc1c` | `flutter analyze` and all 927 tests here. New: rupees written and read, balances and months against 20,000 random entries, repeats, the card bill and its reminder, search, about 160 sentences and 20,000 put together at random that must never be misread | Pass |

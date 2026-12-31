@@ -81,7 +81,7 @@ The first balances, the limit, the due day and own categories are settings.
 - [x] **3. Storage** (`database.dart`, `lib/money/store.dart`, `backup.dart`): tables, version 5, update from versions 1 to 4, a kept version 5 file. Tests: entering twice at the same moment, deleting what entered itself, undo, backup and back.
 - [x] **4. The Expense page and its forms**, tablet first.
 - [x] **5. What repeats, what waits, the card bill and its reminder.**
-- [ ] **6. Speech** (`Speech.kt`, `lib/money/speech.dart`): listening, partial words, errors, no package, no permission. Windows and older Androids show only the written line.
+- [x] **6. Speech** (`Speech.kt`, `lib/money/speech.dart`): listening, partial words, errors, no package, no permission. Windows and older Androids show only the written line.
 - [x] **7. Screen tests** at every size of the earlier steps, at normal and 2x text, plus flows by finger, stylus and keyboard.
 - [ ] **8. GitHub Actions:** the emulator check sets the page up, enters by a sentence, stops the app by force, moves the clock past a payday twice, and finds one salary each and the right balance.
 - [ ] **9. Demo:** tablet pictures held both ways, private preview, test APK, checklist. Stop.
