@@ -18,6 +18,7 @@ import '../rules/ink.dart' show edgesOf;
 import '../rules/paper.dart';
 import '../rules/reflection.dart';
 import '../state.dart';
+import 'hands.dart';
 import 'ink.dart';
 import 'parchment.dart';
 import 'sheets.dart';
@@ -80,6 +81,13 @@ class _WritingPageState extends ConsumerState<WritingPage> {
   int _lines = 1;
   Timer? _fillSoon;
 
+  /// Whether a pen was used since this page was opened. The hand then no longer moves the cursor.
+  bool _penHere = false;
+
+  /// Runs while the text pen writes and a little longer.
+  Timer? _writing;
+  late final _handles = HandlesOfWords(hidden: () => _penHere && _text.selection.isCollapsed);
+
   @override
   void initState() {
     super.initState();
@@ -101,13 +109,14 @@ class _WritingPageState extends ConsumerState<WritingPage> {
       });
     }
     _focus.addListener(() => _focus.hasFocus ? null : _fillLater());
-    PenFirst.page = this;
+    PenFirst.ask(this);
   }
 
   @override
   void dispose() {
-    if (PenFirst.page == this) PenFirst.page = null;
+    PenFirst.leave(this);
     _fillSoon?.cancel();
+    _writing?.cancel();
     _life.dispose();
     model.dispose();
     _text.dispose();
@@ -157,9 +166,33 @@ class _WritingPageState extends ConsumerState<WritingPage> {
   void _pen(PointerEvent e) {
     if (e.kind != PointerDeviceKind.stylus && e.kind != PointerDeviceKind.invertedStylus) return;
     model.penArrived();
+    _penHere = true;
+    if (_tool == Tool.words) _penWrites();
     if (_stylus) return;
     setState(() => _stylus = true);
     _remember(SettingsStore.stylusUsed, 'yes');
+  }
+
+  void _penWrites() {
+    _writing?.cancel();
+    _writing = Timer(const Duration(milliseconds: 1500), () => _writing = null);
+  }
+
+  void _typed(String text) {
+    // Without a keyboard on the screen the words come from the pen, which Android does not show the page meanwhile.
+    if (_penHere && MediaQuery.viewInsetsOf(context).bottom < 100) {
+      PenFirst.near();
+      _penWrites();
+    }
+    model.type(text);
+  }
+
+  /// A finger tapped twice, so it means this spot.
+  void _cursorTo(Offset at) {
+    final field = _focus.context?.findAncestorStateOfType<EditableTextState>();
+    if (field == null) return;
+    field.renderEditable.selectPositionAt(from: at, cause: SelectionChangedCause.tap);
+    field.requestKeyboard();
   }
 
   void _remember(String key, String value) => ref.read(settingsStore).write({key: value});
@@ -276,7 +309,16 @@ class _WritingPageState extends ConsumerState<WritingPage> {
                   ),
                 ),
               ),
-              Positioned(left: textLeft(paper), top: 0, width: textWidth(paper), child: _field(lines)),
+              Positioned.fill(
+                child: HandsOff(
+                  wanted: () => _penHere && _tool == Tool.words,
+                  writing: () => _writing != null,
+                  onTwoTaps: _cursorTo,
+                  child: Stack(
+                    children: [Positioned(left: textLeft(paper), top: 0, width: textWidth(paper), child: _field(lines))],
+                  ),
+                ),
+              ),
               Positioned.fill(
                 child: IgnorePointer(
                   child: RepaintBoundary(
@@ -411,6 +453,7 @@ class _WritingPageState extends ConsumerState<WritingPage> {
         stylusHandwritingEnabled: false, // PenWriting does this
         controller: _text,
         focusNode: _focus,
+        selectionControls: defaultTargetPlatform == TargetPlatform.android ? _handles : null,
         autofocus: _typesAtOnce,
         decoration: null,
         style: _words,
@@ -423,7 +466,7 @@ class _WritingPageState extends ConsumerState<WritingPage> {
         keyboardType: TextInputType.multiline,
         textCapitalization: TextCapitalization.sentences,
         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 90),
-        onChanged: model.type,
+        onChanged: _typed,
       ),
     ),
   );

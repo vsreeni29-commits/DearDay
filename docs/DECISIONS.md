@@ -232,6 +232,7 @@ The owner was not asked about these one by one. They are listed in the Step 3 de
 | Eraser | Takes only the ink it touches. A pen with an eraser at its other end can use that at any time |
 | Finger | Once a stylus was used on the device, a finger only moves the page until "Use finger to draw" is pressed. Without a stylus one finger draws and two fingers move the page |
 | Wrist | While the pen is on the page or just above it, and for half a second after, every other touch is ignored, on the page and on its buttons. What a finger drew in the last 0.7 seconds before the pen came is removed |
+| Hand beside the text pen (correction, 31 Dec 2026) | Once a pen was used on an open page, one touch, a long press or a sliding hand never moves the cursor, chooses words or raises the keyboard. Two short taps within 0.35 seconds and 24 dp of each other do, with no other touch beside them. A finger moves the page from 1.5 seconds after the last pen contact or new word. The handle under the cursor is hidden, because the hand rests there. On a page where no pen was used, one tap works as in every field |
 | Undo | One line for text, ink, eraser, mood and reactions. The last 300 steps, until the page is closed |
 | Saving | 0.6 seconds after the last change, and at once on leaving the page or the app. A page with nothing on it is not kept |
 | Turning the tablet | The paper keeps its own width, so lines break at the same words and drawings stay beside them. A page drawn on the tablet can be moved sideways on the phone |

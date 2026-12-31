@@ -50,6 +50,12 @@ void main() {
       expect(fillPage('One\nTwo\nThree', 2, lines), 'One\nTwo\nThree');
     });
 
+    test('leave a space after the last word alone, so the cursor behind it stays on its line', () {
+      expect(fillPage('One ', 3, lines), 'One \n\n');
+      expect(fillPage('One \n\n\n\n', 3, lines), 'One \n\n');
+      expect(fillPage('One\n  ', 4, lines), 'One\n  \n\n');
+    });
+
     test('are not saved', () {
       expect(written('One\n\nTwo \n\n\n'), 'One\n\nTwo');
       expect(written('\n\n\n'), '');

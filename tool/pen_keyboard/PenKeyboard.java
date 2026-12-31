@@ -5,6 +5,7 @@ import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.text.InputType;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -90,7 +91,8 @@ public class PenKeyboard extends InputMethodService {
         Log.i(TAG, "pen stroke read, field there " + (field != null));
         if (writing && field != null) field.commitText(number ? "7" : "Hello ", 1);
         later.removeCallbacks(finish);
-        later.postDelayed(finish, 600);
+        // Real keyboards wait much longer for the next word. The check asks for that where it matters.
+        later.postDelayed(finish, Settings.Global.getInt(getContentResolver(), "pen_keyboard_waits", 600));
     }
 
     @Override

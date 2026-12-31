@@ -41,18 +41,37 @@ class NumberOrPen extends TextInputType {
 /// half a second longer, no finger or wrist does anything. What a wrist had already begun is broken off.
 mixin PenFirst on GestureBinding {
   /// The page that asked last. An older one that is still closing no longer counts.
-  static Object? page;
-  static bool get wanted => page != null;
+  static Object? _page;
+  static bool get wanted => _page != null;
+
+  static void ask(Object page) => _page = page;
+
+  static void leave(Object page) {
+    if (_page != page) return;
+    _page = null;
+    _near?.cancel();
+    _near = null;
+  }
+
+  /// Whether a finger or a hand is what is touching the screen just now, for those that are asked where it lands.
+  static bool get byHand => _byHand;
+  static bool _byHand = false;
+
+  static Timer? _near;
+
+  /// The pen is there, also when only its handwriting tells so. See [PenWriting].
+  static void near() {
+    _near?.cancel();
+    _near = Timer(const Duration(milliseconds: 500), () => _near = null);
+  }
 
   final _touching = <int, PointerDownEvent>{}, _ignored = <int>{};
-  Timer? _near;
 
   @override
   void handlePointerEvent(PointerEvent event) {
     switch (event.kind) {
       case PointerDeviceKind.stylus || PointerDeviceKind.invertedStylus when wanted:
-        _near?.cancel();
-        _near = Timer(const Duration(milliseconds: 500), () => _near = null);
+        near();
         for (final t in _touching.values.toList()) {
           _touching.remove(t.pointer);
           _ignored.add(t.pointer);
@@ -80,7 +99,9 @@ mixin PenFirst on GestureBinding {
         if (over ? _ignored.remove(event.pointer) : _ignored.contains(event.pointer)) return;
       default:
     }
+    _byHand = event is PointerDownEvent && event.kind == PointerDeviceKind.touch;
     super.handlePointerEvent(event);
+    _byHand = false;
   }
 }
 
@@ -108,6 +129,9 @@ class _Messenger implements BinaryMessenger {
 /// quick stroke moves the page instead. It also starts before Android knows
 /// which field is meant, unless that field was chosen before. So the app's own
 /// fields turn it off with `stylusHandwritingEnabled: false`, and this takes over.
+///
+/// From the first stroke until the writing ends, Android gives the pen to the keyboard app only. The app sees
+/// no more of it than the words that appear, while fingers and hands still arrive.
 class PenWriting extends StatefulWidget {
   const PenWriting({super.key, required this.child});
   final Widget child;

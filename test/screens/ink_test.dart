@@ -5,6 +5,7 @@ import 'package:dear_day/app/home.dart';
 import 'package:dear_day/app/pen.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/reflect/rules/ink.dart';
+import 'package:dear_day/reflect/rules/paper.dart' show written;
 import 'package:dear_day/reflect/rules/reflection.dart';
 import 'package:dear_day/reflect/rules/span.dart';
 import 'package:dear_day/reflect/ui/tools.dart';
@@ -176,6 +177,186 @@ void main() {
     expect(field.textEditingValue.selection, at);
     await penAway(tester);
     await app.settle();
+  }, variant: android);
+
+  group('while the text pen writes', () {
+    late EditableTextState field;
+    late FakeAndroid pen;
+    late double line;
+
+    /// Where line [n] is on the screen, a little to the right of its start.
+    Offset onLine(WidgetTester tester, double n, [double x = 60]) => tester.getTopLeft(words) + Offset(x, line * (n + .5));
+
+    /// What the keyboard app does once it has read some handwriting.
+    Future<void> reads(WidgetTester tester, String text) async {
+      final now = field.textEditingValue, at = now.selection.extentOffset;
+      tester.testTextInput.updateEditingValue(
+        TextEditingValue(
+          text: now.text.replaceRange(at, at, text),
+          selection: TextSelection.collapsed(offset: at + text.length),
+        ),
+      );
+      await tester.pump();
+    }
+
+    /// Writes on line 3. From then on Android shows the pen to the keyboard app only, until the writing ends.
+    Future<App> writing(WidgetTester tester, {Size size = squareTablet}) async {
+      pen = FakeAndroid(tester);
+      final app = await open(tester, size: size);
+      field = tester.state<EditableTextState>(find.byType(EditableText));
+      line = tester.getRect(words).height / field.widget.minLines!;
+      await drag(tester, onLine(tester, 3), const Offset(50, 6));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(pen.starts, hasLength(1));
+      await reads(tester, 'We ');
+      tester.testTextInput.log.clear();
+      return app;
+    }
+
+    Future<void> tapAt(WidgetTester tester, Offset at, {int ms = 60, PointerDeviceKind kind = PointerDeviceKind.touch}) async {
+      Duration now() => Duration(microseconds: tester.binding.clock.now().microsecondsSinceEpoch);
+      final hand = await tester.createGesture(kind: kind);
+      await hand.down(at, timeStamp: now());
+      await tester.pump(Duration(milliseconds: ms));
+      await hand.up(timeStamp: now());
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    for (final size in [squareTablet, squareTablet.flipped, squareTabletZoomed]) {
+      testWidgets('$size: a hand that touches between the words changes nothing, and one line stays one line', (tester) async {
+        final app = await writing(tester, size: size);
+        for (final (wait, word) in [(100, 'walked '), (700, 'to '), (1500, 'the '), (4000, 'old '), (12000, 'mill')]) {
+          await tester.pump(Duration(milliseconds: wait));
+          final before = field.textEditingValue.selection;
+          await tapAt(tester, onLine(tester, 5, 200));
+          await tapAt(tester, onLine(tester, 7, 120), ms: 200);
+          await tester.pump(const Duration(milliseconds: 500));
+          await tapAt(tester, onLine(tester, 4, 300), ms: 900);
+          expect(field.textEditingValue.selection, before, reason: '$wait ms after the pen');
+          await reads(tester, word);
+        }
+        expect(pen.told, isNot(contains('TextInput.show')), reason: 'the keyboard would end the writing');
+        expect((await onPaper(app))!.text, '\n\n\nWe walked to the old mill');
+      }, variant: android);
+    }
+
+    testWidgets('a hand below the cursor does not drag it along', (tester) async {
+      final app = await writing(tester);
+      // A tap of the pen shows a handle under the cursor.
+      await tester.pump(const Duration(seconds: 2));
+      await tapAt(tester, onLine(tester, 3), kind: PointerDeviceKind.stylus);
+      await tester.pump(const Duration(seconds: 1));
+      final before = field.textEditingValue.selection;
+      final caret = field.renderEditable.localToGlobal(field.renderEditable.getLocalRectForCaret(before.extent).bottomCenter);
+      for (final by in [const Offset(40, 90), const Offset(-30, 60), const Offset(150, 0)]) {
+        await drag(tester, caret + const Offset(0, 12), by, kind: PointerDeviceKind.touch);
+        await tester.pump(const Duration(milliseconds: 600));
+        expect(field.textEditingValue.selection, before, reason: '$by');
+      }
+      await app.settle();
+    }, variant: android);
+
+    testWidgets('the pen writes right below the cursor too, instead of dragging it', (tester) async {
+      final app = await writing(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tapAt(tester, onLine(tester, 3), kind: PointerDeviceKind.stylus);
+      await tester.pump(const Duration(seconds: 1));
+      pen.starts.clear();
+      final caret = field.renderEditable.getLocalRectForCaret(field.textEditingValue.selection.extent);
+      await drag(tester, field.renderEditable.localToGlobal(caret.bottomCenter + const Offset(0, 14)), const Offset(50, 4));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(pen.starts, hasLength(1));
+      await reads(tester, 'below');
+      expect((await onPaper(app))!.text, '\n\n\nWe \nbelow');
+      await penAway(tester);
+    }, variant: android);
+
+    testWidgets('two quick taps of a finger on one spot are meant, and move the cursor', (tester) async {
+      await writing(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tapAt(tester, onLine(tester, 6));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tapAt(tester, onLine(tester, 6) + const Offset(6, -4));
+      expect(field.textEditingValue.selection, const TextSelection.collapsed(offset: 9));
+      expect(pen.told, contains('TextInput.show'), reason: 'so it can be typed there');
+      await tester.pump(const Duration(seconds: 1));
+    }, variant: android);
+
+    for (final (what, second, gap, ms) in [
+      ('far from each other', const Offset(70, 0), 120, 60),
+      ('on two lines', const Offset(0, 50), 120, 60),
+      ('too slow', Offset.zero, 700, 60),
+      ('resting', Offset.zero, 120, 600),
+    ]) {
+      testWidgets('two touches are not meant when they are $what', (tester) async {
+        await writing(tester);
+        await tester.pump(const Duration(seconds: 2));
+        final before = field.textEditingValue.selection;
+        await tapAt(tester, onLine(tester, 6), ms: ms);
+        await tester.pump(Duration(milliseconds: gap));
+        await tapAt(tester, onLine(tester, 6) + second, ms: ms);
+        await tester.pump(const Duration(seconds: 1));
+        expect(field.textEditingValue.selection, before);
+      }, variant: android);
+    }
+
+    testWidgets('two taps beside a resting hand are not meant', (tester) async {
+      await writing(tester);
+      await tester.pump(const Duration(seconds: 2));
+      final before = field.textEditingValue.selection;
+      final hand = await tester.startGesture(onLine(tester, 8, 300), pointer: 500);
+      await tapAt(tester, onLine(tester, 6));
+      await tester.pump(const Duration(milliseconds: 120));
+      await tapAt(tester, onLine(tester, 6));
+      await hand.up();
+      await tester.pump(const Duration(seconds: 1));
+      expect(field.textEditingValue.selection, before);
+    }, variant: android);
+
+    testWidgets('one tap of the pen moves the cursor', (tester) async {
+      await writing(tester);
+      await tester.pump(const Duration(seconds: 2));
+      await tapAt(tester, onLine(tester, 6), kind: PointerDeviceKind.stylus);
+      expect(field.textEditingValue.selection.extentOffset, 9);
+      await penAway(tester);
+    }, variant: android);
+
+    testWidgets('a finger moves the page only when nothing is being written, and presses buttons', (tester) async {
+      final app = await writing(tester), now = field.textEditingValue;
+      // More below, so there is something to move.
+      tester.testTextInput.updateEditingValue(now.copyWith(text: '${written(now.text)} ${'\n' * 40}The end'));
+      await app.settle();
+      final low = onLine(tester, 9, 300);
+      for (final wait in [100, 600, 1200]) {
+        await reads(tester, 'more ');
+        await tester.pump(Duration(milliseconds: wait));
+        await drag(tester, low, const Offset(0, -120), kind: PointerDeviceKind.touch);
+        await tester.pump(const Duration(milliseconds: 50));
+        expect(scrolled(tester), 0, reason: '$wait ms after a word appeared');
+      }
+      await tester.pump(const Duration(seconds: 2));
+      await drag(tester, low, const Offset(0, -120), kind: PointerDeviceKind.touch);
+      await app.settle();
+      expect(scrolled(tester), greaterThan(60));
+      expect(field.textEditingValue.selection.extentOffset, 21, reason: 'the cursor stays at the last word');
+      await app.tap('tools');
+      expect(find.byType(ToolTray), findsOneWidget);
+      await tapAt(tester, onLine(tester, 6));
+      await app.settle();
+      expect(find.byType(ToolTray), findsNothing, reason: 'a touch on the paper closes the tools');
+    }, variant: android);
+  });
+
+  testWidgets('without a pen one tap of a finger moves the cursor, as in every field', (tester) async {
+    FakeAndroid(tester);
+    final app = await open(tester);
+    final box = tester.getRect(words), line = box.height / tester.state<EditableTextState>(find.byType(EditableText)).widget.minLines!;
+    await app.type('words', 'One line');
+    await app.settle();
+    await tester.tapAt(box.topLeft + Offset(60, line * 4.5));
+    await app.settle();
+    final field = tester.state<EditableTextState>(find.byType(EditableText));
+    expect(field.textEditingValue.selection.extentOffset, 'One line'.length + 4);
   }, variant: android);
 
   testWidgets('fingers work as always on every other page of the app', (tester) async {

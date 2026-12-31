@@ -27,7 +27,9 @@ int paperLines({required int text, required double ink, required double room}) {
 String written(String text) => text.replaceFirst(RegExp(r'\s+$'), '');
 
 /// Adds empty lines below the words, so a pen can write on any of them. [lines] counts the lines a text takes.
+/// Only empty lines at the very end come and go. A space after the last word stays, or the cursor behind it
+/// would find itself on the next line.
 String fillPage(String text, int total, int Function(String text) lines) {
-  final words = written(text);
+  final words = text.replaceFirst(RegExp(r'\n+$'), '');
   return words + '\n' * math.max(0, total - lines(words));
 }

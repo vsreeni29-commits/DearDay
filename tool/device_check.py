@@ -638,7 +638,10 @@ def reflect(name):
     w, h = size()
     x, y = l + (r - l) // 4, t + (min(b, h) - t) * 2 // 5
     if pen:
+        shell('settings put global pen_keyboard_waits 8000')
         shell(f'input stylus swipe {x} {y} {x + 60} {y + 40} 120')
+        hand_beside_the_pen(x, y, h * 12 // 100)
+        shell('settings delete global pen_keyboard_waits')
     else:
         shell(f'input tap {x} {y}')
         time.sleep(2)
@@ -681,6 +684,41 @@ def reflect(name):
     if find('Hello', wait=2):
         fail('The reflection was not deleted')
     tap('^Activity$')
+
+
+def hand_beside_the_pen(x, y, lower):
+    """Android gives the pen to the keyboard until the writing ends, and the hand still arrives in the app.
+    Touching the paper then must not move the cursor, so the next word goes behind the first one."""
+    said = len(keyboard_says())
+    time.sleep(1.5)
+    shell(f'input touchscreen tap {x + 150} {y + lower}')
+    shell(f'input touchscreen swipe {x + 60} {y + lower} {x + 60} {y + lower} 900')
+    if any(line == 'pen ends' for line in keyboard_says()[said:]):
+        fail('The writing had ended before the hand came, so nothing was checked')
+    shell(f'input stylus swipe {x + 300} {y} {x + 360} {y + 40} 120')
+    time.sleep(1.5)
+    # Two quick taps are meant. Here they can be too slow for that, so it may take a few tries.
+    for turn in range(1, 7):
+        shell(f'input touchscreen tap {x} {y + lower}; input touchscreen tap {x} {y + lower}')
+        time.sleep(1)
+        if 'keyboard shown' in keyboard_says()[said:]:
+            break
+    else:
+        fail('Two quick taps of a finger did not raise the keyboard')
+    shell('input text two')
+    end = time.time() + 10
+    while 'two' not in fields()[0][0] and time.time() < end:
+        time.sleep(1)
+    words = fields()[0][0].strip()
+    print(f'    a hand beside the pen, then two taps ({turn} tries): {words!r}')
+    if not re.fullmatch(r'Hello Hello *\n+two', words):
+        what_android_says()
+        fail('The hand moved the cursor, or the two taps did not')
+    end = time.time() + 12
+    while 'pen ends' not in keyboard_says()[said:]:
+        if time.time() > end:
+            fail(f'The writing does not end. The keyboard says {keyboard_says()[said:]}')
+        time.sleep(1)
 
 
 def use_test_keyboard():
