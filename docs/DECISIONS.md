@@ -20,10 +20,12 @@ Evidence labels: **commit** means it is recorded in the plan at that commit. **o
 | 2026-12-31 | Step 4 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 4 ends |
 | 2026-12-31 | **Step 4, Expense, accepted** with the corrections of section 4g and the chart with two columns. "I approve the changes. Go ahead and move to the next step or the next module." This also opens Step 5 for planning and building | owner answer | Accepting Step 5 or later, merging, or a release |
 | 2026-12-31 | Step 5 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 5 ends |
+| 2027-01-01 | **Step 5, Goals, accepted** with the corrections of section 4i. "I accept step 5 goals, so they are fine. So you can go ahead." This also opens Step 6 for planning and building | owner answer | Accepting Step 6 or later, merging, or a release |
+| 2027-01-01 | Step 6 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 6 ends |
 
 **Working agreement (2026-12-29, owner answer):** never assume. Ask when something is unclear or forgotten. When earlier context has been lost or a new session starts, tell the owner, say what is missing, and give them text to paste. On 2026-12-31 the owner asked again that the latest change always goes into these documents, so nothing is lost when a conversation is shortened. The text to paste is kept in `docs/HANDOFF.md`.
 
-Steps 5 to 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
+Steps 6 and 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
 
 **The owner's device (2026-12-30, owner answer):** a OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16, which is Android 16. "We are purely developing it for" this tablet. The owner asked for this to be recorded here. **Tablet first, keep the others:** everything is designed, shown and checked for this tablet. The phone and Windows versions keep working through automatic tests and need no review by the owner.
 
@@ -156,7 +158,7 @@ The owner tested Step 4 on the tablet: "remaining of things are fine", with one 
 
 ## 4i. Corrections to Step 5 after the owner's test (2026-12-31, owner request)
 
-The owner tested Goals on the tablet and found "some huge gaps in it". Step 5 is **not accepted**. Where this section and 4h differ, this one counts. The owner asked for it to be in all the documents, so that it is never forgotten. Built in `bffe9a7` and shown again on 1 January 2027. The owner's answer is still to come.
+The owner tested Goals on the tablet and found "some huge gaps in it". That first version was not accepted. Where this section and 4h differ, this one counts. The owner asked for it to be in all the documents, so that it is never forgotten. Built in `bffe9a7`, shown again and accepted on 1 January 2027.
 
 **The purpose, in the owner's sense:** the owner does not know how much to save. The owner says what is wanted and by which month and year. The app says how much has to be saved each month, from the money that is really left, and keeps that true as life goes on.
 
@@ -179,6 +181,28 @@ The details, asked as multiple-choice questions on the same day:
 | Whether the bank balance of today counts | The owner says how much of it. When a goal is added, the app shows what is available, and the owner chooses how much of it goes to this goal. The rest is not touched |
 | How saving in an RD is entered in Money | The app asks once a month whether it was saved, as before, and enters it after the yes. It does not enter itself |
 | What a lump sum does to a loan | The EMI stays the same and the loan ends sooner |
+
+## 4j. Step 6 choices, Food (2027-01-01, owner answers)
+
+| Question | Decision |
+|---|---|
+| Model that recognises a dish from a photo | The new small one, 26 MB (`PE-Core-S-16-384`, Apache 2.0). It compares the photo with a list of dish names, so it knows every dish whose name is in the list. Chosen from the measured results below. This replaces the two models named in the plan |
+| A barcode that is not among the built-in products | The owner types the values from the label once, and the barcode is known from then on. **The app stays without internet permission.** This replaces the lookup on the internet in the plan. About 15,700 Indian packaged products from Open Food Facts are built in |
+| How a day of eating is divided | Morning, Afternoon, Evening and Night, the same four parts of the day as in Activity, by the time it was eaten |
+| Body weight | Yes, with a curve. The weight is entered whenever the owner likes and is shown next to the calories. No advice and no diet plan |
+| Photo of a meal | A small copy is kept with the entry, only on the device and in the backup file. It can be removed any time |
+
+Decided earlier and still true: daily targets are typed in by the owner. The Indian recipe file is imported on each device and never put into the public repository. A missing value is shown as "not measured", never as zero. A photo never sets calories by itself: the owner picks the dish and enters the amount.
+
+**Measured on 1 January 2027**, on pictures of 80 Indian dishes from the Khana collection, up to 25 of each dish. None of the models names this collection as its training data. The pictures are neater than photos taken in a kitchen, so real use will be somewhat worse.
+
+| Model | Size | Knows, of the 80 dishes | Right dish in its first 3 guesses, of all pictures |
+|---|---|---|---|
+| PE-Core-S, chosen, among 330 names | 26 MB | all | 86% |
+| PE-Core-T, among 330 names | 8 MB | all | 80% |
+| 46 Indian dishes (`vit-indian-food-46`) | 87 MB | 40 | 42%, and 82% of the dishes it knows |
+| 80 Indian dishes, from the plan | 343 MB | 29 | 29%, and 79% of the dishes it knows |
+| 101 mostly Western dishes, from the plan | 10 MB | 9 | 1% |
 
 ## 5. Reproducing the chosen design
 
@@ -212,7 +236,7 @@ Sources, best first:
 
 Questions 2 and 3, about handwriting on the writing pages, are answered in section 4d.
 
-**Later steps:** the choice of on-device food photo model from measured results (Step 6).
+The choice of the food photo model is answered in section 4j.
 
 ## 7. Choices made while building Step 1
 

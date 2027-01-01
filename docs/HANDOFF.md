@@ -3,8 +3,8 @@
 **Date:** 1 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `bffe9a7`. Commits after it change only these records and the device check
-**Latest owner request (31 Dec 2026):** after testing the first version of Step 5 on the tablet: "there are some huge gaps in it". Goals has to work from the recurring payments and the real spending in Money, ask by which month and year something is wanted, and say how much to save each month for it. The whole request and the owner's four answers are in `docs/DECISIONS.md` section 4i
-**Last completed action:** The corrections to Step 5 are built (`bffe9a7`) and the demo is shown again. The owner has not accepted Step 5 yet. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`
+**Latest owner request (1 Jan 2027):** "I accept step 5 goals, so they are fine. So you can go ahead." Step 6, Food, is open. The owner answered six questions about it on the same day, see `docs/DECISIONS.md` section 4j
+**Last completed action:** The photo models and the food data were measured and the owner chose. The plan for Step 6 is next. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
 
 ## Where each step stands
 
@@ -15,14 +15,15 @@
 | 2 Time (PERT) | Yes | Automated, all pass | Yes, twice | **Yes, 30 Dec 2026** |
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
-| 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **No, waiting for the owner.** The first version `4a02092` was not accepted on 31 Dec 2026 |
-| 6 and 7 | No | No | No | No |
+| 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
+| 6 Food | Started on 1 Jan 2027 | No | No | No |
+| 7 Final integration and release | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
 ## Approval boundary
 
-Step 5, Goals, is the only authorized scope. Not authorized: Step 6 or later, a public release, merging or force-pushing. The work of Step 5 may be committed and pushed to this branch without asking each time. That permission ends with Step 5
+Step 6, Food, is the only authorized scope. Not authorized: Step 7, a public release, merging or force-pushing. The work of Step 6 may be committed and pushed to this branch without asking each time. That permission ends with Step 6
 
 ## Local only, not in Git
 
@@ -147,12 +148,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. **Does the owner accept Step 5, Goals, with its corrections?** Asked with the demo of 1 January 2027
+1. None now. The acceptance of Step 6 is asked with its demo
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Stop and wait for the owner's answer to question 1. Correct what the owner finds in Step 5. Do not start Step 6, Food, before the owner's explicit acceptance.**
+**Build Step 6, Food, by its plan in `docs/superpowers/plans/`, show the demo, then stop and wait for the owner's explicit acceptance. Do not start Step 7 before it.**
 
 ## Text to paste into a new session
 

@@ -56,7 +56,7 @@ Goals gets `pay_by` (how the extra reaches the loan), `pot_rate` (what the RD ea
 - [x] 5. Forms, list, page of a goal, "Every month", tablet first
 - [x] 6. Samples, pictures, browser check, emulator check
 - [x] 7. All tests, GitHub, records
-- [ ] 8. Demo. Stop.
+- [x] 8. Demo. Stop. Accepted by the owner on 1 January 2027.
 
 ## Cases most likely to hurt a person
 
