@@ -80,8 +80,9 @@ def screen():
     global chosen_field
     chosen_field = None
     for _ in range(5):
-        shell('uiautomator dump /sdcard/ui.xml', check=False)
-        text = shell('cat /sdcard/ui.xml', check=False)
+        # Not in the shared storage: Android's list of recent files would show it and be built anew at every look.
+        shell('uiautomator dump /data/local/tmp/ui.xml', check=False)
+        text = shell('cat /data/local/tmp/ui.xml', check=False)
         if text.startswith('<?xml'):
             break
         time.sleep(1)
@@ -1247,6 +1248,21 @@ def choose_newest_picture(name):
         tap(r'^(Add|Done|Select|Open)( \(1\))?$')
 
 
+def choose_file(name):
+    """In Android's own list of files. It is pressed again only while that list is still open, and the log says so."""
+    for press in range(1, 4):
+        hit = find(rf'^{re.escape(name)}$', wait=40 if press == 1 else 0)
+        if hit:
+            _, _, l, t, r, b = hit
+            shell(f'input tap {(l + r) // 2} {(t + b) // 2}')
+        for _ in range(5):
+            time.sleep(1.5)
+            if not find('^Show roots$|^Preview the file', wait=0):
+                print(f'    {name} was chosen with press {press}')
+                return
+    fail(f'Android still shows its list of files after {name} was pressed three times')
+
+
 def allow_camera():
     """Answers Android's question. The app may ask only once. Whether a press was not taken is told too."""
     yes = r'^While using the app$'
@@ -1382,7 +1398,7 @@ def food_recipes():
     scroll_to('Bring in a thousand Indian recipes')
     tap('Bring in a thousand Indian recipes')
     tap('^Choose the file$')
-    tap(r'INDB\.xlsx', wait=40)
+    choose_file('INDB.xlsx')
     expect(r'^1,?\d\d\d recipes are on this device', wait=60)
     picture('food-recipes')
     tap('^Close$')
