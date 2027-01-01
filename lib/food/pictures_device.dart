@@ -17,8 +17,24 @@ class DevicePictures implements Pictures {
   @override
   bool get camera => Platform.isAndroid;
 
+  /// There is one camera at a time, because closing any of them lets go of whichever is on.
+  static _DeviceCamera? _on;
+  static Future<void> _before = Future.value();
+
   @override
   Future<LiveCamera> open() async {
+    final before = _before, done = Completer<void>();
+    _before = done.future;
+    await before;
+    try {
+      await _on?.close();
+      return _on = await _open();
+    } finally {
+      done.complete();
+    }
+  }
+
+  Future<_DeviceCamera> _open() async {
     try {
       final all = await device.availableCameras();
       final back = all.where((c) => c.lensDirection == device.CameraLensDirection.back).firstOrNull ?? all.firstOrNull;
@@ -56,7 +72,8 @@ class _DeviceCamera implements LiveCamera {
   }
   final device.CameraController _eye;
   late final StreamController<String> _codes;
-  bool _busy = false, _closed = false;
+  bool _busy = false;
+  Future<void>? _closing;
   final _sinceLast = Stopwatch()..start();
 
   @override
@@ -75,7 +92,7 @@ class _DeviceCamera implements LiveCamera {
 
   /// Three times a second is enough, and the camera never waits for it.
   Future<void> _look(device.CameraImage frame) async {
-    if (_busy || _closed || _sinceLast.elapsedMilliseconds < 300) return;
+    if (_busy || _closing != null || _sinceLast.elapsedMilliseconds < 300) return;
     _busy = true;
     _sinceLast.reset();
     try {
@@ -109,9 +126,9 @@ class _DeviceCamera implements LiveCamera {
   }
 
   @override
-  Future<void> close() async {
-    if (_closed) return;
-    _closed = true;
+  Future<void> close() => _closing ??= _close();
+
+  Future<void> _close() async {
     try {
       await _stop();
     } catch (_) {

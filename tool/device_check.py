@@ -1221,6 +1221,8 @@ def barcode_png(path, code, thin=5):
 def give(file, name):
     """Puts a picture or a file where the device looks for them, as the newest."""
     adb('push', str(file), f'/sdcard/Download/{name}')
+    # A copied file keeps its old date, and Android's "Recent" leaves out what is older than a few weeks.
+    shell(f'touch /sdcard/Download/{name}')
     shell(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/{name}', check=False)
     shell('content call --uri content://media --method scan_volume --arg external_primary', check=False)
     time.sleep(3)
@@ -1310,6 +1312,19 @@ def camera_is_on():
     return APP in now.group(1)
 
 
+def camera_goes_off(where, limit=30):
+    """Android reports a closed or covered app late on a slow emulator, and the camera's library then takes its time."""
+    since = time.monotonic()
+    while camera_is_on():
+        if time.monotonic() - since > limit:
+            told = shell('dumpsys activity activities')
+            print('\n'.join('    ' + line.strip()[:200] for line in told.splitlines() if re.search(r'topResumed|ResumedActivity|state=', line))[:2000])
+            print('   ', shell('dumpsys media.camera')[:1500].replace('\n', '\n    '))
+            fail(f'The camera is still on {where} after {limit} seconds')
+        time.sleep(.5)
+    print(f'    the camera went off {where} within {time.monotonic() - since:.1f} seconds')
+
+
 def food_live():
     """The camera itself: a photo is taken and looked at. It is off behind another app and after its page is closed."""
     open_food()
@@ -1319,9 +1334,7 @@ def food_live():
     if not camera_is_on():
         fail('The camera is shown, but Android says that it is off')
     shell('input keyevent KEYCODE_HOME')
-    time.sleep(4)
-    if camera_is_on():
-        fail('The camera is still on behind another app')
+    camera_goes_off('behind another app')
     shell(f'am start -W -n {APP}/com.dearday.dear_day.MainActivity')
     expect('What the camera sees', wait=30)
     time.sleep(2)
@@ -1334,9 +1347,7 @@ def food_live():
     expect('What the camera sees', wait=30)
     tap('^Close$')
     expect("The day's thali")
-    time.sleep(2)
-    if camera_is_on():
-        fail('The camera is still on')
+    camera_goes_off('after its page was closed')
 
 
 def food_barcode():
@@ -1393,6 +1404,9 @@ def food_target_and_weight():
     tell(fields()[0], '70.5')
     tap('^Save$')
     expect('70.5 kg')
+    scroll_to('^Calories a day in', at=.8, start=.55)
+    print('   ', expect('^Calories a day in')[0])
+    picture('food-calories')
     open_food()
     expect('limit 2,000 kcal')
     expect('weight 70.5 kg')

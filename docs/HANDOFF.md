@@ -2,7 +2,7 @@
 
 **Date:** 1 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** the newest commit that changes `lib/`. `83bbcb3` was built and checked on GitHub in full. `4d422f2` passed all tests, Windows and the APK, and the commit after it adds the calories below the weight curve and two small corrections
+**Inspected source revision:** the newest commit that changes `lib/`. `83bbcb3` was built and checked on GitHub in full. `6da6212`, with the calories below the weight curve, passed all tests, Windows and the APK. The commit after it only changes how the camera is opened again
 **Latest owner request (1 Jan 2027):** "I accept step 5 goals, so they are fine. So you can go ahead." Step 6, Food, is open. The owner answered six questions about it on the same day, see `docs/DECISIONS.md` section 4j
 **Last completed action:** Food is built: the page, all forms, the camera with barcodes and the photo model, the recipe import, the new Android check. What is missing is listed under "Next permitted action". The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
 
@@ -55,9 +55,13 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `6da6212` | All 1,711 tests here. GitHub: tests, Windows, APK, and the tablet emulator with Money and with Goals | Pass |
+| Same | GitHub, the check `food` | 7 of 9 steps pass: a food by its name, a label typed with the tablet turned, a picture named on the device in 6.4 seconds with the camera's question asked once, a barcode in a picture, a target and the weight, no crash. The two others were stopped by mistakes of the check: it gave the camera 4 seconds to go off behind another app, where its library allows itself up to 10 and Android reports a covered app late, and the recipe file it copied was too old for Android's list of recent files. Both are corrected |
+| Same | GitHub, the tablet emulator with the checks of Steps 1 to 3 | Did not start: the download of the emulator broke off. It is tried three times now |
+| Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size, with the calories below the weight curve, no outside requests | Pass |
 | `4d422f2` | All 1,699 tests here. GitHub: tests, Windows, APK, and the tablet emulator with the checks of Steps 1 to 3, with Money and with Goals | Pass |
 | Same | GitHub, the first run of the new check `food`: a food found by its name, a label typed in with the tablet turned | Pass |
-| Same | The same check, from the photo on | Stopped. Android's question about the camera was still there after its button was pressed. The next run tells whether the press was not taken or the app asked twice |
+| Same | The same check, from the photo on | Stopped. Android's question about the camera was still there after its button was pressed. The next run showed that the app asks once only, so the press had not been taken |
 | `83bbcb3`, Food without its last corrections | GitHub: tests, Windows and APK. New: the photo model gives the same numbers on Windows as the original tools, in about 0.6 seconds a picture, and the library that runs it writes none of the events Windows could collect. The APK asks for the camera and neither for the internet nor for the state of the network or shared storage | Pass |
 | `996bc7b`, the same app code | All 1,675 tests here, `flutter analyze`. New for Food: amounts, sums with what was not measured, labels, targets over time, search among 28,000 foods, barcodes held in any direction, the recipe file, the update from database versions 1 to 7, every page and form at the tested screen sizes with normal and double text, the photo model against the original tools | Pass |
 | `12343b8` | GitHub: Windows and the APK | Failed, both corrected. The library wrote 3 events before it was told not to, so it is told before it starts now. And the camera library had brought two rights along that the app does not need |
@@ -127,6 +131,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
+- Found and corrected in Step 6: closing the camera page and opening it again at once could leave it without a picture, because the camera's library lets go of whichever camera is on, not only of the one that is closed. There is one camera at a time now, and opening waits for the one before (`DevicePictures.open`, `test/food/one_camera_test.dart`).
 - Found and corrected in Step 6: the calories that were promised next to the weight were missing. They stand below the curve now, for the same days (`caloriesOf` in `calories.dart`). A year is read with its calories only, because reading everything took half a second here.
 - Found and corrected in Step 6: a camera that was refused first and then allowed in the settings of the device was still missed on coming back.
 - Found and corrected in Step 6: "moong dal" found only packets of dry dal and fried snacks, with about three times the energy of a cooked dal. The cooked "Dal" comes first now, whichever dal is meant (`_alsoCalled` in `search.dart`). And "moong" alone found peanuts first, because "moongphali" begins like it.
