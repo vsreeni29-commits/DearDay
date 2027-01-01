@@ -67,7 +67,8 @@ class DayOfFood {
         missing.add(entry);
       } else {
         measured = true;
-        sum += v;
+        // Calories are shown without decimals. Added up as they are shown, the sum is the one a reader gets too.
+        sum += nutrient == Nutrient.energy ? v.roundToDouble() : v;
       }
     }
     return Total(measured || missing.isEmpty ? sum : null, missing);
@@ -75,10 +76,11 @@ class DayOfFood {
 
   /// Where [nutrient] came from, the most first.
   List<({Entry entry, double amount, double share})> sources(Nutrient nutrient) {
-    final all = total(nutrient).amount ?? 0;
-    return [
+    final all = [
       for (final (:entry, :values) in _values)
-        if (values[nutrient] case final v? when v > 0) (entry: entry, amount: v, share: v / all),
-    ]..sort((a, b) => b.amount.compareTo(a.amount));
+        if (values[nutrient] case final v? when v > 0) (entry, v),
+    ];
+    final sum = all.fold(0.0, (sum, e) => sum + e.$2);
+    return [for (final (entry, v) in all) (entry: entry, amount: v, share: v / sum)]..sort((a, b) => b.amount.compareTo(a.amount));
   }
 }

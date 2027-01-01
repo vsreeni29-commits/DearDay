@@ -26,6 +26,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: ./.github/actions/flutter
       - run: sudo apt-get update -q && sudo apt-get install -qy libsqlite3-dev fonts-noto-color-emoji
+      - run: tool/get_onnx.sh
       - run: flutter analyze
       - run: flutter test --concurrency=4
 
@@ -123,7 +124,10 @@ jobs:
         shell: pwsh
         run: tool\windows_check.ps1
       - name: Check that Windows keeps and removes reminders
-        run: flutter test integration_test -d windows
+        run: flutter test integration_test/reminders_test.dart -d windows
+      - name: Check that the photo model works and sends nothing
+        shell: pwsh
+        run: tool\windows_photo_model.ps1
       - uses: actions/upload-artifact@v7
         with:
           name: dear-day-windows

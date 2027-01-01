@@ -11,6 +11,12 @@ import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/reminders.dart';
 import 'package:dear_day/core/speech.dart';
+import 'package:dear_day/food/eyes.dart';
+import 'package:dear_day/food/pictures.dart';
+import 'package:dear_day/food/rules/dishes.dart';
+import 'package:dear_day/food/rules/picture.dart';
+import 'package:dear_day/food/sample_pictures.dart';
+import 'package:dear_day/food/state.dart' show BuiltIn, builtInProvider, openBuiltIn;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart' show OffsetLayer;
@@ -75,12 +81,78 @@ class FakeSpeech implements SpeechDevice {
   Future<bool> fetchPackage() async => fetched = true;
 }
 
+/// A camera that sees what the test holds in front of it.
+class FakePictures implements Pictures {
+  @override
+  bool camera = true;
+  CameraTrouble? trouble;
+  Uint8List? chosen, file;
+
+  /// The camera that is on.
+  FakeCamera? live;
+  int opened = 0;
+
+  @override
+  Future<LiveCamera> open() async {
+    if (trouble case final t?) throw t;
+    opened++;
+    return live = FakeCamera(this);
+  }
+
+  @override
+  Future<Uint8List?> choose() async => chosen;
+  @override
+  Future<Uint8List?> chooseFile() async => file;
+}
+
+class FakeCamera implements LiveCamera {
+  FakeCamera(this._from);
+  final FakePictures _from;
+  final _codes = StreamController<String>();
+  void holdCode(String code) => _codes.add(code);
+
+  @override
+  Widget get view => const AspectRatio(
+    aspectRatio: 4 / 3,
+    child: ColoredBox(color: Color(0xFF336699)),
+  );
+  @override
+  Stream<String> get codes => _codes.stream;
+  @override
+  Future<Uint8List> shoot() => paintBreakfast();
+  @override
+  Future<void> close() async => _from.live = null;
+}
+
+/// Gives the answers of the painted breakfast and counts.
+class FakeEyes implements Eyes {
+  final boxes = <Box>[];
+  bool rested = true, broken = false;
+  @override
+  bool get open => !rested;
+  @override
+  Future<List<Dish>> look(Pixels picture, {Box box = Box.whole}) async {
+    if (broken) throw StateError('no model');
+    rested = false;
+    boxes.add(box);
+    return const SampleEyes().look(picture, box: box);
+  }
+
+  @override
+  Future<void> rest() async => rested = true;
+}
+
+/// Reading all foods takes a moment, so every test of a file uses the same ones.
+BuiltIn? _builtIn;
+
 class App {
   App(this.tester, this.db, this.reminders, this.speech);
   final WidgetTester tester;
   final AppDatabase db;
   final FakeReminders reminders;
   final FakeSpeech speech;
+  final pictures = FakePictures();
+  final eyes = FakeEyes();
   late DateTime now;
 
   ProviderContainer get container => ProviderScope.containerOf(tester.element(find.byType(DearDayApp)));
@@ -100,6 +172,15 @@ class App {
     await tester.ensureVisible(f);
     await tester.pump();
     await tester.tap(f);
+    await settle();
+  }
+
+  /// Lets happen what really takes time, such as work in the background.
+  Future<void> wait([int milliseconds = 300]) async {
+    for (var i = 0; i < milliseconds; i += 30) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 30));
+    }
     await settle();
   }
 
@@ -185,7 +266,13 @@ Future<App> startApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        platformProvider.overrideWithValue(AppPlatform(db: db, backups: backups, reminders: app.reminders, speech: app.speech)),
+        platformProvider.overrideWithValue(
+          AppPlatform(db: db, backups: backups, reminders: app.reminders, speech: app.speech, pictures: app.pictures, eyes: app.eyes),
+        ),
+        builtInProvider.overrideWith((ref) async {
+          Uint8List file(String name) => File('assets/food/$name.gz').readAsBytesSync();
+          return _builtIn ??= openBuiltIn((file('foods'), file('products')));
+        }),
         nowSource.overrideWithValue(() => app.now),
       ],
       child: const DearDayApp(),

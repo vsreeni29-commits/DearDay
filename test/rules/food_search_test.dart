@@ -214,4 +214,14 @@ void main() {
       expect(watch.elapsedMilliseconds / words.length, lessThan(60));
     });
   });
+
+  test('several places are searched as if they were one', () {
+    final foods = Catalogue.read(File('assets/food/foods.gz').readAsBytesSync()).all;
+    final own = [food('o1', 'My dosa'), food('o2', 'Protein bar', brand: 'Home'), food('r1', 'Plain dosa')];
+    final one = FoodSearch([...foods, ...own]), places = [FoodSearch(foods), FoodSearch(own)];
+    for (final words in ['dosa', 'plain dosa', 'egg', 'eg', 'bannana', 'protein', 'home bar', 'curd rice', 'dossa', 'qwertz', 'milk 1%']) {
+      expect([for (final f in FoodSearch.among(places, words)) f.key], [for (final f in one.find(words)) f.key], reason: words);
+    }
+    expect(FoodSearch.among(places, 'dosa', often: {'o1': 3}).first.key, 'o1');
+  });
 }

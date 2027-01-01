@@ -1,0 +1,83 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/day_time.dart';
+import '../../theme/sky.dart';
+import '../rules/day.dart';
+import '../rules/nutrients.dart';
+import 'amount_form.dart';
+import 'fields.dart';
+
+/// Something that was eaten, on the page of its day.
+class FoodCard extends ConsumerWidget {
+  const FoodCard({super.key, required this.entry, required this.narrow});
+  final Entry entry;
+
+  /// In a narrow column the name gets the whole width, and the numbers stand below it.
+  final bool narrow;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = SkyScope.of(context), e = entry, v = e.values;
+    final energy = v[Nutrient.energy], protein = v[Nutrient.protein];
+    final name = Text(
+      e.name,
+      maxLines: narrow ? 3 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: anek(19, weight: 650, color: s.ink, height: 1.15),
+    );
+    final soft = anek(16, color: s.soft, height: 1.25);
+    final calories = energy == null ? '– kcal' : Nutrient.energy.show(energy);
+    final grams = protein == null ? null : '${Nutrient.protein.show(protein)} protein';
+    return MergeSemantics(
+      child: Material(
+        color: s.ground,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: () => openEntry(context, e),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
+            child: Row(
+              children: [
+                FoodSign(name: e.name, photo: e.photo),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      name,
+                      if (narrow) ...[
+                        Text(together('${e.howMuch}, ${clock(e.minute)}'), style: soft),
+                        Text.rich(
+                          TextSpan(
+                            text: calories,
+                            style: anek(17, weight: 700, color: s.ink, height: 1.25),
+                            children: [if (grams != null) TextSpan(text: ', $grams', style: soft)],
+                          ),
+                        ),
+                      ] else ...[
+                        Text(together(e.howMuch), style: soft),
+                        Text(clock(e.minute), style: soft),
+                      ],
+                    ],
+                  ),
+                ),
+                if (!narrow) ...[
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(calories, style: anek(19, weight: 700, color: s.ink)),
+                      if (grams != null) Text(grams, style: anek(16, color: s.soft)),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

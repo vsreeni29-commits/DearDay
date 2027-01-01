@@ -326,8 +326,21 @@ Future<void> openSheet(BuildContext context, Widget page) {
 
 /// The frame for everything opened with [openPanel].
 class Panel extends StatelessWidget {
-  const Panel({super.key, required this.title, required this.children, this.action, this.onAction, this.trailing, this.problem});
+  const Panel({
+    super.key,
+    required this.title,
+    required this.children,
+    this.action,
+    this.onAction,
+    this.trailing,
+    this.problem,
+    this.fixed,
+    this.actionKey,
+  });
   final String title;
+
+  /// Stays where it is while the rest scrolls below it.
+  final Widget? fixed;
 
   /// Stands above the main button.
   final String? problem;
@@ -335,6 +348,7 @@ class Panel extends StatelessWidget {
 
   /// The main button at the bottom. It is greyed out without [onAction].
   final String? action;
+  final Key? actionKey;
   final VoidCallback? onAction;
   final Widget? trailing;
 
@@ -368,6 +382,7 @@ class Panel extends StatelessWidget {
                 ],
               ),
             ),
+            if (fixed case final top?) Padding(padding: EdgeInsets.fromLTRB(side, 8, side, 8), child: top),
             Expanded(
               // Everything is there from the start, so a form can lead to a field that is out of sight.
               child: SingleChildScrollView(
@@ -389,7 +404,7 @@ class Panel extends StatelessWidget {
                 padding: EdgeInsets.fromLTRB(side, 8, side, 16),
                 child: SizedBox(
                   width: double.infinity,
-                  child: FilledButton(onPressed: onAction, child: Text(action!)),
+                  child: FilledButton(key: actionKey, onPressed: onAction, child: Text(action!)),
                 ),
               ),
           ],

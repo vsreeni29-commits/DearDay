@@ -79,13 +79,14 @@ class FoodStore {
     updatedAt: Value(DateTime.now()),
   );
 
-  /// With a [photo] all of them are on that one.
-  Future<void> add(List<Entry> entries, {Uint8List? photo}) => db.transaction(() async {
+  /// With a [photo] all of them are on that one. Returns its number, for what is added to it later.
+  Future<String?> add(List<Entry> entries, {Uint8List? photo}) => db.transaction(() async {
     final picture = photo == null ? null : newId();
     if (photo != null) await db.into(db.foodPhotos).insert(FoodPhotosCompanion.insert(id: Value(picture!), picture: photo));
     for (final e in entries) {
       await db.into(db.foodEntries).insert(_row(e, picture ?? e.photo).copyWith(id: Value(e.id)));
     }
+    return picture;
   });
 
   Future<void> change(Entry e) => (db.update(db.foodEntries)..where((t) => t.id.equals(e.id))).write(_row(e, e.photo));
@@ -198,6 +199,12 @@ class FoodStore {
           target: [db.foodTargets.nutrient, db.foodTargets.fromDay],
         ),
       );
+
+  Future<void> setTargets(List<Target> all) => db.transaction(() async {
+    for (final t in all) {
+      await setTarget(t);
+    }
+  });
 
   Future<List<Weighed>> weights() async => [
     for (final r in await (db.select(db.weights)..orderBy([(t) => OrderingTerm.asc(t.day)])).get()) Weighed(r.id, Day(r.day), r.grams),

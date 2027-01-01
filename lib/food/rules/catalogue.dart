@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -54,7 +55,9 @@ class Catalogue {
   }
 
   int get length => _keys.length;
-  Iterable<Food> get all => Iterable.generate(length, (i) => this[i]);
+
+  /// All of them. Only what is looked at is put together, so the list itself needs no room.
+  late final List<Food> all = _All(this);
 
   Food operator [](int i) {
     final key = _keys[i], product = key[0] == 'p' || key[0] == 'm';
@@ -79,6 +82,20 @@ class Catalogue {
     final i? => this[i],
     null => null,
   };
+}
+
+class _All extends ListBase<Food> {
+  _All(this._of);
+  final Catalogue _of;
+
+  @override
+  int get length => _of.length;
+  @override
+  Food operator [](int i) => _of[i];
+  @override
+  set length(int _) => throw UnsupportedError('The built-in foods stay as they are');
+  @override
+  void operator []=(int _, Food _) => throw UnsupportedError('The built-in foods stay as they are');
 }
 
 /// Dividing keeps 293.8 what it is. Multiplying by 0.1 would not.

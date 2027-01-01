@@ -58,6 +58,18 @@ add_subdirectory("runner")
 include(flutter/generated_plugins.cmake)
 
 
+# The library that runs the photo model. It stays at this version: official builds from 1.29 on send data about their use.
+set(ONNX_DIR "${CMAKE_BINARY_DIR}/onnx")
+set(ONNX_DLL "${ONNX_DIR}/runtimes/win-x64/native/onnxruntime.dll")
+if(NOT EXISTS "${ONNX_DLL}")
+  file(DOWNLOAD
+    "https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.28.0/microsoft.ml.onnxruntime.1.28.0.nupkg"
+    "${ONNX_DIR}/onnxruntime.zip"
+    EXPECTED_HASH SHA256=769d1d3ea8ab6cd69f737c9dd4d4462aa4ad0ccfa106eaf506efc40d7bead5db)
+  file(ARCHIVE_EXTRACT INPUT "${ONNX_DIR}/onnxruntime.zip" DESTINATION "${ONNX_DIR}"
+    PATTERNS "runtimes/win-x64/native/onnxruntime.dll")
+endif()
+
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
 # run in place. This is done instead of making a separate bundle (as on Linux)
@@ -79,6 +91,9 @@ install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}
   COMPONENT Runtime)
 
 install(FILES "${FLUTTER_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
+install(FILES "${ONNX_DLL}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
   COMPONENT Runtime)
 
 if(PLUGIN_BUNDLED_LIBRARIES)

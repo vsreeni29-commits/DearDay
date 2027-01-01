@@ -112,9 +112,12 @@ class SquareDay extends StatelessWidget {
 
 /// One part of the day: its name, its hours, and what belongs to it as cards.
 class PartFrame extends ConsumerWidget {
-  const PartFrame({super.key, required this.part, required this.cards, this.scrolls = true});
+  const PartFrame({super.key, required this.part, required this.cards, this.scrolls = true, this.trailing});
   final DayPart part;
   final List<Widget> cards;
+
+  /// Stands at the end of its name.
+  final Widget? trailing;
 
   /// Whether its cards scroll by themselves.
   final bool scrolls;
@@ -135,18 +138,25 @@ class PartFrame extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Semantics(
-                  header: true,
-                  child: Text(part.label, style: anek(26, weight: 750, width: 112, color: sky.onSky, height: 1.05)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Semantics(
+                        header: true,
+                        child: Text(part.label, style: anek(26, weight: 750, width: 112, color: sky.onSky, height: 1.05)),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(ref.watch(partsProvider).hours(part), style: anek(17, weight: 550, color: sky.onSky)),
+                  ],
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(ref.watch(partsProvider).hours(part), style: anek(17, weight: 550, color: sky.onSky)),
+              ?trailing,
             ],
           ),
         ),

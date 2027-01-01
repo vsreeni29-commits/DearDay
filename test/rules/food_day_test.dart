@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dear_day/food/rules/amount.dart';
 import 'package:dear_day/food/rules/day.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
@@ -48,6 +50,23 @@ void main() {
       expect(choline.missing.map((e) => e.name), ['Idli']);
       expect(selenium.amount, isNull, reason: 'nothing of it was measured, which is not the same as none');
       expect(selenium.missing, hasLength(2));
+    });
+
+    test('the calories shown for each food always add up to the day', () {
+      final random = Random(7);
+      for (var i = 0; i < 2000; i++) {
+        final all = [
+          for (var n = 0; n < 1 + random.nextInt(12); n++)
+            eaten('Food $n', random.nextDouble() * 4, cup, {Nutrient.energy: random.nextDouble() * 300}),
+        ];
+        final shown = [for (final e in all) double.parse(e.values[Nutrient.energy]!.toStringAsFixed(0))];
+        expect(DayOfFood(all).total(Nutrient.energy).amount, shown.fold(0.0, (a, b) => a + b));
+      }
+    });
+
+    test('a trace of calories has a share of the day too', () {
+      final tea = eaten('Tea', .001, cup, {Nutrient.energy: 1});
+      expect(DayOfFood([tea]).sources(Nutrient.energy).single.share, 1);
     });
 
     test('an empty day has eaten nothing, which is known', () {

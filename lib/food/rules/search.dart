@@ -141,8 +141,10 @@ class FoodSearch {
   FoodSearch(Iterable<Food> foods) : foods = foods is List<Food> ? foods : foods.toList() {
     final all = <String, _Word>{};
     _base = List.filled(this.foods.length, 0);
+    _keys = List.filled(this.foods.length, '');
     for (final (i, f) in this.foods.indexed) {
       final seen = <String>{};
+      _keys[i] = f.key;
       var place = 0;
       for (final (text, more) in [(f.name, 0), (f.brand, 5), (f.also, 4)]) {
         for (final w in _words(text)) {
@@ -162,6 +164,7 @@ class FoodSearch {
   }
 
   final List<Food> foods;
+  late final List<String> _keys;
   late final List<double> _base;
   late final Map<String, _Word> _all;
   late final List<_Word> _sorted;
@@ -184,7 +187,7 @@ class FoodSearch {
   }
 
   /// The words that [typed] can mean, with how well each fits. Smaller is better.
-  Map<_Word, double> _meant(String typed) {
+  ({Map<_Word, double> fits, bool known}) _meant(String typed) {
     final fits = <_Word, double>{};
     void add(_Word? w, double cost) {
       if (w != null) fits[w] = min(fits[w] ?? 99, cost);
@@ -213,12 +216,15 @@ class FoodSearch {
         add(_all[g], whole ? .3 : .9);
       }
     }
-    var many = 0;
-    for (final w in fits.keys) {
-      many += w.at.length ~/ 2;
+    return (fits: fits, known: known);
+  }
+
+  /// Adds the words that [typed] becomes when a letter is wrong.
+  void _mistyped(String typed, Map<_Word, double> fits) {
+    void add(_Word? w, double cost) {
+      if (w != null) fits[w] = min(fits[w] ?? 99, cost);
     }
-    if (many > 4 || known || typed.length < 4) return fits;
-    // Hardly anything starts like this. Perhaps a letter is wrong.
+
     final allowed = typed.length >= 8 ? 2 : 1;
     for (final w in _sorted) {
       if ((w.text.length - typed.length).abs() > allowed) continue;
@@ -232,47 +238,76 @@ class FoodSearch {
         }
       }
     }
-    return fits;
   }
 
   /// The best ones first. [often] says how many times a food was eaten, by its key.
-  List<Food> find(String text, {Map<String, int> often = const {}, int most = 60}) {
+  List<Food> find(String text, {Map<String, int> often = const {}, int most = 60}) => among([this], text, often: often, most: most);
+
+  /// The same over several places at once, as if they were one.
+  static List<Food> among(List<FoodSearch> places, String text, {Map<String, int> often = const {}, int most = 60}) {
     final typed = _words(text).toSet(), main = typed.where((w) => !_small.contains(w)).toSet();
     final words = main.isEmpty ? typed : main;
-    final sum = <int, double>{}, count = <int, int>{};
+    final sum = [for (final _ in places) <int, double>{}], count = [for (final _ in places) <int, int>{}];
     var known = 0;
     for (final w in words) {
-      final here = <int, double>{};
-      _meant(w).forEach((word, cost) {
-        for (var k = 0; k < word.at.length; k += 2) {
-          final i = word.at[k], c = cost + word.at[k + 1] * .45;
-          final old = here[i];
-          if (old == null || c < old) here[i] = c;
+      final meant = [for (final p in places) p._meant(w)];
+      var many = 0;
+      for (final m in meant) {
+        for (final word in m.fits.keys) {
+          many += word.at.length ~/ 2;
         }
-      });
-      if (here.isNotEmpty) known++;
-      here.forEach((i, c) {
-        sum[i] = (sum[i] ?? 0) + c;
-        count[i] = (count[i] ?? 0) + 1;
-      });
+      }
+      // Hardly anything starts like this. Perhaps a letter is wrong.
+      if (many <= 4 && w.length >= 4 && !meant.any((m) => m.known)) {
+        for (final (i, p) in places.indexed) {
+          p._mistyped(w, meant[i].fits);
+        }
+      }
+      var found = false;
+      for (final (p, m) in meant.indexed) {
+        final here = <int, double>{};
+        m.fits.forEach((word, cost) {
+          for (var k = 0; k < word.at.length; k += 2) {
+            final i = word.at[k], c = cost + word.at[k + 1] * .45;
+            final old = here[i];
+            if (old == null || c < old) here[i] = c;
+          }
+        });
+        found |= here.isNotEmpty;
+        here.forEach((i, c) {
+          sum[p][i] = (sum[p][i] ?? 0) + c;
+          count[p][i] = (count[p][i] ?? 0) + 1;
+        });
+      }
+      if (found) known++;
     }
     if (known == 0) return const [];
     // Foods with all the words. When there are only a few of them, those with one word less come after them.
-    var need = words.length;
-    final whole = count.values.where((n) => n == need).length;
+    var need = words.length, whole = 0;
+    for (final c in count) {
+      whole += c.values.where((n) => n == need).length;
+    }
     if (whole < 8 && need > 1) need = whole > 0 ? need - 1 : min(need - 1, known);
-    final found = <(int, double)>[];
-    sum.forEach((i, c) {
-      final missing = words.length - count[i]!;
-      if (words.length - missing < need) return;
-      final times = often.isEmpty ? 0 : often[foods[i].key] ?? 0;
-      found.add((i, c + missing * 6 + _base[i] - (times == 0 ? 0 : 3 + min(times, 20) * .1)));
-    });
-    found.sort((a, b) => a.$2 != b.$2 ? a.$2.compareTo(b.$2) : a.$1 - b.$1);
+    final found = <(int, int, double)>[];
+    for (final (p, place) in places.indexed) {
+      sum[p].forEach((i, c) {
+        final missing = words.length - count[p][i]!;
+        if (words.length - missing < need) return;
+        final times = often.isEmpty ? 0 : often[place._keys[i]] ?? 0;
+        found.add((p, i, c + missing * 6 + place._base[i] - (times == 0 ? 0 : 3 + min(times, 20) * .1)));
+      });
+    }
+    found.sort(
+      (a, b) => a.$3 != b.$3
+          ? a.$3.compareTo(b.$3)
+          : a.$1 != b.$1
+          ? a.$1 - b.$1
+          : a.$2 - b.$2,
+    );
     // Many packets are in the list two or three times. One of them is enough.
     final shown = <Object>{}, best = <Food>[];
-    for (final (i, _) in found) {
-      final f = foods[i];
+    for (final (p, i, _) in found) {
+      final f = places[p].foods[i];
       if (shown.add((f.name.toLowerCase(), f.per100[Nutrient.energy]?.round(), f.ml, f.source == FoodSource.own ? f.key : ''))) best.add(f);
       if (best.length == most) break;
     }

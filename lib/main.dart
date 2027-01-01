@@ -19,6 +19,8 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(['Anek Latin'], await rootBundle.loadString('assets/licences/AnekLatin-OFL.txt'));
     yield LicenseEntryWithLineBreaks(['emojibase'], await rootBundle.loadString('assets/licences/emojibase-MIT.txt'));
     yield LicenseEntryWithLineBreaks(['Built-in foods'], await rootBundle.loadString('assets/licences/foods.txt'));
+    yield LicenseEntryWithLineBreaks(['Photo model'], await rootBundle.loadString('assets/licences/photo-model.txt'));
+    yield LicenseEntryWithLineBreaks(['ONNX Runtime'], await rootBundle.loadString('assets/licences/onnxruntime.txt'));
   });
   await _keepPhonesUpright();
   final AppPlatform platform;

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../activity/ui/activity_home.dart';
 import '../core/day_time.dart';
+import '../food/ui/food_home.dart';
 import '../goals/state.dart';
 import '../goals/ui/goals_home.dart';
 import '../money/state.dart';
@@ -40,6 +41,7 @@ class Home extends ConsumerWidget {
                       Module.reflect => const ReflectWide(),
                       Module.money => const MoneyWide(),
                       Module.goals => const GoalsWide(),
+                      Module.food => const FoodWide(),
                     },
                   ),
                 ],
@@ -55,6 +57,7 @@ class Home extends ConsumerWidget {
                       Module.reflect => const ReflectPhone(),
                       Module.money => const MoneyPhone(),
                       Module.goals => const GoalsPhone(),
+                      Module.food => const FoodPhone(),
                     },
                   ),
                   _PhoneTabs(sky: sky),
@@ -141,7 +144,7 @@ class _PhoneTabs extends ConsumerWidget {
                               builder: (context, box) => Text(
                                 m.label,
                                 softWrap: false,
-                                // With five names there is little room on a small phone.
+                                // With six names there is little room on a small phone.
                                 style: wholeWords(
                                   context,
                                   m.label,

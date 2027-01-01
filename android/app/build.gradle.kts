@@ -33,6 +33,11 @@ android {
         if (signingFile == null) applicationIdSuffix = ".test"
     }
 
+    // The photo model is called directly. The bridge for Java is not needed.
+    packaging {
+        jniLibs.excludes += "**/libonnxruntime4j_jni.so"
+    }
+
     buildFeatures {
         resValues = true
     }
@@ -63,6 +68,8 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Runs the photo model on the device. It stays at this version: official builds from 1.29 on send data about their use.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
 }
 
 flutter {

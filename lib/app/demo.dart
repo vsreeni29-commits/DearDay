@@ -6,6 +6,7 @@ import '../activity/rules/schedule.dart';
 import '../activity/store.dart';
 import '../core/day_time.dart';
 import '../core/db/database.dart';
+import '../food/store.dart';
 import '../goals/rules/goal.dart';
 import '../goals/store.dart';
 import '../money/rules/categories.dart';
@@ -18,6 +19,7 @@ import '../reflect/rules/span.dart';
 import '../reflect/store.dart';
 import '../time/rules/plan.dart';
 import '../time/store.dart';
+import 'demo_food.dart';
 
 /// Made-up entries for the preview and the screenshots. Never used in the installed app.
 Future<void> fillWithSamples(AppDatabase db, DateTime now) async {
@@ -93,6 +95,7 @@ Future<void> fillWithSamples(AppDatabase db, DateTime now) async {
   await _reflections(ReflectionStore(db), today, now);
   await db.transaction(() => _money(MoneyStore(db), now));
   await db.transaction(() => _goals(GoalStore(db), MoneyStore(db), today));
+  await foodSamples(FoodStore(db), today, parts.startOn(now.hour * 60 + now.minute));
 }
 
 /// Today's tasks start at 8:30. The one that should be finished by now is still open,
