@@ -156,6 +156,35 @@ void main() {
     expect(await store.weights(), hasLength(1));
   });
 
+  test('the calories of many days are read alone, and they are the same', () async {
+    await store.add([
+      eaten('a'),
+      eaten('b', minute: 800, count: 1.5),
+      eaten('c', day: monday.add(1)),
+      eaten('later', day: monday.add(2)),
+      Entry(
+        id: 'd',
+        day: monday.number,
+        minute: 900,
+        name: 'No calories on its label',
+        amount: const Amount(50, Measure.gram),
+        per100: const Values({Nutrient.protein: 4}),
+      ),
+      Entry(
+        id: 'e',
+        day: monday.number,
+        minute: 910,
+        name: 'Nothing but calories',
+        amount: const Amount(50, Measure.gram),
+        per100: const Values({Nutrient.energy: 310.5}),
+      ),
+    ]);
+    final light = await store.calories(monday, monday.add(1)), full = await store.days(monday, monday.add(1));
+    expect(light.map((e) => e.day), full.map((e) => e.day));
+    expect(light.map((e) => e.values[Nutrient.energy]), full.map((e) => e.values[Nutrient.energy]));
+    expect(light.expand((e) => e.values.known).toSet(), {Nutrient.energy});
+  });
+
   test('a page hears about a change', () async {
     final seen = <int>[];
     final listening = store.watchDays(monday, monday).listen((e) => seen.add(e.length));

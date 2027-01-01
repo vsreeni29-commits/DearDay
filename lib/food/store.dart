@@ -31,6 +31,7 @@ class FoodStore {
   final AppDatabase db;
 
   Stream<List<Entry>> watchDays(Day from, Day until) => db.onChange({db.foodEntries}).asyncMap((_) => days(from, until));
+  Stream<List<Entry>> watchCalories(Day from, Day until) => db.onChange({db.foodEntries}).asyncMap((_) => calories(from, until));
   Stream<bool> watchAny() => db
       .customSelect(
         'SELECT EXISTS(SELECT 1 FROM food_entries) OR EXISTS(SELECT 1 FROM weights) AS found',
@@ -41,6 +42,31 @@ class FoodStore {
   Stream<Shelf> watchShelf() => db.onChange({db.ownFoods, db.foodMeasures}).asyncMap((_) => shelf());
   Stream<Targets> watchTargets() => db.onChange({db.foodTargets}).asyncMap((_) => targets());
   Stream<List<Weighed>> watchWeights() => db.onChange({db.weights}).asyncMap((_) => weights());
+
+  /// What was eaten from one day to another with nothing but its calories, for the pictures of many months. Calories are written
+  /// first (`Values.write`), so the rest need not be read.
+  Future<List<Entry>> calories(Day from, Day until) async {
+    final rows = await db
+        .customSelect(
+          'SELECT day, minute, count * weight AS grams, '
+          "CASE instr(per100, ',') WHEN 0 THEN per100 ELSE substr(per100, 1, instr(per100, ',') - 1) END AS first "
+          'FROM food_entries WHERE day BETWEEN ? AND ? ORDER BY day, minute, rowid',
+          variables: [Variable(from.number), Variable(until.number)],
+          readsFrom: {db.foodEntries},
+        )
+        .get();
+    return [
+      for (final r in rows)
+        Entry(
+          id: '',
+          day: r.read('day'),
+          minute: r.read('minute'),
+          name: '',
+          amount: Amount(r.read('grams'), Measure.gram),
+          per100: Values({Nutrient.energy: ?Values.read(r.read('first'))[Nutrient.energy]}),
+        ),
+    ];
+  }
 
   /// Everything eaten from one day to another, both included, in its order.
   Future<List<Entry>> days(Day from, Day until) async {

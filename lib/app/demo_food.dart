@@ -7,7 +7,7 @@ import '../food/rules/nutrients.dart';
 import '../food/rules/targets.dart';
 import '../food/store.dart';
 
-/// Three weeks of made-up meals. The values of the built-in foods are their real ones.
+/// Two months of made-up meals and weights. The values of the built-in foods are their real ones.
 Future<void> foodSamples(FoodStore store, Day today, int minute) async {
   // A kitchen's own bhaji with a few values only, so that "not measured" can be seen too.
   const bhaji = Food(
@@ -26,29 +26,33 @@ Future<void> foodSamples(FoodStore store, Day today, int minute) async {
   await store.saveFood(bhaji);
   _Dish own(Food f) => _Dish(f.key, f.name, f.per100, f.measures.first);
 
-  final begin = today.add(-20);
+  const grams = [71400, 71600, 71200, 71300, 70900, 71000, 70700, 70800, 70400, 70500, 70300];
+  final begin = today.add(-(grams.length - 1) * 6), meals = <Entry>[];
   for (var day = begin; day <= today; day = day.add(1)) {
+    // Some weeks have bigger portions than others.
     final n = day.number % 4,
+        more = const [2, 1, 0, 1, 0][(day.number - begin.number) ~/ 7 % 5],
         eaten = <(int, _Dish, double)>[
           (8 * 60 + 10, n.isEven ? _idli : _roti, n.isEven ? 3 : 2),
           (8 * 60 + 10, n.isEven ? _sambar : _egg, n.isEven ? 1 : 2),
           (8 * 60 + 25, _coffee, 1),
           if (n != 1) (11 * 60, _banana, 1),
-          (13 * 60 + 15, _rice, 1.5),
+          (13 * 60 + 15, _rice, 1 + more / 2),
           (13 * 60 + 15, n == 3 ? _spinach : _lentils, 1),
           (13 * 60 + 20, _curd, .5),
           if (n.isOdd) (17 * 60 + 20, _almonds, 15),
           if (n != 2) (17 * 60 + 30, _papaya, 1),
-          (20 * 60 + 20, _roti, 3),
+          (20 * 60 + 20, _roti, 2 + more.toDouble()),
           (20 * 60 + 20, n == 0 ? own(bhaji) : _lentils, 1),
           (21 * 60 + 40, _milk, 1),
         ];
-    await store.add([
+    meals.addAll([
       for (final (at, d, count) in eaten)
         if (day < today || at <= minute)
           Entry(id: newId(), day: day.number, minute: at, name: d.name, amount: Amount(count, d.measure), per100: d.per100, food: d.key),
     ]);
   }
+  await store.add(meals);
   for (final (n, kind, amount) in const [
     (Nutrient.energy, TargetKind.atMost, 2000.0),
     (Nutrient.protein, TargetKind.atLeast, 70.0),
@@ -57,7 +61,6 @@ Future<void> foodSamples(FoodStore store, Day today, int minute) async {
   ]) {
     await store.setTarget(Target(n, begin, kind, amount));
   }
-  const grams = [71400, 71600, 71200, 71300, 70900, 71000, 70700, 70800, 70400, 70500, 70300];
   for (final (i, g) in grams.indexed) {
     await store.weigh(today.add(-(grams.length - 1 - i) * 6), g);
   }

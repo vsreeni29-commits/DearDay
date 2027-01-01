@@ -62,7 +62,8 @@ def step(text, work):
         problems.append(f'{step_number}. {text}: {e}')
         print(f'    PROBLEM: {e}\n    On the screen: {[n[0] for n in screen() if n[0]]}', flush=True)
         picture(f'problem-{step_number}')
-        shell(f'am force-stop com.google.android.documentsui; am force-stop com.android.documentsui; am force-stop {APP}', check=False)
+        shell('; '.join(f'am force-stop {app}' for app in (
+            'com.google.android.documentsui', 'com.android.documentsui', 'com.google.android.permissioncontroller', APP)), check=False)
         shell(f'am start -W -n {APP}/com.dearday.dear_day.MainActivity', check=False)
         time.sleep(5)
 
@@ -1244,15 +1245,36 @@ def choose_newest_picture(name):
         tap(r'^(Add|Done|Select|Open)( \(1\))?$')
 
 
+def allow_camera():
+    """Answers Android's question. The app may ask only once. Whether a press was not taken is told too."""
+    yes = r'^While using the app$'
+    if not find(yes, wait=20):
+        fail('Android did not ask whether the app may use the camera')
+    picture('food-permission')
+    for press in range(1, 5):
+        tap(yes)
+        time.sleep(2)
+        if not find(yes, wait=0):
+            break
+    log = adb('logcat', '-d', check=False).splitlines()
+    asked = [line for line in log if 'START' in line and 'REQUEST_PERMISSIONS' in line]
+    print(f'    the camera was allowed with press {press}, asked {len(asked)} times')
+    if press > 1 or len(asked) != 1:
+        print('   ', '\n    '.join(line for line in log if re.search('REQUEST_PERMISSIONS|GrantPermission|Untrusted|obscur', line))[:3000])
+    if find(yes, wait=0):
+        shell(f'am force-stop com.google.android.permissioncontroller; pm grant {APP} android.permission.CAMERA')
+        fail('The question about the camera stays')
+    if len(asked) > 1:
+        fail('The app asked more than once')
+
+
 def food_photo():
     """A picture is chosen, named on the device, and its food added with a small copy of it."""
     turn_to(0)
     give('test/fixtures/banana.png', 'banana.png')
     open_food()
     tap('^Camera$')
-    if find(r'^(While using the app|Only this time)$', wait=6):
-        picture('food-permission')
-        tap(r'^(While using the app|Only this time)$')
+    allow_camera()
     expect('Point the camera at your meal')
     expect('What the camera sees', wait=30)
     picture('food-camera')
@@ -1279,11 +1301,32 @@ def memory():
     return re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', shell(f'dumpsys meminfo {APP}')).group(0)
 
 
+def camera_is_on():
+    """Whether Android counts this app among those that use a camera now."""
+    told = shell('dumpsys media.camera')
+    now = re.search(r'Active Camera Clients:(.*?)(?:Allowed user|\Z)', told, re.S)
+    if not now:
+        fail('Android does not tell who uses the camera: ' + told[:300])
+    return APP in now.group(1)
+
+
 def food_live():
-    """The camera itself: a photo is taken, looked at, and the camera is let go."""
+    """The camera itself: a photo is taken and looked at. It is off behind another app and after its page is closed."""
     open_food()
     tap('^Camera$')
     expect('What the camera sees', wait=30)
+    time.sleep(2)
+    if not camera_is_on():
+        fail('The camera is shown, but Android says that it is off')
+    shell('input keyevent KEYCODE_HOME')
+    time.sleep(4)
+    if camera_is_on():
+        fail('The camera is still on behind another app')
+    shell(f'am start -W -n {APP}/com.dearday.dear_day.MainActivity')
+    expect('What the camera sees', wait=30)
+    time.sleep(2)
+    if not camera_is_on():
+        fail('The camera did not come back')
     tap('^Take the photo$')
     expect('These are guesses|could not name it', wait=60)
     picture('food-taken')
@@ -1292,8 +1335,7 @@ def food_live():
     tap('^Close$')
     expect("The day's thali")
     time.sleep(2)
-    left = re.search(r'Active Camera Clients:\s*\n(.*)', shell('dumpsys media.camera'))
-    if left and APP in left.group(1):
+    if camera_is_on():
         fail('The camera is still on')
 
 

@@ -38,6 +38,11 @@ void main() {
     open('food-targets$end', size: size, (a) => a.tap('targets'));
     open('food-list$end', size: size, (a) => reachOnly(a, 'nutrient-calcium'));
     open('food-weight$end', size: size, (a) => reachOnly(a, 'weigh'));
+    open('food-calories$end', size: size, (a) async {
+      await reachOnly(a, 'calories-columns');
+      await a.tester.tapAt(a.tester.getCenter(find.byKey(const ValueKey('calories-columns'))) + const Offset(60, 0));
+      await a.settle();
+    });
     open('food-camera$end', size: size, (a) => a.tap('camera'));
     open('food-photo$end', size: size, (a) async {
       await a.tap('camera');

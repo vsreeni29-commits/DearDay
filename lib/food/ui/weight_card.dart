@@ -8,21 +8,27 @@ import '../../app/pen.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
+import '../rules/calories.dart';
+import '../rules/day.dart';
+import '../rules/nutrients.dart';
 import '../rules/weight.dart';
 import '../state.dart';
+import 'chart.dart';
 import 'fields.dart';
 
 enum _Span {
-  month('A month', 30),
-  quarter('3 months', 91),
-  year('A year', 365);
+  month('A month', 30, 1),
+  quarter('3 months', 13 * 7, 7),
+  year('A year', 52 * 7, 7);
 
-  const _Span(this.label, this.days);
+  const _Span(this.label, this.days, this.each);
   final String label;
-  final int days;
+
+  /// How many days it shows, and how many of them share one column of calories.
+  final int days, each;
 }
 
-/// The owner's weight as a curve. It shows numbers and has no opinion about them.
+/// The owner's weight as a curve, above the calories of the same days. It shows numbers and has no opinion about them.
 class WeightCard extends ConsumerStatefulWidget {
   const WeightCard({super.key});
   @override
@@ -32,8 +38,11 @@ class WeightCard extends ConsumerStatefulWidget {
 class _WeightCardState extends ConsumerState<WeightCard> {
   _Span span = _Span.quarter;
 
-  /// The weight that was pressed in the curve.
-  Weighed? _pressed;
+  /// The day that was pressed in one of the two pictures. Both tell about it.
+  Day? _pressed;
+
+  /// What is shown until other days are read. Without it the page would get shorter for a moment and jump.
+  List<Entry> _eaten = const [];
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +53,34 @@ class _WeightCardState extends ConsumerState<WeightCard> {
       for (final w in all)
         if (w.day >= from && w.day <= day) w,
     ];
-    final pressed = shown.contains(_pressed) ? _pressed : null;
+    final at = switch (_pressed) {
+      final p? when p >= from && p <= day => p,
+      _ => null,
+    };
+    if (now != null) _eaten = ref.watch(calorieDays((from, day))).value ?? _eaten;
+    final calories = caloriesOf(_eaten, from, day, each: span.each, open: ref.watch(todayProvider));
+    // The weight that is nearest to the pressed day.
+    final pressed = at == null || shown.isEmpty
+        ? null
+        : shown.reduce((a, b) => (b.day.number - at.number).abs() < (a.day.number - at.number).abs() ? b : a);
+    Widget picture(String key, String words, double height, CustomPainter Function(DayAxis axis) painter) => LayoutBuilder(
+      builder: (context, box) {
+        final axis = DayAxis(from, day, box.maxWidth);
+        void press(Offset p) => setState(() => _pressed = axis.at(p.dx));
+        return Semantics(
+          label: words,
+          child: GestureDetector(
+            key: ValueKey(key),
+            excludeFromSemantics: true, // the words say what is in it
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (d) => press(d.localPosition),
+            onHorizontalDragStart: (d) => press(d.localPosition),
+            onHorizontalDragUpdate: (d) => press(d.localPosition),
+            child: CustomPaint(size: Size(box.maxWidth, height), painter: painter(axis)),
+          ),
+        );
+      },
+    );
     return Column(
       key: const ValueKey('weight-card'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,29 +119,38 @@ class _WeightCardState extends ConsumerState<WeightCard> {
                     style: anek(18, weight: pressed == null ? 400 : 700, color: s.ink),
                   ),
                   const SizedBox(height: 6),
-                  LayoutBuilder(
-                    builder: (context, box) {
-                      final curve = WeightCurve(shown: shown, from: from, until: day, size: Size(box.maxWidth, 200));
-                      void at(Offset p) => setState(() => _pressed = curve.nearest(p.dx));
-                      return Semantics(
-                        label:
-                            'Curve of ${shown.length} weights, from ${weightLabel(shown.first.grams)} on ${shown.first.day.label} '
-                            'to ${weightLabel(shown.last.grams)} on ${shown.last.day.label}',
-                        child: GestureDetector(
-                          key: const ValueKey('weight-curve'),
-                          excludeFromSemantics: true, // the words above say what is in it
-                          behavior: HitTestBehavior.opaque,
-                          onTapUp: (d) => at(d.localPosition),
-                          onHorizontalDragStart: (d) => at(d.localPosition),
-                          onHorizontalDragUpdate: (d) => at(d.localPosition),
-                          child: CustomPaint(
-                            size: curve.size,
-                            painter: _CurvePainter(curve, pressed, line: s.ink, soft: s.soft, ground: s.ground, gold: s.gold),
-                          ),
-                        ),
-                      );
-                    },
+                  picture(
+                    'weight-curve',
+                    'Curve of ${shown.length} weights, from ${weightLabel(shown.first.grams)} on ${shown.first.day.label} '
+                        'to ${weightLabel(shown.last.grams)} on ${shown.last.day.label}',
+                    200,
+                    (axis) => _CurvePainter(axis, shown, pressed, line: s.ink, soft: s.soft, ground: s.ground, gold: s.gold),
                   ),
+                ],
+                if (calories.any((c) => c.amount != null)) ...[
+                  const SizedBox(height: 16),
+                  Text('What you ate', style: anek(20, weight: 750, color: s.ink)),
+                  Text(
+                    at != null
+                        ? calories.firstWhere((c) => at <= c.until).words
+                        : span.each == 1
+                        ? 'A column for each day.'
+                        : 'A column for each week, with its average for a day.',
+                    key: const ValueKey('calories-words'),
+                    style: anek(18, weight: at == null ? 400 : 700, color: s.ink, height: 1.25),
+                  ),
+                  const SizedBox(height: 6),
+                  picture('calories-columns', _calorieWords(calories), 150, (axis) {
+                    return _CaloriesPainter(axis, calories, at, ink: s.ink, soft: s.soft, gold: s.gold);
+                  }),
+                  if (calories.any((c) => c.amount != null && !c.complete))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Hollow columns: the calories of something you ate are not known.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
                 ],
               ],
             ),
@@ -116,62 +161,33 @@ class _WeightCardState extends ConsumerState<WeightCard> {
   }
 }
 
-/// Where the weights stand in a picture of [size]. Days without a weight keep their room.
-class WeightCurve {
-  WeightCurve({required this.shown, required this.from, required this.until, required this.size});
-  final List<Weighed> shown;
-  final Day from, until;
-  final Size size;
-  static const left = 44.0, below = 26.0, _top = 10.0, _right = 10.0;
-  late final (int, int) scale = weightScale(shown.map((w) => w.grams));
-
-  double x(Day day) => left + (day.number - from.number) / math.max(1, until.number - from.number) * (size.width - left - _right);
-  double y(int grams) => _top + (scale.$2 - grams) / (scale.$2 - scale.$1) * (size.height - below - _top);
-  Offset of(Weighed w) => Offset(x(w.day), y(w.grams));
-  Weighed nearest(double at) => shown.reduce((a, b) => (x(b.day) - at).abs() < (x(a.day) - at).abs() ? b : a);
+String _calorieWords(List<Stretch> all) {
+  final known = [for (final c in all) ?c.amount], n = Nutrient.energy;
+  return 'Calories a day in ${known.length} columns, from ${n.show(known.reduce(math.min))} to ${n.show(known.reduce(math.max))}';
 }
 
+const _below = 26.0, _top = 10.0;
+
 class _CurvePainter extends CustomPainter {
-  _CurvePainter(this.curve, this.pressed, {required this.line, required this.soft, required this.ground, required this.gold});
-  final WeightCurve curve;
+  _CurvePainter(this.axis, this.shown, this.pressed, {required this.line, required this.soft, required this.ground, required this.gold});
+  final DayAxis axis;
+  final List<Weighed> shown;
   final Weighed? pressed;
   final Color line, soft, ground, gold;
 
   @override
   void paint(Canvas canvas, Size size) {
-    void write(String text, Offset at, {bool right = false, bool middle = false}) {
-      final t = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: anek(15, color: soft),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final x =
-          at.dx -
-          (right
-              ? t.width
-              : middle
-              ? t.width / 2
-              : 0);
-      t.paint(canvas, Offset(x.clamp(0, math.max(0, size.width - t.width)), at.dy - t.height / 2));
-      t.dispose();
-    }
-
-    final (low, high) = curve.scale;
-    final grid = Paint()..color = soft.withValues(alpha: .35);
+    final (low, high) = weightScale(shown.map((w) => w.grams));
+    double y(int grams) => _top + (high - grams) / (high - low) * (size.height - _below - _top);
+    Offset of(Weighed w) => Offset(axis.x(w.day), y(w.grams));
     // At most five lines, on whole kilograms.
     final step = math.max(1, ((high - low) / 4000).ceil()) * 1000;
     for (var g = low; g <= high; g += step) {
-      final y = curve.y(g);
-      canvas.drawRect(Rect.fromLTRB(WeightCurve.left, y - .5, size.width, y + .5), grid);
-      write('${g ~/ 1000}', Offset(WeightCurve.left - 10, y), right: true);
+      paintLine(canvas, size, y(g), '${g ~/ 1000}', soft);
     }
-    final bottom = size.height - 9;
-    write(curve.from.shortLabel.substring(4), Offset(WeightCurve.left, bottom));
-    write(curve.until.shortLabel.substring(4), Offset(size.width, bottom), right: true);
+    _paintEnds(canvas, size, axis, soft);
 
-    final points = [for (final w in curve.shown) curve.of(w)];
+    final points = [for (final w in shown) of(w)];
     canvas.drawPath(
       Path()..addPolygon(points, false),
       Paint()
@@ -190,15 +206,58 @@ class _CurvePainter extends CustomPainter {
       }
     }
     if (pressed case final w?) {
-      final p = curve.of(w);
       canvas
-        ..drawCircle(p, 11, Paint()..color = line)
-        ..drawCircle(p, 8, Paint()..color = gold);
+        ..drawCircle(of(w), 11, Paint()..color = line)
+        ..drawCircle(of(w), 8, Paint()..color = gold);
     }
   }
 
   @override
   bool shouldRepaint(_CurvePainter old) => true;
+}
+
+/// The first and the last day below a picture.
+void _paintEnds(Canvas canvas, Size size, DayAxis axis, Color soft) {
+  final y = size.height - 9;
+  paintWords(canvas, size, axis.from.shortLabel.substring(4), Offset(DayAxis.left, y), color: soft);
+  paintWords(canvas, size, axis.until.shortLabel.substring(4), Offset(size.width, y), color: soft, align: TextAlign.right);
+}
+
+class _CaloriesPainter extends CustomPainter {
+  _CaloriesPainter(this.axis, this.all, this.at, {required this.ink, required this.soft, required this.gold});
+  final DayAxis axis;
+  final List<Stretch> all;
+  final Day? at;
+  final Color ink, soft, gold;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final most = all.map((c) => c.amount ?? 0).reduce(math.max), step = stepFor(most), floor = size.height - _below;
+    final high = math.max(1, (most / step).ceil()) * step;
+    double y(double kcal) => floor - kcal / high * (floor - _top);
+    for (var line = step; line <= high; line += step) {
+      paintLine(canvas, size, y(line), grouped('${line.round()}'), soft);
+    }
+    for (final c in all) {
+      final left = axis.x(c.from) - axis.oneDay / 2, right = axis.x(c.until) + axis.oneDay / 2, middle = (left + right) / 2;
+      if (at case final day? when c.from <= day && day <= c.until) {
+        canvas.drawRRect(
+          RRect.fromLTRBR(math.min(left, middle - 7), 0, math.max(right, middle + 7), floor, const Radius.circular(6)),
+          Paint()..color = gold.withValues(alpha: .45),
+        );
+      }
+      final half = ((right - left) * .8).clamp(3, 26) / 2;
+      if (c.amount case final v? when v > 0) {
+        paintColumn(canvas, Rect.fromLTRB(middle - half, math.min(y(v), floor - 3), middle + half, floor), ink, whole: c.complete);
+      }
+    }
+    canvas.drawRect(Rect.fromLTRB(DayAxis.left - 4, floor, size.width, floor + 1.5), Paint()..color = soft);
+    paintWords(canvas, size, '0', Offset(DayAxis.left - 10, floor), color: soft, align: TextAlign.right);
+    _paintEnds(canvas, size, axis, soft);
+  }
+
+  @override
+  bool shouldRepaint(_CaloriesPainter old) => true;
 }
 
 class _WeightSheet extends ConsumerStatefulWidget {

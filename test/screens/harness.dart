@@ -90,10 +90,11 @@ class FakePictures implements Pictures {
 
   /// The camera that is on.
   FakeCamera? live;
-  int opened = 0;
+  int opened = 0, asked = 0;
 
   @override
   Future<LiveCamera> open() async {
+    asked++;
     if (trouble case final t?) throw t;
     opened++;
     return live = FakeCamera(this);

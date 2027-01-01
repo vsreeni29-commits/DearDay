@@ -104,6 +104,34 @@ void main() {
     expect(find.byKey(const ValueKey('guess-Idli')), findsOneWidget);
   });
 
+  testWidgets('a camera that was allowed in the settings of the device is there on coming back, and nobody is asked twice', (tester) async {
+    final app = await foodPage(tester);
+    app.pictures.trouble = CameraTrouble.notAllowed;
+    await app.tap('camera');
+    expect(app.pictures.asked, 1);
+    Future<void> go(List<AppLifecycleState> states) async {
+      for (final s in states) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+        await tester.pump();
+      }
+      await app.settle();
+    }
+
+    // Android's own question lies over the page and only takes its attention.
+    await go([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    expect(app.pictures.asked, 1);
+    app.pictures.trouble = null;
+    await go([AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]);
+    expect(app.pictures.asked, 1);
+    await go([AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    expect(app.pictures.asked, 2);
+    expect(find.byKey(const ValueKey('live-camera')), findsOneWidget);
+    expect(find.textContaining('may not use the camera'), findsNothing);
+    // A camera that works is left alone.
+    await go([AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    expect(app.pictures.asked, 2);
+  });
+
   testWidgets('a picture that cannot be opened, or that nothing is found in, leads on', (tester) async {
     final app = await atCamera(tester);
     app.pictures.chosen = img.encodeJpg(img.Image(width: 30, height: 20)).sublist(0, 40);

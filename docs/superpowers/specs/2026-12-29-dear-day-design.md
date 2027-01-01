@@ -142,11 +142,12 @@ Facts checked on 29 December 2026 by opening the actual data:
 | Source | Contents | Choline | Selenium | Licence |
 |---|---|---|---|---|
 | USDA SR Legacy | 7,793 foods, 7,533 with cup or piece weights | 59% of foods | 88% of foods | Public domain (CC0) |
+| USDA FNDDS 2021-2023, added on 1 January 2027 | 5,423 foods and dishes as they are eaten, such as idli, sambar, chapati and dal | 100% | 100% | Public domain (CC0) |
 | Indian Food Composition Tables (npm package) | 542 raw Indian foods | none | 435 foods | Package is MIT; the original tables are by ICMR-NIN |
 | Indian Nutrient Databank | 1,014 cooked Indian recipes, with bowl, piece and plate servings | none | 991 recipes | None stated |
 | Open Food Facts | Packaged foods by barcode (an Indian Maggi packet was found) | rarely | rarely | Open database licence, credit required |
 
-- USDA and raw Indian foods ship inside the app and work offline.
+- USDA and raw Indian foods ship inside the app and work offline. Built in on 1 January 2027: 13,657 foods from the three open tables and 14,769 packaged products sold in India.
 - The Indian recipe file is imported once on each device by the owner. It is not placed in the public repository.
 - Changed by the owner on 1 January 2027: packaged products sold in India are built into the app, and a product that is not among them is typed in from its label once. The app stays without internet permission. Scanning uses the camera on Android; on Windows the number is typed.
 - Log by cups, pieces or grams. Shows calories, macros, vitamins, minerals, choline and selenium.

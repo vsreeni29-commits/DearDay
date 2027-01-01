@@ -21,6 +21,11 @@ final foodStore = Provider((ref) => FoodStore(ref.watch(platformProvider).db));
 final foodDays = StreamProvider.autoDispose.family<List<Entry>, (Day, Day)>(
   (ref, range) => ref.watch(foodStore).watchDays(range.$1, range.$2),
 );
+
+/// The same with nothing but the calories, for many months at once.
+final calorieDays = StreamProvider.autoDispose.family<List<Entry>, (Day, Day)>(
+  (ref, range) => ref.watch(foodStore).watchCalories(range.$1, range.$2),
+);
 final shownFood = Provider.autoDispose<DayOfFood?>((ref) {
   final day = ref.watch(shownDay), entries = ref.watch(foodDays((day, day))).value;
   return entries == null ? null : DayOfFood(entries);

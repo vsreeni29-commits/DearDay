@@ -11,6 +11,7 @@ import '../rules/day.dart';
 import '../rules/nutrients.dart';
 import '../rules/when.dart';
 import '../state.dart';
+import 'chart.dart';
 import 'fields.dart';
 import 'nutrient_list.dart';
 import 'targets_form.dart';
@@ -197,7 +198,6 @@ class _Columns extends CustomPainter {
     const below = 26.0;
     final h = size.height - below, each = size.width / days.length, wide = math.min(each - 6, 26.0);
     final most = [for (final d in days) d.total?.amount ?? 0, target ?? 0].reduce(math.max);
-    final fill = Paint()..color = ink;
     for (final (i, d) in days.indexed) {
       final x = (i + .5) * each;
       if (i == on) {
@@ -208,34 +208,17 @@ class _Columns extends CustomPainter {
       }
       if (d.total?.amount case final v? when v > 0 && most > 0) {
         final top = h - math.max(3, v / most * (h - 10));
-        final column = RRect.fromRectAndCorners(
-          Rect.fromLTRB(x - wide / 2, top, x + wide / 2, h),
-          topLeft: const Radius.circular(4),
-          topRight: const Radius.circular(4),
-        );
-        if (d.total!.complete) {
-          canvas.drawRRect(column, fill);
-        } else {
-          canvas
-            ..drawRRect(column, Paint()..color = ink.withValues(alpha: .18))
-            ..drawRRect(
-              column.deflate(1),
-              Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 2
-                ..color = ink,
-            );
-        }
+        paintColumn(canvas, Rect.fromLTRB(x - wide / 2, top, x + wide / 2, h), ink, whole: d.total!.complete);
       }
-      final name = TextPainter(
-        text: TextSpan(
-          text: d.day.weekdayName[0],
-          style: anek(15, weight: i == on ? 750 : 500, color: i == on ? ink : soft),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      name.paint(canvas, Offset(x - name.width / 2, h + 5));
-      name.dispose();
+      paintWords(
+        canvas,
+        size,
+        d.day.weekdayName[0],
+        Offset(x, h + 14),
+        color: i == on ? ink : soft,
+        weight: i == on ? 750 : 500,
+        align: TextAlign.center,
+      );
     }
     canvas.drawRect(Rect.fromLTWH(0, h, size.width, 1.5), Paint()..color = soft);
     if (target case final t? when t > 0 && most > 0) {

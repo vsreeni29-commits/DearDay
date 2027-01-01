@@ -2,6 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:dear_day/app/state.dart';
 import 'package:dear_day/food/rules/amount.dart';
+import 'package:dear_day/food/rules/day.dart';
 import 'package:dear_day/food/rules/food.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/rules/recipes.dart';
@@ -243,6 +244,17 @@ void main() {
     expect((await eatenOn(app)).single.grams, 280);
     await app.tapText('My poha');
     expect(find.byKey(const ValueKey('measure-steel cup')), findsOneWidget);
+    // One that cannot be taken away stays, and the page says so.
+    await app.tap('measure-steel cup');
+    await tester.runAsync(
+      () => app.db.customStatement("CREATE TRIGGER stuck BEFORE DELETE ON food_measures BEGIN SELECT RAISE(ABORT, 'broken'); END"),
+    );
+    await app.tap('remove-measure');
+    expect(find.text('That could not be saved. Try again.'), findsOneWidget);
+    await tester.runAsync(() => app.db.customStatement('DROP TRIGGER stuck'));
+    await app.tap('remove-measure');
+    expect(find.byKey(const ValueKey('measure-steel cup')), findsNothing);
+    expect(find.text('That could not be saved. Try again.'), findsNothing);
   });
 
   group('a label', () {
@@ -355,6 +367,53 @@ void main() {
   });
 
   group('the weight', () {
+    testWidgets('stands above the calories of the same days', (tester) async {
+      final app = await foodPage(
+        tester,
+        prepare: (db) async {
+          final store = FoodStore(db);
+          for (final (ago, grams, kcal) in const [(40, 72400, 1500.0), (20, 72000, 1700.0), (1, 71800, 1900.0), (0, 71700, 300.0)]) {
+            await store.weigh(tuesdayDay.add(-ago), grams);
+            await store.add([
+              Entry(
+                id: 'day-$ago',
+                day: tuesdayDay.add(-ago).number,
+                minute: 500,
+                name: 'Everything of the day',
+                amount: const Amount(100, Measure.gram),
+                per100: Values({Nutrient.energy: kcal}),
+              ),
+            ]);
+          }
+        },
+      );
+      expect(inside('weight-card', 'A column for each week, with its average for a day.'), findsOneWidget);
+      String? told(String key) => tester.widget<Text>(find.byKey(ValueKey(key))).data;
+      // The last week is at the right edge. Today is not over and does not count yet.
+      final columns = find.byKey(const ValueKey('calories-columns'));
+      await tester.ensureVisible(columns);
+      await app.settle();
+      await tester.tapAt(tester.getRect(columns).centerRight - const Offset(10, 0));
+      await app.settle();
+      expect(told('calories-words'), 'Wed 23 Dec to Tue 29 Dec: 1,900 kcal a day');
+      // Both pictures tell about the same place.
+      expect(told('weight-words'), 'Tue 29 Dec: 71.7 kg');
+      // The pressed day stays pressed in another span of time.
+      // The picture never goes away in between, or the page would jump.
+      await tester.tap(find.text('A month'));
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 1));
+        expect(columns, findsOneWidget, reason: 'frame $i');
+      }
+      await app.settle();
+      expect(told('calories-words'), 'Tue 29 Dec: 300 kcal');
+    });
+
+    testWidgets('has no empty picture below it when nothing was eaten', (tester) async {
+      await foodPage(tester, prepare: (db) => FoodStore(db).weigh(tuesdayDay, 72400));
+      expect(find.byKey(const ValueKey('calories-columns')), findsNothing);
+    });
+
     testWidgets('is entered, changed and deleted', (tester) async {
       final app = await foodPage(tester, prepare: (db) => FoodStore(db).weigh(tuesdayDay.add(-3), 72400));
       expect(inside('weight-card', '72.4 kg'), findsWidgets);

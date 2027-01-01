@@ -39,6 +39,9 @@ class _PhotoPageState extends ConsumerState<PhotoPage> {
   // Both are needed when the page is closed, and asking for them then is too late.
   late final Pictures _pictures;
   late final Eyes _eyes;
+
+  /// Someone who allows the camera in the settings of the device comes back to a page that has it.
+  late final AppLifecycleListener _life;
   LiveCamera? _live;
   StreamSubscription<String>? _codes;
   CameraTrouble? _trouble;
@@ -59,11 +62,13 @@ class _PhotoPageState extends ConsumerState<PhotoPage> {
     super.initState();
     _pictures = ref.read(platformProvider).pictures;
     _eyes = ref.read(platformProvider).eyes;
+    _life = AppLifecycleListener(onShow: () => _trouble == null || _picture != null || _busy ? null : _start());
     _start();
   }
 
   @override
   void dispose() {
+    _life.dispose();
     _codes?.cancel();
     _live?.close();
     _shown?.dispose();

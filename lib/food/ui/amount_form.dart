@@ -165,6 +165,13 @@ class _AmountFormState extends ConsumerState<_AmountForm> {
     if (home.mounted) say(home, '${food.name} deleted.', undo: () => store.saveFood(food));
   }
 
+  Future<void> _removeMeasure() async {
+    final done = await stored(() => ref.read(foodStore).removeMeasure(food.key, measure.name));
+    if (!mounted) return;
+    setState(() => _failed = !done);
+    if (done) _choose(food.ml ? Measure.millilitre : Measure.gram);
+  }
+
   Future<void> _correct() async {
     final saved = await openLabel(context, from: food);
     if (saved == null || !mounted) return;
@@ -273,15 +280,7 @@ class _AmountFormState extends ConsumerState<_AmountForm> {
                 onTap: () => openSheet(context, _MeasureSheet(food: food, onSaved: (m) => mounted ? _choose(m) : null)),
               ),
               if (own)
-                QuietButton(
-                  name: 'remove-measure',
-                  label: 'Delete "${measure.name}"',
-                  icon: Icons.delete_rounded,
-                  onTap: () {
-                    ref.read(foodStore).removeMeasure(food.key, measure.name);
-                    _choose(food.ml ? Measure.millilitre : Measure.gram);
-                  },
-                ),
+                QuietButton(name: 'remove-measure', label: 'Delete "${measure.name}"', icon: Icons.delete_rounded, onTap: _removeMeasure),
             ],
           ),
         const SizedBox(height: 14),
