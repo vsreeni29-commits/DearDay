@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/controls.dart';
 import '../../app/pen.dart';
 import '../../theme/sky.dart';
 import '../rules/food_emoji.dart';
@@ -205,6 +206,8 @@ class FoodRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = SkyScope.of(context);
+    // With large text on a phone the number stands below the name.
+    final large = MediaQuery.sizeOf(context).width < 340 * MediaQuery.textScalerOf(context).scale(1);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -228,19 +231,29 @@ class FoodRow extends StatelessWidget {
                           children: [
                             Text(name, style: anek(19, weight: 650, color: s.ink, height: 1.2)),
                             if (below.isNotEmpty) Text(together(below), style: anek(16, color: s.soft, height: 1.25)),
+                            if (end != null && large)
+                              Wrap(
+                                spacing: 8,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(end!, style: anek(18, weight: 650, color: s.ink)),
+                                  if (endBelow case final words?) Text(words, style: anek(15, color: s.soft)),
+                                ],
+                              ),
                           ],
                         ),
                       ),
-                      if (end case final end?) ...[
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(end, style: anek(18, weight: 650, color: s.ink)),
-                            if (endBelow case final words?) Text(words, style: anek(15, color: s.soft)),
-                          ],
-                        ),
-                      ],
+                      if (!large)
+                        if (end case final end?) ...[
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(end, style: anek(18, weight: 650, color: s.ink)),
+                              if (endBelow case final words?) Text(words, style: anek(15, color: s.soft)),
+                            ],
+                          ),
+                        ],
                     ],
                   ),
                 ),
@@ -270,22 +283,39 @@ class ValuesTable extends StatelessWidget {
           for (final n in Nutrient.of(g))
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(n.label, style: anek(17, color: s.ink)),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    values[n] == null ? 'Not measured' : n.show(values[n]!),
-                    style: anek(17, weight: values[n] == null ? 400 : 650, color: values[n] == null ? s.soft : s.ink),
-                  ),
-                ],
+              child: WordsAndNumber(
+                between: 12,
+                words: Text(n.label, style: anek(17, color: s.ink)),
+                number: Text(
+                  values[n] == null ? 'Not measured' : n.show(values[n]!),
+                  style: anek(17, weight: values[n] == null ? 400 : 650, color: values[n] == null ? s.soft : s.ink),
+                ),
               ),
             ),
       ],
     );
   }
+}
+
+/// The title of a part of the page with its button. With large text on a phone the button stands below the words.
+class TitleAndButton extends StatelessWidget {
+  const TitleAndButton({super.key, required this.title, required this.below, required this.button});
+  final String title, below;
+  final Widget button;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth >= 300 * MediaQuery.textScalerOf(context).scale(1)) return PaneTitle(title: title, below: below, trailing: button);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PaneTitle(title: title, below: below),
+          Padding(padding: const EdgeInsets.fromLTRB(22, 0, 16, 10), child: button),
+        ],
+      );
+    },
+  );
 }
 
 /// Opens and closes the part below it.
@@ -303,7 +333,7 @@ class More extends StatelessWidget {
       widthFactor: 1,
       child: TextButton.icon(
         key: ValueKey(name),
-        style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6))),
+        style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.all(6))),
         onPressed: onTap,
         icon: Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: s.ink),
         label: Text(label, style: anek(18, weight: 700, color: s.ink)),
@@ -331,7 +361,7 @@ class QuietButton extends StatelessWidget {
       widthFactor: 1,
       child: TextButton.icon(
         key: ValueKey(name),
-        style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 6))),
+        style: const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.all(6))),
         onPressed: onTap,
         icon: Icon(icon, color: colour),
         label: Text(label, style: anek(18, weight: 700, color: colour)),

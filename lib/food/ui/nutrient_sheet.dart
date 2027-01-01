@@ -64,25 +64,20 @@ class _NutrientPanel extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text.rich(
+                      WordsAndNumber(
+                        words: Text.rich(
+                          TextSpan(
+                            text: x.entry.name,
+                            style: anek(18, weight: 600, color: s.ink, height: 1.2),
+                            children: [
                               TextSpan(
-                                text: x.entry.name,
-                                style: anek(18, weight: 600, color: s.ink, height: 1.2),
-                                children: [
-                                  TextSpan(
-                                    text: '  ${x.entry.amount.label}',
-                                    style: anek(16, color: s.soft),
-                                  ),
-                                ],
+                                text: '  ${x.entry.amount.label}',
+                                style: anek(16, color: s.soft),
                               ),
-                            ),
+                            ],
                           ),
-                          const SizedBox(width: 10),
-                          Text('${n.show(x.amount)}, ${(x.share * 100).round()}%', style: anek(18, weight: 650, color: s.ink)),
-                        ],
+                        ),
+                        number: Text('${n.show(x.amount)}, ${(x.share * 100).round()}%', style: anek(18, weight: 650, color: s.ink)),
                       ),
                       const SizedBox(height: 5),
                       Meter(part: x.share),

@@ -640,6 +640,43 @@ class Pair extends StatelessWidget {
         );
 }
 
+/// Words with a number at their end. When the longest word has no room beside the number, the number stands below.
+class WordsAndNumber extends StatelessWidget {
+  const WordsAndNumber({super.key, required this.words, required this.number, this.between = 10});
+  final Text words, number;
+
+  /// The least room between the two.
+  final double between;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      double width(Text text, double Function(TextPainter p) of) {
+        final painter = TextPainter(
+          text: TextSpan(style: DefaultTextStyle.of(context).style.merge(text.style), text: text.data, children: [?text.textSpan]),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final width = of(painter);
+        painter.dispose();
+        return width;
+      }
+
+      final beside = width(words, (p) => p.minIntrinsicWidth) + width(number, (p) => p.width) + between + 2 <= box.maxWidth;
+      if (!beside) return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, number]);
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(child: words),
+          SizedBox(width: between),
+          number,
+        ],
+      );
+    },
+  );
+}
+
 /// A heading over one half of a page.
 class PaneTitle extends StatelessWidget {
   const PaneTitle({super.key, required this.title, required this.below, this.trailing});

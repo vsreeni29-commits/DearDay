@@ -12,6 +12,7 @@ import '../rules/targets.dart';
 import '../rules/weight.dart';
 import '../state.dart';
 import 'nutrient_sheet.dart';
+import 'fields.dart';
 import 'targets_form.dart';
 
 /// The four bowls, clockwise from the top left, and the colour of what is in them: rajma, turmeric, coconut and palak.
@@ -364,10 +365,10 @@ class ThaliTitle extends ConsumerWidget {
     final s = SkyScope.of(context), count = ref.watch(shownFood)?.entries.length ?? 0;
     final weight = latestOn(ref.watch(weightsProvider).value ?? const [], ref.watch(shownDay));
     final foods = count == 1 ? '1 food' : '$count foods';
-    return PaneTitle(
+    return TitleAndButton(
       title: "The day's thali",
       below: [count == 0 ? 'It fills with what you eat' : foods, if (weight != null) 'weight ${weightLabel(weight.grams)}'].join(', '),
-      trailing: PillButton(
+      button: PillButton(
         key: const ValueKey('targets'),
         label: 'Targets',
         icon: Icons.flag_rounded,

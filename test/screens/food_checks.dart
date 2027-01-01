@@ -1,3 +1,5 @@
+import 'package:dear_day/app/controls.dart';
+import 'package:dear_day/app/home.dart';
 import 'package:dear_day/app/state.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
@@ -7,10 +9,13 @@ import 'package:dear_day/food/rules/food.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/rules/targets.dart';
 import 'package:dear_day/food/store.dart';
+import 'package:dear_day/food/ui/photo_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'checks.dart';
 import 'harness.dart';
+import 'money_checks.dart' show through;
 
 /// Opens the app at the Food page.
 Future<App> foodPage(
@@ -81,5 +86,98 @@ Finder inside(String key, Object words) => find.descendant(
 Future<void> withTargets(AppDatabase db, [Map<Nutrient, double> all = const {Nutrient.energy: 2000, Nutrient.protein: 80}]) async {
   for (final MapEntry(key: n, value: v) in all.entries) {
     await FoodStore(db).setTarget(Target(n, tuesdayDay.add(-30), n == Nutrient.energy ? TargetKind.atMost : TargetKind.atLeast, v));
+  }
+}
+
+/// Opens every page and form of Food.
+void foodLayoutTests(Map<String, Size> sizes) {
+  for (final MapEntry(key: name, value: size) in sizes.entries) {
+    for (final scale in [1.0, 2.0]) {
+      Future<App> start(WidgetTester tester, {bool samples = true, Future<void> Function(AppDatabase db)? prepare}) =>
+          foodPage(tester, size: size, textScale: scale, samples: samples, now: tuesday(21, 50), prepare: prepare);
+      Future<void> back(App app) async {
+        await app.tester.binding.handlePopRoute();
+        await app.settle();
+      }
+
+      testWidgets('$name, text x$scale: the page, and before anything was eaten', (tester) async {
+        final handle = tester.ensureSemantics();
+        await through(await start(tester), find.byType(Home), pages: 12);
+        await tester.pumpWidget(const SizedBox());
+        await through(await start(tester, samples: false), find.byType(Home), pages: 4);
+        handle.dispose();
+      }, variant: platformOf(name));
+
+      testWidgets('$name, text x$scale: finding a food and how much of it', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await start(tester, prepare: (db) => FoodStore(db).saveFood(poha));
+        await app.tap('add-food');
+        await through(app, find.byType(Panel), pages: 3);
+        await app.type('find-food', 'banana');
+        await through(app, find.byType(Panel), pages: 2);
+        await app.tap(find.byKey(const ValueKey('food-u2709224')));
+        await app.tap('all-values');
+        await app.type('count', '12.25');
+        await through(app, find.byType(Panel).last, pages: 6);
+        await app.tap('new-measure');
+        await app.type('measure-name', 'the big steel bowl of grandmother');
+        await through(app, find.byType(Panel).last, pages: 2);
+        await back(app);
+        await app.tapText('Add');
+        await app.type('find-food', 'nothing like this');
+        await through(app, find.byType(Panel).last, pages: 2);
+        await app.type('find-food', 'my poha');
+        await app.tap(find.byKey(const ValueKey('food-opoha')));
+        await through(app, find.byType(Panel).last, pages: 2);
+        handle.dispose();
+      }, variant: platformOf(name));
+
+      testWidgets('$name, text x$scale: a label, the recipes, a target, a nutrient and the weight', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await start(tester);
+        await app.tap('add-food');
+        await app.tap('find-label');
+        await app.tapText('Save');
+        await app.tap('label-serving');
+        await through(app, find.byType(Panel).last, pages: 6);
+        await back(app);
+        await app.tap('find-recipes');
+        await through(app, find.byType(Panel).last, pages: 3);
+        await back(app);
+        await back(app);
+        await app.tap('targets');
+        await app.type('target-energy', 'many');
+        await app.tapText('Save');
+        // Android hangs its handle below the cursor, over the message.
+        FocusManager.instance.primaryFocus?.unfocus();
+        await app.settle();
+        await through(app, find.byType(Panel).last, pages: 4);
+        await back(app);
+        await app.tap('nutrient-choline');
+        await through(app, find.byType(Panel).last, pages: 4);
+        await back(app);
+        await app.tap('weigh');
+        await app.type('weight', '7');
+        await app.tapText('Save');
+        await check(tester);
+        handle.dispose();
+      }, variant: platformOf(name));
+
+      testWidgets('$name, text x$scale: the camera and a photo', (tester) async {
+        final handle = tester.ensureSemantics();
+        final app = await start(tester);
+        await app.tap('camera');
+        await check(tester);
+        await app.tap('shoot');
+        await app.wait(700);
+        await through(app, find.byType(PhotoPage), pages: 4);
+        await app.tap('guess-Idli');
+        await app.tap(find.byKey(const ValueKey('food-u2708346')));
+        await app.tapText('Add');
+        await app.wait(400);
+        await through(app, find.byType(PhotoPage), pages: 4);
+        handle.dispose();
+      }, variant: platformOf(name));
+    }
   }
 }

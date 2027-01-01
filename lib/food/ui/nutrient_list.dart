@@ -110,19 +110,12 @@ class _NutrientRow extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Expanded(
-                      child: Text(nutrient.label, style: anek(18, color: s.ink, height: 1.2)),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      total.amount == null ? 'Not measured' : nutrient.show(total.amount!),
-                      style: total.amount == null ? anek(16, color: s.soft) : anek(18, weight: 700, color: s.ink),
-                    ),
-                  ],
+                WordsAndNumber(
+                  words: Text(nutrient.label, style: anek(18, color: s.ink, height: 1.2)),
+                  number: Text(
+                    total.amount == null ? 'Not measured' : nutrient.show(total.amount!),
+                    style: total.amount == null ? anek(16, color: s.soft) : anek(18, weight: 700, color: s.ink),
+                  ),
                 ),
                 if (target case final t? when total.amount != null) ...[
                   const SizedBox(height: 4),

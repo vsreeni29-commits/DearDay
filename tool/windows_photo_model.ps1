@@ -10,6 +10,7 @@ function Watch-Events([string] $name, [scriptblock] $run) {
   try { & $run | Out-Host } finally { logman stop $name -ets | Out-Null }
   $found = @(Get-WinEvent -Path $file -Oldest -ErrorAction SilentlyContinue | Where-Object { $_.ProviderId -eq [guid] $provider })
   Write-Host "${name}: $($found.Count) events"
+  foreach ($event in $found) { Write-Host "  $($event.ToXml())" }
   $found.Count
 }
 

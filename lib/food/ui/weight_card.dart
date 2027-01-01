@@ -49,10 +49,10 @@ class _WeightCardState extends ConsumerState<WeightCard> {
       key: const ValueKey('weight-card'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PaneTitle(
+        TitleAndButton(
           title: 'Your weight',
           below: now == null ? 'Enter it whenever you like' : '${weightLabel(now.grams)} on ${now.day.shortLabel}',
-          trailing: PillButton(
+          button: PillButton(
             key: const ValueKey('weigh'),
             label: 'Add weight',
             icon: Icons.monitor_weight_rounded,

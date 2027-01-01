@@ -49,12 +49,13 @@ class FoodCard extends ConsumerWidget {
                       name,
                       if (narrow) ...[
                         Text(together('${e.howMuch}, ${clock(e.minute)}'), style: soft),
-                        Text.rich(
-                          TextSpan(
-                            text: calories,
-                            style: anek(17, weight: 700, color: s.ink, height: 1.25),
-                            children: [if (grams != null) TextSpan(text: ', $grams', style: soft)],
-                          ),
+                        Wrap(
+                          spacing: 10,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(calories, style: anek(17, weight: 700, color: s.ink, height: 1.25)),
+                            if (grams != null) Text(grams, style: soft),
+                          ],
                         ),
                       ] else ...[
                         Text(together(e.howMuch), style: soft),

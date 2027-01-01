@@ -32,12 +32,12 @@ void expectBigTargets(WidgetTester tester) {
   expect(cramped, isEmpty, reason: 'Buttons whose words touch the edge');
 }
 
-/// No word is cut in two because its place is too narrow.
+/// No word is cut in two because its place is too narrow. A line may end after a hyphen.
 void expectWholeWords(WidgetTester tester) {
   final cut = <String>{};
   for (final p in tester.renderObjectList<RenderParagraph>(find.byType(RichText))) {
     final text = p.text.toPlainText();
-    for (final word in RegExp(r'[^\s\uFFFC]+').allMatches(text)) {
+    for (final word in RegExp(r'[^\s\uFFFC-]+-*').allMatches(text)) {
       final lines = {
         for (final box in p.getBoxesForSelection(TextSelection(baseOffset: word.start, extentOffset: word.end)))
           box.toRect().center.dy.round(),
@@ -90,6 +90,18 @@ Future<void> expectReadable(WidgetTester tester) async {
     final text = (e.widget as RichText).text, style = text.style, words = text.toPlainText();
     final icon = style?.fontFamily == 'MaterialIcons';
     if (style?.color == null || (!icon && !words.contains(RegExp('[A-Za-z0-9]')))) continue;
+    // A text can have parts in other colours. Each has to be readable, and none of them is its background.
+    final inks = <Color>{};
+    void collect(InlineSpan span, TextStyle? outer) {
+      if (span is! TextSpan) return;
+      final own = outer?.merge(span.style) ?? span.style;
+      if (own?.color != null && (span.text ?? '').trim().isNotEmpty) inks.add(own!.color!);
+      for (final child in span.children ?? const <InlineSpan>[]) {
+        collect(child, own);
+      }
+    }
+
+    collect(text, null);
     // A greyed out button is allowed to be faint.
     final button = e.findAncestorWidgetOfExactType<FilledButton>();
     if (button != null && !button.enabled) continue;
@@ -121,11 +133,11 @@ Future<void> expectReadable(WidgetTester tester) async {
     final points = MediaQuery.textScalerOf(e).scale(style.fontSize ?? 14);
     final needed = icon || points >= 24 || (points >= 18.6 && weight >= 700) ? 3.0 : 4.5;
     for (final MapEntry(key: p, value: n) in counts.entries) {
+      if (n < all * .02) continue;
       final behind = Color.fromARGB(255, p >> 24 & 255, p >> 16 & 255, p >> 8 & 255);
-      final ink = Color.alphaBlend(style.color!, behind);
-      final apart = (behind.r - ink.r).abs() + (behind.g - ink.g).abs() + (behind.b - ink.b).abs();
-      if (n < all * .02 || apart < .06) continue;
-      final c = contrast(ink, behind);
+      final seen = [for (final ink in inks) Color.alphaBlend(ink, behind)];
+      if (seen.any((ink) => (behind.r - ink.r).abs() + (behind.g - ink.g).abs() + (behind.b - ink.b).abs() < .06)) continue;
+      final c = seen.map((ink) => contrast(ink, behind)).fold(21.0, math.min);
       if (c < needed) {
         bad.add(
           '"${icon ? 'icon ${words.runes.first.toRadixString(16)}' : words}" ${c.toStringAsFixed(2)} to 1, needs $needed, on $behind over ${(100 * n / all).round()}%',

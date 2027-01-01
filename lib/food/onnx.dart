@@ -16,7 +16,7 @@ typedef _FreeD = void Function(Pointer<Void>);
 /// Runs a model with one input and one output through ONNX Runtime, in this process.
 ///
 /// It is version 1.28.0 and has to stay that one: later official builds send data about their use. The Windows build of this one
-/// can write events that Windows may collect. That is switched off before anything else happens.
+/// can write events that Windows may collect, the first of them while it starts. See [_quiet].
 class OnnxModel {
   OnnxModel._(this._api, this._environment, this._session, this._memory);
 
@@ -43,6 +43,7 @@ class OnnxModel {
     Pointer<Void> take() => made.value;
     final name = 'dear_day'.toNativeUtf8(allocator: arena);
 
+    _quiet(api);
     _check(
       api,
       _at<Pointer<Void> Function(Int32, Pointer<Utf8>, Pointer<Pointer<Void>>)>(
@@ -51,7 +52,7 @@ class OnnxModel {
       ).asFunction<Pointer<Void> Function(int, Pointer<Utf8>, Pointer<Pointer<Void>>)>()(3, name, made),
     );
     final environment = take();
-    _check(api, _at<_Call1>(api, 6).asFunction<_Call1D>()(environment));
+    _quiet(api);
 
     _check(api, _at<_Make>(api, 10).asFunction<_Make>()(made));
     final options = take();
@@ -86,6 +87,7 @@ class OnnxModel {
 
   /// Gives [input] of the given [shape] to "x" and returns the first [length] numbers of "y".
   Float32List run(Float32List input, List<int> shape, int length) => using((arena) {
+    _quiet(_api);
     final numbers = arena<Float>(input.length)..asTypedList(input.length).setAll(0, input);
     final sizes = arena<Int64>(shape.length)..asTypedList(shape.length).setAll(0, shape);
     final x = arena<Pointer<Void>>(), y = arena<Pointer<Void>>()..value = nullptr;
@@ -142,6 +144,10 @@ class OnnxModel {
 }
 
 Pointer<NativeFunction<F>> _at<F extends Function>(Pointer<Pointer<Void>> api, int place) => api[place].cast();
+
+/// Turns off the events for Windows. This is one switch for the whole process. It needs nothing that was made before, so it is used
+/// first of all, and again before every look, because Windows can turn the events on at any time.
+void _quiet(Pointer<Pointer<Void>> api) => _check(api, _at<_Call1>(api, 6).asFunction<_Call1D>()(nullptr));
 
 void _check(Pointer<Pointer<Void>> api, Pointer<Void> status) {
   if (status == nullptr) return;
