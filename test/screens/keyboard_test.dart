@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:dear_day/app/controls.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'food_checks.dart';
 import 'goals_checks.dart';
 import 'harness.dart';
 import 'time_checks.dart';
@@ -85,6 +88,36 @@ void main() {
         expect(caret.top, greaterThanOrEqualTo(list.top - .5), reason: '$caret in $list');
       }
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('$name: foods are found above the keyboard, text x$scale', (tester) async {
+        final app = await foodPage(tester, size: size, textScale: scale);
+        final free = size.height - keyboard;
+        bool whole(Finder f) => f.evaluate().isNotEmpty && tester.getRect(f).bottom <= free + .5 && f.hitTestable().evaluate().isNotEmpty;
+        await app.tap('add-food');
+        await tester.showKeyboard(find.byKey(const ValueKey('find-food')));
+        await raiseKeyboard(tester, keyboard);
+        await app.type('find-food', 'banana raw');
+        expect(whole(find.byKey(const ValueKey('find-food'))), isTrue, reason: 'the field');
+        final first = tester.getRect(find.byKey(const ValueKey('food-u2709224')));
+        final list = tester.getRect(find.descendant(of: find.byType(Panel), matching: find.byType(SingleChildScrollView)).last);
+        // On the smallest phone with the largest text there is no room for all of it, but enough to read and press it.
+        expect(
+          min(first.bottom, list.bottom) - first.top,
+          greaterThanOrEqualTo(scale == 1 ? first.height : 48),
+          reason: 'the first result',
+        );
+        expect(list.bottom, lessThanOrEqualTo(free));
+        await app.tap('food-u2709224');
+        expect(tester.testTextInput.isVisible, isFalse, reason: 'the keyboard goes when a food is chosen');
+
+        await tester.showKeyboard(find.byKey(const ValueKey('count')));
+        await raiseKeyboard(tester, keyboard);
+        expect(whole(find.byKey(const ValueKey('count'))), isTrue, reason: 'how much');
+        await app.tapText('Add');
+        expect(tester.testTextInput.isVisible, isFalse, reason: 'and does not come back over what was added');
+      });
+    }
 
     testWidgets('$name: the other fields stay above the keyboard too', (tester) async {
       final app = await startApp(tester, size: size, samples: false);

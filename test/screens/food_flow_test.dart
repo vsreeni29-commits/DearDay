@@ -1,9 +1,13 @@
+import 'dart:ui' show Tristate;
+
 import 'package:dear_day/app/state.dart';
 import 'package:dear_day/food/rules/amount.dart';
+import 'package:dear_day/food/rules/food.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/rules/recipes.dart';
 import 'package:dear_day/food/rules/targets.dart';
 import 'package:dear_day/food/store.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,6 +129,104 @@ void main() {
     await tester.tap(find.text('Add').last, warnIfMissed: false);
     await app.settle();
     expect(await eatenOn(app), hasLength(1));
+  });
+
+  testWidgets('a food of my own can be deleted and brought back, and what was eaten of it stays', (tester) async {
+    final app = await foodPage(
+      tester,
+      prepare: (db) async {
+        await FoodStore(db).saveFood(poha);
+        await FoodStore(db).add([bite('My poha', id: 'one', per100: poha.per100, food: 'opoha')]);
+      },
+    );
+    Future<bool> there() async => (await app.tester.runAsync(() => FoodStore(app.db).shelf()))!.foods.any((f) => f.key == 'opoha');
+    await app.tap('add-food');
+    await app.type('find-food', 'my poha');
+    await app.tap('food-opoha');
+    await app.tap('delete-food');
+    expect(await there(), isFalse);
+    expect(find.byKey(const ValueKey('food-opoha')), findsNothing);
+    expect((await eatenOn(app)).single.name, 'My poha');
+    await app.tapText('Undo');
+    expect(await there(), isTrue);
+    expect(find.byKey(const ValueKey('food-opoha')), findsOneWidget);
+  });
+
+  testWidgets('with a screen reader on, the search stays the same field from the first letter on', (tester) async {
+    final app = await foodPage(tester);
+    await app.tap('add-food');
+    List<(int, String)> path() {
+      final found = <(int, String)>[];
+      for (SemanticsNode? n = tester.getSemantics(find.byKey(const ValueKey('find-food'))); n != null; n = n.parent) {
+        final d = n.getSemanticsData();
+        found.add((n.id, d.flagsCollection.isTextField ? d.label : ''));
+      }
+      return found;
+    }
+
+    final before = path();
+    expect(before.first.$2, 'Name, brand or barcode');
+    await app.type('find-food', 'b');
+    expect(path(), before);
+    await app.type('find-food', '');
+    expect(path(), before);
+  });
+
+  testWidgets('a screen reader says of everything that can be pressed that it can, and names every field', (tester) async {
+    final app = await foodPage(tester, samples: true);
+    final silent = <String>{};
+    void look(String where) {
+      void go(SemanticsNode node) {
+        final d = node.getSemanticsData(), f = d.flagsCollection;
+        final can = d.hasAction(SemanticsAction.tap), off = f.isEnabled == Tristate.isFalse;
+        if (can && !f.isButton && !f.isTextField && d.label != 'Dismiss') silent.add('$where: ${d.label} does not say so');
+        if (f.isButton && !can && !off) silent.add('$where: ${d.label} says so and cannot');
+        if (f.isTextField && d.label.isEmpty) silent.add('$where: a field without a name, ${d.value}');
+        node.visitChildren((child) {
+          go(child);
+          return true;
+        });
+      }
+
+      go(tester.getSemantics(find.byType(MaterialApp)));
+    }
+
+    look('page');
+    await app.tap('add-food');
+    look('usual');
+    await app.type('find-food', 'banana raw');
+    look('found');
+    await app.tap('food-u2709224');
+    look('amount');
+    await app.tapText('Add');
+    await app.tapText('Done');
+    await app.tap('targets');
+    look('targets');
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    await app.tap('nutrient-choline');
+    look('choline');
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    await app.tap('weigh');
+    look('weight');
+    await tester.binding.handlePopRoute();
+    await app.settle();
+    await app.tap('camera');
+    look('camera');
+    await app.tap('shoot');
+    await app.wait(700);
+    look('guesses');
+    expect(silent, isEmpty);
+  });
+
+  testWidgets('a built-in food cannot be deleted', (tester) async {
+    final app = await foodPage(tester);
+    await app.tap('add-food');
+    await app.type('find-food', 'banana');
+    await app.tap('food-u2709224');
+    expect(find.byKey(const ValueKey('count')), findsOneWidget);
+    expect(find.byKey(const ValueKey('delete-food')), findsNothing);
   });
 
   testWidgets('a measure of this kitchen is kept for its food', (tester) async {
@@ -293,6 +395,24 @@ void main() {
       await app.settle();
       await app.type('find-food', there.first.name);
       expect(find.text(there.first.name), findsWidgets);
+    });
+
+    testWidgets('is also reached from Settings, which says how many recipes there are', (tester) async {
+      final app = await foodPage(tester);
+      await app.tap('rail-Settings');
+      await app.tap('settings-recipes');
+      expect(find.byKey(const ValueKey('choose-recipes')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await app.settle();
+      expect(find.text('No Indian recipes yet.'), findsOneWidget);
+      await tester.runAsync(
+        () => FoodStore(app.db).importRecipes([
+          const Food(key: 'rA1', name: 'Made-up porridge', per100: Values({Nutrient.energy: 90})),
+          const Food(key: 'rA2', name: 'Made-up curry', per100: Values({Nutrient.energy: 120})),
+        ]),
+      );
+      await app.settle();
+      expect(find.text('2 Indian recipes are on this device.'), findsOneWidget);
     });
 
     testWidgets('is refused when it is another one', (tester) async {

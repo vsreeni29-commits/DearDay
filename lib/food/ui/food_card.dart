@@ -30,51 +30,54 @@ class FoodCard extends ConsumerWidget {
     final calories = energy == null ? '– kcal' : Nutrient.energy.show(energy);
     final grams = protein == null ? null : '${Nutrient.protein.show(protein)} protein';
     return MergeSemantics(
-      child: Material(
-        color: s.ground,
-        borderRadius: BorderRadius.circular(22),
-        child: InkWell(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: s.ground,
           borderRadius: BorderRadius.circular(22),
-          onTap: () => openEntry(context, e),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
-            child: Row(
-              children: [
-                FoodSign(name: e.name, photo: e.photo),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      name,
-                      if (narrow) ...[
-                        Text(together('${e.howMuch}, ${clock(e.minute)}'), style: soft),
-                        Wrap(
-                          spacing: 10,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(calories, style: anek(17, weight: 700, color: s.ink, height: 1.25)),
-                            if (grams != null) Text(grams, style: soft),
-                          ],
-                        ),
-                      ] else ...[
-                        Text(together(e.howMuch), style: soft),
-                        Text(clock(e.minute), style: soft),
-                      ],
-                    ],
-                  ),
-                ),
-                if (!narrow) ...[
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () => openEntry(context, e),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 9, 14, 9),
+              child: Row(
+                children: [
+                  FoodSign(name: e.name, photo: e.photo),
                   const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(calories, style: anek(19, weight: 700, color: s.ink)),
-                      if (grams != null) Text(grams, style: anek(16, color: s.soft)),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        name,
+                        if (narrow) ...[
+                          Text(together('${e.howMuch}, ${clock(e.minute)}'), style: soft),
+                          Wrap(
+                            spacing: 10,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(calories, style: anek(17, weight: 700, color: s.ink, height: 1.25)),
+                              if (grams != null) Text(grams, style: soft),
+                            ],
+                          ),
+                        ] else ...[
+                          Text(together(e.howMuch), style: soft),
+                          Text(clock(e.minute), style: soft),
+                        ],
+                      ],
+                    ),
                   ),
+                  if (!narrow) ...[
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(calories, style: anek(19, weight: 700, color: s.ink)),
+                        if (grams != null) Text(grams, style: anek(16, color: s.soft)),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

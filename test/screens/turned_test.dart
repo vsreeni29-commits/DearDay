@@ -2,6 +2,7 @@ import 'package:dear_day/money/rules/repeats.dart' show monthOf;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'food_checks.dart';
 import 'goals_checks.dart';
 import 'harness.dart';
 import 'money_checks.dart';
@@ -18,7 +19,7 @@ void main() {
   for (final size in [squareTablet, squareTablet.flipped]) {
     final held = size == squareTablet ? 'sideways' : 'upright';
 
-    for (final page in ['Activity', 'Time', 'Reflect']) {
+    for (final page in ['Activity', 'Time', 'Reflect', 'Food']) {
       testWidgets('a date chosen while the tablet is turned, $page first held $held', (tester) async {
         final app = await startApp(tester, size: size, samples: false);
         await app.tapText(page);
@@ -49,6 +50,46 @@ void main() {
       await turn(app);
       await app.tapText('Check it');
       expect(find.text('Is this right?'), findsOneWidget);
+    });
+
+    testWidgets('a food, its label, its time and a target while the tablet is turned, first held $held', (tester) async {
+      final app = await foodPage(tester, size: size);
+      await app.tap('camera');
+      await turn(app);
+      app.pictures.live!.holdCode('8901234567890');
+      await app.settle();
+      await turn(app);
+      await app.tapText('Type in the label');
+      await app.type('label-name', 'Made-up biscuits');
+      await turn(app);
+      await app.type('label-energy', '480');
+      await app.tapText('Save');
+      await app.type('count', '30');
+      await turn(app);
+      expect(inside('bite-values', '144 kcal'), findsOneWidget);
+      await app.tap('eaten-on');
+      await turn(app);
+      await app.tap(find.text('28').hitTestable());
+      await app.tapText('OK');
+      await app.tapText('Add');
+      await app.tap('photo-done');
+      final there = (await eatenOn(app, tuesdayDay.add(-1))).single;
+      expect((there.name, there.grams), ('Made-up biscuits', 30));
+
+      await app.tap('targets');
+      await app.type('target-energy', '2000');
+      await turn(app);
+      await app.tapText('Save');
+      expect(find.textContaining('limit 2,000 kcal'), findsWidgets);
+
+      await app.tap('add-food');
+      await app.type('find-food', 'biscuits made');
+      await app.tap(find.text('Made-up biscuits'));
+      await turn(app);
+      await app.tap('delete-food');
+      await turn(app);
+      await app.tapText('Undo');
+      expect(find.text('Made-up biscuits'), findsOneWidget);
     });
 
     testWidgets('a goal, its month and an answer while the tablet is turned, first held $held', (tester) async {

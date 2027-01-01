@@ -12,6 +12,9 @@ const _same = [
   ['okra', 'ladyfinger', 'bhindi', 'vendakkai', 'bendakaya'],
   ['chickpea', 'chana', 'channa', 'chole', 'garbanzo', 'chholay'],
   ['lentil', 'dal', 'dhal', 'daal', 'dahl', 'parippu', 'pappu'],
+  ['masoor', 'masur'],
+  ['toor', 'tur', 'arhar', 'tuvar', 'thuvaram'],
+  ['urad', 'urid', 'ulundu'],
   ['potato', 'aloo', 'alu', 'urulaikizhangu'],
   ['cauliflower', 'gobi', 'gobhi'],
   ['cabbage', 'pattagobhi'],
@@ -112,6 +115,9 @@ const _everyday = {
   'Chicken breast, skin not eaten', 'Salt, table', 'Water, tap', 'Broccoli, cooked', 'Spinach, raw', //
 };
 
+/// Without these, "moong dal" would only find dry dal and fried snacks, which have three times the energy of what is in the bowl.
+const _alsoCalled = {'Dal': 'masoor toor moong chana urad'};
+
 const _small = {'with', 'and', 'of', 'in', 'the', 'a', 'or', 'from', 'on', 'to'};
 
 /// A word without its plural, so "eggs" and "egg" are one.
@@ -157,6 +163,11 @@ class FoodSearch {
           _base[i] = place * .1 + min(first, 4) * .25 + _rank(f);
         }
         place = 0;
+      }
+      if (f.source == FoodSource.usda) {
+        for (final w in _words(_alsoCalled[f.name] ?? '')) {
+          if (seen.add(w)) (all[w] ??= _Word(w)).at.addAll([i, 5]);
+        }
       }
     }
     _all = all;
@@ -207,11 +218,11 @@ class FoodSearch {
     for (final w in starting(typed)) {
       add(w, w.text == typed ? 0 : .6 + min(w.text.length - typed.length, 8) * .1);
     }
-    var known = false;
+    // "moong" is a food of its own, and not the start of "moongphali".
+    final known = _same.any((group) => group.contains(typed));
     for (final group in _same) {
-      if (!group.any((g) => g == typed || typed.length >= 3 && g.startsWith(typed))) continue;
       final whole = group.contains(typed);
-      known |= whole;
+      if (!whole && (known || typed.length < 3 || !group.any((g) => g.startsWith(typed)))) continue;
       for (final g in group) {
         add(_all[g], whole ? .3 : .9);
       }

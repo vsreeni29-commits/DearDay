@@ -187,7 +187,7 @@ The details, asked as multiple-choice questions on the same day:
 | Question | Decision |
 |---|---|
 | Model that recognises a dish from a photo | The new small one, 26 MB (`PE-Core-S-16-384`, Apache 2.0). It compares the photo with a list of dish names, so it knows every dish whose name is in the list. Chosen from the measured results below. This replaces the two models named in the plan |
-| A barcode that is not among the built-in products | The owner types the values from the label once, and the barcode is known from then on. **The app stays without internet permission.** This replaces the lookup on the internet in the plan. About 15,700 Indian packaged products from Open Food Facts are built in |
+| A barcode that is not among the built-in products | The owner types the values from the label once, and the barcode is known from then on. **The app stays without internet permission.** This replaces the lookup on the internet in the plan. 14,769 Indian packaged products from Open Food Facts are built in |
 | How a day of eating is divided | Morning, Afternoon, Evening and Night, the same four parts of the day as in Activity, by the time it was eaten |
 | Body weight | Yes, with a curve. The weight is entered whenever the owner likes and is shown next to the calories. No advice and no diet plan |
 | Photo of a meal | A small copy is kept with the entry, only on the device and in the backup file. It can be removed any time |
@@ -388,6 +388,34 @@ The owner was not asked about these one by one. They are listed in the Step 5 de
 | Rounding on the page | The list shows whole rupees, what is saved rounded down and what is owed rounded up. The page of a goal shows the paise. What is only worked out ahead, such as interest, is in whole rupees everywhere |
 | Backup and update | Goals are in the backup. Entries of Steps 1 to 4 and the goals of the first version of Step 5 are kept by the update |
 
+## 7f. Choices made while building Step 6
+
+The owner was not asked about these one by one. They are listed in the Step 6 demo and can change if the owner asks.
+
+| Area | What was built |
+|---|---|
+| "The day's thali" | The head of the page is a steel plate seen from above. The calories stand in its middle, a ring on its rim fills up to the target. Four bowls hold protein, carbohydrate, fat and fibre. A bowl fills up to its target. Without a target the four are compared with the fullest of them |
+| The four parts of the day | Stand in their own skies as in Activity, each with its calories and its own "Add". On the tablet held sideways they are on the left and everything else is on the right. Held upright and on the phone it is one page |
+| The day | Runs from Morning to the next Morning, so 1 am belongs to the Night before. Something added to an earlier day gets a time inside the chosen part |
+| The two buttons | "Add food" finds by name or barcode number. "Camera" reads a barcode by itself and takes the photo of a meal |
+| Finding a food | Indian and English names find the same food. The best match comes first. Between equal matches, foods of one's own come first, then imported recipes, then the built-in foods, then packets. The cooked dal comes before packets of dry dal and fried snacks, which have about three times the energy. Where a food is from stands below its name. What is often eaten at this time of the day is there before anything is typed, with its last amount, and is added with one press. The page stays open for the next food |
+| Cups and pieces | Only offered when the food's own data says what a cup or a piece of it weighs. Another measure can be added once, for example "our small bowl, 150 g", and stays with that food |
+| "Not measured" | Stands wherever the data has no value, never zero. A sum says how many of its foods were not measured for it, and that the real sum may be higher |
+| Sums | Calories are rounded for each entry and then added, so the numbers on the page always add up. All other values are added exactly and rounded only when they are shown |
+| Pressing a nutrient | Shows its target, which foods it came from with their share, what was not measured, and the last 14 days as columns. A column is hollow when something of that day was not measured |
+| Targets | For any nutrient, as "at least" or "at most". They count from the day they are typed in, earlier days keep what they had. The app suggests no numbers |
+| Labels | The numbers are for 100 g, 100 ml or one serving, in kcal or kJ, with salt or sodium. Impossible ones are asked about, for example more energy than pure fat has. A wrong digit in a barcode is noticed |
+| A packaged product that is wrong | "My packet says something else" keeps the owner's numbers under the same barcode. They count from then on. What was eaten before keeps its values |
+| Deleting a food of one's own | Can be taken back with "Undo". What was eaten of it stays with its values |
+| Photos | Five guesses, and "Something else". A guess only opens the search with its name. The food and the amount are chosen by the owner. With several dishes, a box is drawn around one of them. Several foods can be added from one photo and share its small copy, which goes when the last of them is deleted |
+| The camera | Is on only while its page is open and no photo is looked at. The model leaves the memory when the page is closed |
+| The Indian recipe file | Its makers state no licence, so the app cannot contain it. The app shows the address of the file, and the owner brings it in once, from "Add food" or from Settings. Bringing it in again replaces the recipes, so nothing is there twice |
+| Fried recipes | Count all the oil they are fried in. Recipes with more than 25 g of fat in 100 g say so |
+| Weight | One number for a day. The curve shows a month, three months or a year, with the calories of the same days below it. No advice, no ideal weight |
+| What Windows has | No camera there. A picture is chosen from the files, and a barcode number is typed in |
+| The library that runs the model | ONNX Runtime stays at version 1.28.0, because later official versions send data about their use. On Windows it can write events that Windows may collect. They are turned off before it starts, and every build checks that none is written |
+| Rights of the app | The app may now ask for the camera. It still has no internet permission. Two rights that the camera library brings along, for shared storage and for the state of the network, are taken out, and every build checks that |
+
 ## 8. Superseded
 
 | Old position | Replaced by |
@@ -397,4 +425,5 @@ The owner was not asked about these one by one. They are listed in the Step 5 de
 | Card bill payment described only as a transfer | D2 |
 | One single look for all devices | Look A on phone, Look B on tablet and Windows |
 | Goals: an amount each month first, then the date. "Every month" compares only and moves no date | Section 4i, the month first, then the amount, from what is really left |
+| Food: looking an unknown barcode up on the internet, and two other photo models | Section 4j, type it in from the label once, and the model `PE-Core-S-16-384` |
 | "The original handwriting is always kept" | Removed in commit `bfab34a`. Open question 3 |

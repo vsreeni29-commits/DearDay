@@ -93,6 +93,7 @@ class _WeightCardState extends ConsumerState<WeightCard> {
                             'to ${weightLabel(shown.last.grams)} on ${shown.last.day.label}',
                         child: GestureDetector(
                           key: const ValueKey('weight-curve'),
+                          excludeFromSemantics: true, // the words above say what is in it
                           behavior: HitTestBehavior.opaque,
                           onTapUp: (d) => at(d.localPosition),
                           onHorizontalDragStart: (d) => at(d.localPosition),
@@ -246,22 +247,25 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
         children: [
           Text('Your weight', style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
-          TextField(
-            stylusHandwritingEnabled: false, // PenWriting does this
-            key: const ValueKey('weight'),
-            controller: _text,
-            keyboardType: const NumberOrPen(decimal: true),
-            selectAllOnFocus: true,
-            textInputAction: TextInputAction.done,
-            style: style,
-            decoration: InputDecoration(
-              suffixText: 'kg',
-              suffixStyle: style.copyWith(color: s.soft),
+          Named(
+            'Weight in kilograms',
+            child: TextField(
+              stylusHandwritingEnabled: false, // PenWriting does this
+              key: const ValueKey('weight'),
+              controller: _text,
+              keyboardType: const NumberOrPen(decimal: true),
+              selectAllOnFocus: true,
+              textInputAction: TextInputAction.done,
+              style: style,
+              decoration: InputDecoration(
+                suffixText: 'kg',
+                suffixStyle: style.copyWith(color: s.soft),
+              ),
+              onChanged: (_) => setState(() {
+                _typed = true;
+                _problem = null;
+              }),
             ),
-            onChanged: (_) => setState(() {
-              _typed = true;
-              _problem = null;
-            }),
           ),
           const SizedBox(height: 12),
           FieldButton(

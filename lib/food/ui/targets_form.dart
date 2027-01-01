@@ -60,6 +60,7 @@ class _TargetsFormState extends ConsumerState<_TargetsForm> {
 
   Widget _field(Nutrient n) {
     final s = SkyScope.of(context), kind = kinds[n]!;
+    void turn() => setState(() => kinds[n] = kind == TargetKind.atLeast ? TargetKind.atMost : TargetKind.atLeast);
     return Padding(
       key: ValueKey('targets-${n.name}'),
       padding: const EdgeInsets.only(bottom: 12),
@@ -85,6 +86,7 @@ class _TargetsFormState extends ConsumerState<_TargetsForm> {
               button: true,
               label: '${n.label}: ${kind.label.toLowerCase()}',
               excludeSemantics: true,
+              onTap: turn,
               child: OutlinedButton(
                 key: ValueKey('kind-${n.name}'),
                 style: OutlinedButton.styleFrom(
@@ -93,7 +95,7 @@ class _TargetsFormState extends ConsumerState<_TargetsForm> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   side: BorderSide(color: s.ink.withValues(alpha: .6), width: 2),
                 ),
-                onPressed: () => setState(() => kinds[n] = kind == TargetKind.atLeast ? TargetKind.atMost : TargetKind.atLeast),
+                onPressed: turn,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

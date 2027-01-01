@@ -146,6 +146,7 @@ class _LastDaysState extends State<_LastDays> {
               void at(Offset p) => show((p.dx / box.maxWidth * all.length).floor());
               return GestureDetector(
                 key: const ValueKey('last-days'),
+                excludeFromSemantics: true, // the words above say what is in it
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (d) => at(d.localPosition),
                 onHorizontalDragStart: (d) => at(d.localPosition),

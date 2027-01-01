@@ -215,7 +215,10 @@ class WideHeader extends ConsumerWidget {
                   ? words
                   : Align(
                       alignment: Alignment.topLeft,
-                      child: InkWell(key: const ValueKey('pick-date'), onTap: onDate ?? () => _pickDate(context, ref), child: words),
+                      child: Semantics(
+                        button: true,
+                        child: InkWell(key: const ValueKey('pick-date'), onTap: onDate ?? () => _pickDate(context, ref), child: words),
+                      ),
                     ),
             ),
             const SizedBox(width: 12),

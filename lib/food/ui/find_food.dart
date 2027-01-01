@@ -17,6 +17,8 @@ import 'photo_page.dart';
 import 'plate.dart';
 import 'recipes_panel.dart';
 
+const _hint = 'Name, brand or barcode';
+
 /// Finds foods and adds them to [plate]. It stays open for the next one, or with [once] closes after the first.
 Future<void> openFinder(BuildContext context, Plate plate, {String text = '', bool once = false}) =>
     openPanel<void>(context, _Finder(plate: plate, text: text, once: once));
@@ -106,27 +108,34 @@ class _FinderState extends ConsumerState<_Finder> {
       endBelow: 'in 100 ${f.ml ? 'ml' : 'g'}',
       onTap: () => _take(f),
     );
+    // Above an open keyboard a small screen has room for the button or for what was found. The cross at the top closes the page too.
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final tight = keyboard > 0 && MediaQuery.sizeOf(context).height - keyboard < 420 * MediaQuery.textScalerOf(context).scale(1);
     return ListenableBuilder(
       listenable: plate,
       builder: (context, _) => Panel(
         title: 'Add food',
         problem: _failed ? notStored : null,
-        action: widget.once ? null : 'Done',
+        action: widget.once || tight ? null : 'Done',
         onAction: () => Navigator.pop(context),
-        fixed: TextField(
-          stylusHandwritingEnabled: false, // PenWriting does this
-          key: const ValueKey('find-food'),
-          controller: _text,
-          textInputAction: TextInputAction.search,
-          style: anek(21, weight: 600, color: s.ink),
-          decoration: InputDecoration(
-            hintText: 'Name, brand or barcode',
-            prefixIcon: const Icon(Icons.search_rounded),
-            suffixIcon: words.isEmpty
-                ? null
-                : IconButton(onPressed: () => setState(_text.clear), icon: const Icon(Icons.backspace_rounded), tooltip: 'Clear'),
+        // The same name from the start on: a field whose name comes and goes loses letters while a screen reader is on.
+        fixed: Named(
+          _hint,
+          child: TextField(
+            stylusHandwritingEnabled: false, // PenWriting does this
+            key: const ValueKey('find-food'),
+            controller: _text,
+            textInputAction: TextInputAction.search,
+            style: anek(21, weight: 600, color: s.ink),
+            decoration: InputDecoration(
+              hint: ExcludeSemantics(child: Text(_hint, style: Theme.of(context).inputDecorationTheme.hintStyle)),
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: words.isEmpty
+                  ? null
+                  : IconButton(onPressed: () => setState(_text.clear), icon: const Icon(Icons.backspace_rounded), tooltip: 'Clear'),
+            ),
+            onChanged: (_) => setState(() {}),
           ),
-          onChanged: (_) => setState(() {}),
         ),
         children: [
           if (plate.added.isNotEmpty && !widget.once) AddedFoods(plate: plate),

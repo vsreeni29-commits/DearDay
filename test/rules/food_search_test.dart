@@ -194,6 +194,31 @@ void main() {
       }
     });
 
+    test('a cooked dal comes before packets of dry dal and fried snacks, whichever dal it is', () {
+      final search = FoodSearch([...foods.all, ...products.all]);
+      const kinds = [
+        'masoor dal',
+        'masur dal',
+        'toor dal',
+        'tur dal',
+        'arhar dal',
+        'moong dal',
+        'mung dal',
+        'chana dal',
+        'urad dal',
+        'moong dhal',
+      ];
+      for (final words in kinds) {
+        final found = search.find(words);
+        expect(found.first.name, 'Dal', reason: words);
+        expect(found.any((f) => f.source == FoodSource.product), isTrue, reason: 'the packets are still there for $words');
+      }
+      // The grain alone, and a packet with its brand, are still found first by their own words.
+      expect(search.find('moong').first.name, startsWith('Mung'));
+      expect(search.find('chana').first.name, startsWith('Chickpeas'));
+      expect(search.find('moong dal haldiram').first.source, FoodSource.product);
+    });
+
     test('a word too many, or one that is typed wrong, still finds something', () {
       final search = FoodSearch([...foods.all, ...products.all]);
       List<String> names(String words) => [for (final f in search.find(words).take(8)) f.name];

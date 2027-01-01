@@ -46,7 +46,8 @@ Never commit personal details, raw conversations, real financial or journal reco
 Run on 29 December 2026 with Flutter 3.50.4 from the repository root:
 
 - `flutter analyze` checks the code.
-- `flutter test` runs all tests. With Step 5 that takes about 6 minutes, so run it in two halves at once.
+- `tool/get_onnx.sh` gets the library for the photo model's tests, once.
+- `flutter test` runs all tests. With Step 6 that takes about 10 minutes, so run it in two halves at once.
 - `tool/build_preview.sh <folder>` builds the browser preview with sample entries.
 
 More commands are in the handoff.

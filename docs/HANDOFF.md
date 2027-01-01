@@ -2,9 +2,9 @@
 
 **Date:** 1 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `bffe9a7`. Commits after it change only these records and the device check
+**Inspected source revision:** the newest commit that changes `lib/`. `83bbcb3` was built and checked on GitHub, the commit after it holds the last corrections to Food
 **Latest owner request (1 Jan 2027):** "I accept step 5 goals, so they are fine. So you can go ahead." Step 6, Food, is open. The owner answered six questions about it on the same day, see `docs/DECISIONS.md` section 4j
-**Last completed action:** The photo models and the food data were measured and the owner chose. The plan for Step 6 is next. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
+**Last completed action:** Food is built: the page, all forms, the camera with barcodes and the photo model, the recipe import, the new Android check. What is missing is listed under "Next permitted action". The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
 
 ## Where each step stands
 
@@ -16,7 +16,7 @@
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
 | 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
-| 6 Food | Started on 1 Jan 2027 | No | No | No |
+| 6 Food | Yes | Automated, see below | Not yet | No |
 | 7 Final integration and release | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -39,13 +39,15 @@ Flutter 3.50.4 stable (Dart 3.14.4) is needed and is not part of the repository.
 |---|---|
 | Get packages | `flutter pub get --enforce-lockfile` |
 | Check the code | `flutter analyze` |
-| All tests | `flutter test`, about 6 minutes in two halves. Not more than 4 test processes at once here, the compiler runs out of memory |
+| The library that runs the photo model, for the tests here | `tool/get_onnx.sh`, once, before the tests |
+| All tests | `flutter test`, about 10 minutes in two halves. Not more than 4 test processes at once here. If the compiler takes all memory within seconds, its cache in `build/test_cache` is damaged: move that folder away |
+| The built-in foods and the dish names, only when their sources change | `tool/build_foods.py`, `tool/build_dishes.py`. Each says at its top what it needs |
 | Screenshots | `flutter test -j 2 --dart-define=SHOTS=<folder> tool/shots` |
 | Database code after a table change | `dart run build_runner build` |
 | Browser preview with samples | `tool/build_preview.sh <folder>` |
 | App icon files | `python3 tool/build_icons.py` |
 | The parchment's pictures | `python3 tool/build_parchment.py` |
-| Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch. `tool/device_check.py` runs in five emulators: Android 16 and 10 phones, and the Android 16 tablet with the checks of Steps 1 to 3 (`tablet`), with Money (`money`) and with Goals (`goals`) |
+| Test APK, Windows build, device check | `.github/workflows/build.yml`, runs on every push to this branch. `tool/device_check.py` runs in five emulators: Android 16 and 10 phones, and the Android 16 tablet with the checks of Steps 1 to 3 (`tablet`), with Money (`money`), with Goals (`goals`) and with Food (`food`) |
 
 Without the owner's signing key the APK is a separate app called "Dear Day Test" (`com.dearday.dear_day.test`). With the four `DEAR_DAY_KEY...` settings it becomes "Dear Day" (`com.dearday.dear_day`).
 
@@ -53,6 +55,9 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `83bbcb3`, Food without its last corrections | GitHub: tests, Windows and APK. New: the photo model gives the same numbers on Windows as the original tools, in about 0.6 seconds a picture, and the library that runs it writes none of the events Windows could collect. The APK asks for the camera and neither for the internet nor for the state of the network or shared storage | Pass |
+| `996bc7b`, the same app code | All 1,675 tests here, `flutter analyze`. New for Food: amounts, sums with what was not measured, labels, targets over time, search among 28,000 foods, barcodes held in any direction, the recipe file, the update from database versions 1 to 7, every page and form at the tested screen sizes with normal and double text, the photo model against the original tools | Pass |
+| `12343b8` | GitHub: Windows and the APK | Failed, both corrected. The library wrote 3 events before it was told not to, so it is told before it starts now. And the camera library had brought two rights along that the app does not need |
 | `bffe9a7`, the corrections to Step 5 | `flutter analyze` and all 1,478 tests here. New: what is left each month, everyday spending from Money, amounts for a wished month, the earliest possible month, the three ways to close a loan sooner, payments of Money tagged to goals, the order that works the amounts out again, the update from database versions 1 to 6, the RD's questions, every form at the tested screen sizes with normal and double text, and one story over two months from the first form to the closed loan (`test/screens/goals_path_test.dart`) | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: the question answered, a little more tried out, a goal by a wished month, a loan with its EMI chosen from Money and closed sooner, the set-aside line in Money, no outside requests | Pass |
 | `c6fc719`, same app code | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money and with Goals. New for Goals: a payment of Money tagged as the EMI, a loan closed sooner with an RD, a month that is not possible, a card purchase that moves the car by two months, the questions of July and August, the EMI once on 5 July, a goal slid above another, the reminder shown at 9:00 on 1 August, the RD that closes the loan on 5 August and the EMI that stops with it | Pass |
@@ -119,6 +124,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
+- Found and corrected in Step 6: "moong dal" found only packets of dry dal and fried snacks, with about three times the energy of a cooked dal. The cooked "Dal" comes first now, whichever dal is meant (`_alsoCalled` in `search.dart`). And "moong" alone found peanuts first, because "moongphali" begins like it.
+- Found and corrected in Step 6: a screen reader did not say that foods, nutrients, the date and the fields that open a picker can be pressed, and could not press "at least" and "at most" in the targets. A test looks at every Food page for this. The pages of the earlier steps were not searched for it, apart from what they share with Food.
+- Found and corrected in Step 6: with a screen reader on, the first letter typed in the food search was lost in the browser preview, because the field got another name as soon as it held something. A field keeps one name from the start on now. Do the same in any new field (`Named` in Food's `fields.dart`).
+- Found and corrected in Step 6: on a small phone with double text and the keyboard open, no food found could be seen. "Done" makes way for the results there, and the cross at the top still closes the page.
+- Food, limits of the data: the USDA's dishes have no values for manganese, vitamin B5 and trans fat, the Indian raw foods none for choline and vitamin B12. They show as "not measured". Poha, kheer, curd rice and about a thousand more home dishes come only with the Indian recipe file. Its recipes count all the oil something is fried in.
+- Food: the photo model was right with its first guess for 70% of 932 test pictures, and within five guesses for 90%. Those pictures are neater than photos taken in a kitchen.
 - Open, phone only, since Step 1: a message such as "Saved. ... Undo" lies over the tabs at the bottom for up to 8 seconds, or until it is slid away. The tablet is not affected. Moving the tabs out of the page would also change how the page moves with the keyboard, so it was left as it is.
 - Found and corrected in the corrections to Step 5: on the day a loan was paid back, "Every month" still took its EMI off although that money already counted for the next goal, and said that something was missing (`eachMonth` in `link.dart`).
 - Found and corrected in the corrections to Step 5: before Money knew a full month, the forms counted everyday spending as nothing. They ask for a rough amount now (`GoalForm` in `fields.dart`).
@@ -153,7 +164,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Build Step 6, Food, by its plan in `docs/superpowers/plans/`, show the demo, then stop and wait for the owner's explicit acceptance. Do not start Step 7 before it.**
+**Finish Step 6, Food, by its plan in `docs/superpowers/plans/`: the new Android check `food` on GitHub, the browser preview, the tablet pictures, then the demo. Then stop and wait for the owner's explicit acceptance. Do not start Step 7 before it.**
 
 ## Text to paste into a new session
 

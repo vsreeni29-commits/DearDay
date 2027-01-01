@@ -512,24 +512,27 @@ class FieldButton extends StatelessWidget {
     return Material(
       color: Theme.of(context).inputDecorationTheme.fillColor,
       borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: anek(15, color: s.soft)),
-                    Text(value, style: anek(20, weight: 650, color: s.ink)),
-                  ],
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: anek(15, color: s.soft)),
+                      Text(value, style: anek(20, weight: 650, color: s.ink)),
+                    ],
+                  ),
                 ),
-              ),
-              if (icon != null) Icon(icon, color: s.soft),
-            ],
+                if (icon != null) Icon(icon, color: s.soft),
+              ],
+            ),
           ),
         ),
       ),

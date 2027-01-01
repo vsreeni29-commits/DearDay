@@ -1,6 +1,6 @@
 """Installs the finished APK on a running Android and uses it like a person would.
 
-    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet | money | goals]
+    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet | money | goals | food]
 
 It checks saving, reminders while the app is closed, reminders after a restart, that a
 finished activity does not remind, a backup that is saved and brought back, a plan for the
@@ -8,13 +8,18 @@ day's tasks, typing and writing with a pen, and a reflection with words and a dr
 With "tablet" it only checks typing, writing, sliding and drawing, on an emulator that is a tablet.
 With "money" it only checks the Money page there, also by speech, with a pretend recogniser.
 With "goals" it only checks the Goals page there, over two months, together with Money.
+With "food" it only checks the Food page there: search, a label, photos, barcodes, the camera and the Indian recipe file, which is
+downloaded to the computer that runs this and never kept.
 It changes the clock and restarts the device, so only run it on an emulator.
 """
 import re
+import struct
 import subprocess
 import sys
 import time
+import urllib.request
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 
 APK, PICTURES, KEYBOARD = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
@@ -1114,6 +1119,244 @@ def rd_is_over():
     picture('goals-loan-closed')
 
 
+def open_food():
+    shell(f'am force-stop {APP}')
+    open_app()
+    tap(r'(^|\n)Food$')
+    expect("The day's thali")
+
+
+def tell(field, words):
+    """Types into a field that is there already."""
+    touch(field)
+    shell(f"input text '{words.replace(' ', '%s')}'")
+    time.sleep(1)
+    hide_keyboard()
+
+
+def eat(search, food, then, measure=None, count=None):
+    """Looks for a food and adds it."""
+    tap('^Add food$')
+    expect('^Add food$')
+    tell(fields()[0], search)
+    tap(food)
+    expect('^Eaten at')
+    if measure:
+        tap(measure)
+    if count:
+        field = fields()[0]
+        touch(field)
+        shell('input keycombination KEYCODE_CTRL_LEFT KEYCODE_A', check=False)
+        shell(f'input text {count}')
+        time.sleep(1)
+        hide_keyboard()
+    expect(then)
+    tap('^Add$')
+    expect('^Done$')
+    tap('^Done$')
+
+
+def food_by_name():
+    """Found by its name, counted, added up, and still there after the app was stopped."""
+    turn_to(0)
+    open_food()
+    expect('It fills with what you eat')
+    eat('banana raw', r'^Banana, raw\nUSDA', '122 kcal')
+    expect(r'Banana, raw\n[\s\S]*122 kcal')
+    eat('masoor dal', r'^Dal\nUSDA', 'kcal', count='1')
+    picture('food-two')
+    open_food()
+    expect('^2 foods')
+    expect(r'Banana, raw\n[\s\S]*122 kcal')
+    scroll_to('^Choline', at=.8, start=.55)
+    tap('^Choline')
+    expect('Where it came from')
+    picture('food-choline')
+    tap('^Close$')
+
+
+def food_label_turned():
+    """An unknown barcode is typed in once, with the tablet upright."""
+    turn_to(1)
+    open_food()
+    tap('^Add food$')
+    tell(fields()[0], '8901234567890')
+    expect('not known yet')
+    tap('^Type in the label$')
+    expect('A food of your own')
+    tell(fields()[0], 'Made up biscuits')
+    write_in('^Calories', '480')
+    write_in('^Protein', '7.5')
+    picture('food-label')
+    tap('^Save$')
+    expect('^480 kcal$')  # in 100 g
+    tap('^Add$')
+    tap('^Done$')
+    expect(r'Made up biscuits\n[\s\S]*480 kcal')
+    picture('food-upright')
+
+
+def grey_png(path, rows):
+    """Writes rows of grey bytes as a picture, without any library."""
+    def part(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+    size_ = struct.pack('>IIBBBBB', len(rows[0]), len(rows), 8, 0, 0, 0, 0)
+    data = zlib.compress(b''.join(b'\0' + bytes(r) for r in rows))
+    Path(path).write_bytes(b'\x89PNG\r\n\x1a\n' + part(b'IHDR', size_) + part(b'IDAT', data) + part(b'IEND', b''))
+
+
+def barcode_png(path, code, thin=5):
+    """The lines of an EAN-13 on a light packet."""
+    left = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011']
+    sides = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'][int(code[0])]
+    other = str.maketrans('01', '10')
+    bits = '101' + ''.join(left[int(d)] if s == 'L' else left[int(d)].translate(other)[::-1] for d, s in zip(code[1:7], sides))
+    bits += '01010' + ''.join(left[int(d)].translate(other) for d in code[7:]) + '101'
+    line = [205] * 120 + [30 if b == '1' else 205 for b in bits for _ in range(thin)] + [205] * 120
+    plain = [205] * len(line)
+    grey_png(path, [plain] * 180 + [line] * 260 + [plain] * 180)
+
+
+def give(file, name):
+    """Puts a picture or a file where the device looks for them, as the newest."""
+    adb('push', str(file), f'/sdcard/Download/{name}')
+    shell(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/{name}', check=False)
+    shell('content call --uri content://media --method scan_volume --arg external_primary', check=False)
+    time.sleep(3)
+
+
+def choose_newest_picture(name):
+    """Android shows the photos it has without their names in one place, and with them in another."""
+    hits = []
+    for _ in range(20):
+        now = screen()
+        hits = [n for n in now if re.search(rf'(?i)({re.escape(name)}|^photo taken|^image taken|^media grid item)', n[0]) and n[5] > n[3]]
+        if hits:
+            break
+        time.sleep(2)
+    else:
+        fail('The system showed no pictures')
+    _, _, l, t, r, b = min(hits, key=lambda n: (n[3], n[2]))
+    shell(f'input tap {(l + r) // 2} {(t + b) // 2}')
+    time.sleep(3)
+    done = find(r'^(Add|Done|Select|Open)( \(1\))?$', wait=0)
+    if done and not find('What is it|Looking at it|Eaten at|not known yet', wait=0):
+        tap(r'^(Add|Done|Select|Open)( \(1\))?$')
+
+
+def food_photo():
+    """A picture is chosen, named on the device, and its food added with a small copy of it."""
+    turn_to(0)
+    give('test/fixtures/banana.png', 'banana.png')
+    open_food()
+    tap('^Camera$')
+    if find(r'^(While using the app|Only this time)$', wait=6):
+        picture('food-permission')
+        tap(r'^(While using the app|Only this time)$')
+    expect('Point the camera at your meal')
+    expect('What the camera sees', wait=30)
+    picture('food-camera')
+    tap('^Choose a picture$')
+    choose_newest_picture('banana')
+    began = time.time()
+    expect('These are guesses', wait=60)
+    print(f'    named within {time.time() - began:.1f} seconds, this screen reader included')
+    guesses = [n[0] for n in screen() if 'Button' in n[1]]
+    print('    guesses:', guesses)
+    expect('^Banana$')
+    print('    memory with the model:', memory())
+    picture('food-guesses')
+    tap('^Banana$')
+    tap(r'^Banana, raw\n')
+    tap('^Add$')
+    tap('^Done$')
+    expect('^4 foods')
+    print('    memory after it:', memory())
+    picture('food-photo')
+
+
+def memory():
+    return re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', shell(f'dumpsys meminfo {APP}')).group(0)
+
+
+def food_live():
+    """The camera itself: a photo is taken, looked at, and the camera is let go."""
+    open_food()
+    tap('^Camera$')
+    expect('What the camera sees', wait=30)
+    tap('^Take the photo$')
+    expect('These are guesses|could not name it', wait=60)
+    picture('food-taken')
+    tap('^Another picture$')
+    expect('What the camera sees', wait=30)
+    tap('^Close$')
+    expect("The day's thali")
+    time.sleep(2)
+    left = re.search(r'Active Camera Clients:\s*\n(.*)', shell('dumpsys media.camera'))
+    if left and APP in left.group(1):
+        fail('The camera is still on')
+
+
+def food_barcode():
+    """A barcode in a picture leads to exactly its product, which came with the app."""
+    code = '8901063142466'
+    barcode_png('barcode.png', code)
+    give('barcode.png', 'packet.png')
+    open_food()
+    tap('^Camera$')
+    expect('What the camera sees', wait=30)
+    tap('^Choose a picture$')
+    choose_newest_picture('packet')
+    if find('not known yet', wait=4):
+        fail(f'{code} should have come with the app')
+    expect('^Eaten at', wait=30)
+    expect('Nutri Choice')
+    picture('food-barcode')
+    print('    found:', next((n[0] for n in screen() if 'kcal' in n[0]), ''))
+    tap('^Close$')
+    tap('^Close$')
+
+
+def food_recipes():
+    """The Indian recipe file, as the owner brings it in."""
+    source = re.search(r"https://raw\S+?INDB\.xlsx", Path('lib/food/ui/recipes_panel.dart').read_text()).group(0)
+    with urllib.request.urlopen(source, timeout=60) as answer:
+        Path('INDB.xlsx').write_bytes(answer.read())
+    give('INDB.xlsx', 'INDB.xlsx')
+    Path('INDB.xlsx').unlink()
+    open_food()
+    tap('^Add food$')
+    scroll_to('Bring in a thousand Indian recipes')
+    tap('Bring in a thousand Indian recipes')
+    tap('^Choose the file$')
+    tap(r'INDB\.xlsx', wait=40)
+    expect(r'^1,?\d\d\d recipes are on this device', wait=60)
+    picture('food-recipes')
+    tap('^Close$')
+    tell(fields()[0], 'poha')
+    expect(r'(?i)poha[\s\S]*\n[\s\S]*recipe')
+    picture('food-poha')
+    tap('^Close$')
+
+
+def food_target_and_weight():
+    """A target for the day, and the weight, both still there after the app was stopped."""
+    open_food()
+    tap('^Targets$')
+    write_in('^Calories', '2000')
+    tap('^Save$')
+    expect('limit 2,000 kcal')
+    scroll_to('^Add weight$', at=.8, start=.55)
+    tap('^Add weight$')
+    tell(fields()[0], '70.5')
+    tap('^Save$')
+    expect('70.5 kg')
+    open_food()
+    expect('limit 2,000 kcal')
+    expect('weight 70.5 kg')
+    picture('food-target')
+
+
 def use_test_keyboard():
     keyboard = 'com.dearday.penkeyboard/.PenKeyboard'
     if keyboard.split('/')[0] not in shell('pm list packages'):
@@ -1227,6 +1470,17 @@ if sys.argv[4:] == ['goals']:
     step('Slide a goal above another', goals_order)
     step('The reminder on the day for goals', goals_reminder)
     step('The RD is over and closes the loan', rd_is_over)
+    step('No crash was logged', no_crash)
+    raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
+if sys.argv[4:] == ['food']:
+    use_test_keyboard()
+    step('A food is found by its name, counted and added up', food_by_name)
+    step('An unknown barcode is typed in from its label, with the tablet turned', food_label_turned)
+    step('A picture is named on the device', food_photo)
+    step('A photo is taken, and the camera let go', food_live)
+    step('A barcode in a picture leads to its product', food_barcode)
+    step('The Indian recipe file is brought in', food_recipes)
+    step('A target and the weight', food_target_and_weight)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)

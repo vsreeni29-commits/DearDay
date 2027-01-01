@@ -8,6 +8,8 @@ import 'package:share_plus/share_plus.dart';
 import '../core/backup_rules.dart';
 import '../core/day_time.dart';
 import '../core/settings.dart';
+import '../food/state.dart' show shelfProvider;
+import '../food/ui/recipes_panel.dart';
 import 'controls.dart';
 import 'state.dart';
 
@@ -169,6 +171,19 @@ class SettingsPage extends ConsumerWidget {
           ),
         ],
         if (platform.reminders.available) ...[const FieldLabel('Reminders'), const _ReminderState()],
+        const FieldLabel('Food'),
+        Text(switch (ref.watch(shelfProvider).value?.recipes ?? 0) {
+          0 => 'No Indian recipes yet.',
+          1 => 'One Indian recipe is on this device.',
+          final n => '$n Indian recipes are on this device.',
+        }, style: text.bodyMedium),
+        gap,
+        OutlinedButton.icon(
+          key: const ValueKey('settings-recipes'),
+          onPressed: () => openRecipes(context),
+          icon: const Icon(Icons.menu_book_rounded),
+          label: const Text('Indian recipes'),
+        ),
         const FieldLabel('About'),
         Text('Dear Day $appVersion. Everything you enter stays on this device. The app does not use the internet.', style: text.bodyMedium),
         Align(

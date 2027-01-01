@@ -152,6 +152,19 @@ class _AmountFormState extends ConsumerState<_AmountForm> {
     if (home.mounted) say(home, '$name deleted.', undo: () => store.putBack(removed));
   }
 
+  /// Deletes the food itself. What was eaten of it keeps its own values.
+  Future<void> _removeFood() async {
+    if (_saving) return;
+    _saving = true;
+    final store = ref.read(foodStore), home = lasting(context), food = this.food;
+    final done = await stored(() => store.removeFood(food.key));
+    _saving = done;
+    if (!mounted) return;
+    if (!done) return setState(() => _failed = true);
+    Navigator.pop(context);
+    if (home.mounted) say(home, '${food.name} deleted.', undo: () => store.saveFood(food));
+  }
+
   Future<void> _correct() async {
     final saved = await openLabel(context, from: food);
     if (saved == null || !mounted) return;
@@ -215,17 +228,20 @@ class _AmountFormState extends ConsumerState<_AmountForm> {
             round('less', Icons.remove_rounded, 'Less', -1),
             const SizedBox(width: 10),
             Expanded(
-              child: TextField(
-                stylusHandwritingEnabled: false, // PenWriting does this
-                key: const ValueKey('count'),
-                controller: _count,
-                keyboardType: const NumberOrPen(decimal: true),
-                inputFormatters: [LengthLimitingTextInputFormatter(10)],
-                selectAllOnFocus: true,
-                textInputAction: TextInputAction.done,
-                textAlign: TextAlign.center,
-                style: anek(34, weight: 750, color: s.ink, height: 1.15),
-                onChanged: (_) => setState(() {}),
+              child: Named(
+                'How much',
+                child: TextField(
+                  stylusHandwritingEnabled: false, // PenWriting does this
+                  key: const ValueKey('count'),
+                  controller: _count,
+                  keyboardType: const NumberOrPen(decimal: true),
+                  inputFormatters: [LengthLimitingTextInputFormatter(10)],
+                  selectAllOnFocus: true,
+                  textInputAction: TextInputAction.done,
+                  textAlign: TextAlign.center,
+                  style: anek(34, weight: 750, color: s.ink, height: 1.15),
+                  onChanged: (_) => setState(() {}),
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -336,6 +352,8 @@ class _AmountFormState extends ConsumerState<_AmountForm> {
             icon: Icons.edit_rounded,
             onTap: _correct,
           ),
+        if (_new && source == FoodSource.own)
+          QuietButton(name: 'delete-food', label: 'Delete this food', icon: Icons.delete_rounded, onTap: _removeFood, danger: true),
         const SizedBox(height: 14),
         Pair(
           FieldButton(

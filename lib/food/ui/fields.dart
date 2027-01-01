@@ -10,6 +10,17 @@ import '../rules/label.dart';
 import '../rules/nutrients.dart';
 import '../state.dart';
 
+/// A field without a label of its own, with a name for a screen reader.
+class Named extends StatelessWidget {
+  const Named(this.name, {super.key, required this.child});
+  final String name;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(label: name, child: child),
+  );
+}
+
 /// Says below a field what is still wrong.
 class Wrong extends StatelessWidget {
   const Wrong(this.text, {super.key});
@@ -216,45 +227,48 @@ class FoodRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(22),
-                onTap: onTap,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
-                  child: Row(
-                    children: [
-                      FoodSign(name: name, photo: photo, size: 44),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(name, style: anek(19, weight: 650, color: s.ink, height: 1.2)),
-                            if (below.isNotEmpty) Text(together(below), style: anek(16, color: s.soft, height: 1.25)),
-                            if (end != null && large)
-                              Wrap(
-                                spacing: 8,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  Text(end!, style: anek(18, weight: 650, color: s.ink)),
-                                  if (endBelow case final words?) Text(words, style: anek(15, color: s.soft)),
-                                ],
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (!large)
-                        if (end case final end?) ...[
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+              child: Semantics(
+                button: true,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(22),
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+                    child: Row(
+                      children: [
+                        FoodSign(name: name, photo: photo, size: 44),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(end, style: anek(18, weight: 650, color: s.ink)),
-                              if (endBelow case final words?) Text(words, style: anek(15, color: s.soft)),
+                              Text(name, style: anek(19, weight: 650, color: s.ink, height: 1.2)),
+                              if (below.isNotEmpty) Text(together(below), style: anek(16, color: s.soft, height: 1.25)),
+                              if (end != null && large)
+                                Wrap(
+                                  spacing: 8,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(end!, style: anek(18, weight: 650, color: s.ink)),
+                                    if (endBelow case final words?) Text(words, style: anek(15, color: s.soft)),
+                                  ],
+                                ),
                             ],
                           ),
-                        ],
-                    ],
+                        ),
+                        if (!large)
+                          if (end case final end?) ...[
+                            const SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(end, style: anek(18, weight: 650, color: s.ink)),
+                                if (endBelow case final words?) Text(words, style: anek(15, color: s.soft)),
+                              ],
+                            ),
+                          ],
+                      ],
+                    ),
                   ),
                 ),
               ),
