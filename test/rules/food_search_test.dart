@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dear_day/food/rules/amount.dart';
 import 'package:dear_day/food/rules/barcode.dart';
@@ -100,6 +101,14 @@ void main() {
     test('are all there', () {
       expect(foods.length, 13657);
       expect(products.length, 14769);
+    });
+
+    test('can be read unpacked too, as the browser preview has them', () {
+      final file = gzip.decode(File('assets/food/products.gz').readAsBytesSync());
+      final same = Catalogue.read(Uint8List.fromList(file));
+      expect(same.length, products.length);
+      final (a, b) = (same.all.last, products.all.last);
+      expect([a.key, a.name, a.brand, a.per100[Nutrient.energy]], [b.key, b.name, b.brand, b.per100[Nutrient.energy]]);
     });
 
     test('have the values of their sources', () {

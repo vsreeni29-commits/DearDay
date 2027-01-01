@@ -2,9 +2,9 @@
 
 **Date:** 1 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** the newest commit that changes `lib/`. `83bbcb3` was built and checked on GitHub in full. `6da6212`, with the calories below the weight curve, passed all tests, Windows and the APK. The commit after it only changes how the camera is opened again
+**Inspected source revision:** the newest commit that changes `lib/`. `fa5cfa4` passed the full run on GitHub and is the app shown in the demo of Step 6. The commit after it changes two things only: the browser preview gets its foods as text, and a screen reader says "one column" when there is one
 **Latest owner request (1 Jan 2027):** "I accept step 5 goals, so they are fine. So you can go ahead." Step 6, Food, is open. The owner answered six questions about it on the same day, see `docs/DECISIONS.md` section 4j
-**Last completed action:** Food is built: the page, all forms, the camera with barcodes and the photo model, the recipe import, the new Android check. What is missing is listed under "Next permitted action". The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
+**Last completed action:** Food is built and passed every check. Its demo was shown to the owner on 1 January 2027: pictures held both ways and in the four skies, the private preview, the test app and a checklist. The owner's acceptance is pending. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
 
 ## Where each step stands
 
@@ -16,7 +16,7 @@
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
 | 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
-| 6 Food | Yes | Automated, see below | Not yet | No |
+| 6 Food | Yes | Automated, all pass | Yes | No, **waiting for the owner** |
 | 7 Final integration and release | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -55,6 +55,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| The commit after `fa5cfa4` | `flutter analyze` and all 1,716 tests here. Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size, no outside requests, and opened in the private preview's real viewer: a food found by its name, a photo named | Pass |
+| `fa5cfa4` | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money, with Goals and with Food. New for Food: a food found by its name, a label typed in with the tablet turned, a picture named on the device in 5.7 seconds, the camera's question asked once, the camera off behind another app within 4.5 seconds and at once after its page was closed, a barcode in a picture that leads to its product, the Indian recipe file brought in, a target and the weight that are still there after the app was stopped by force | Pass |
 | `6da6212` | All 1,711 tests here. GitHub: tests, Windows, APK, and the tablet emulator with Money and with Goals | Pass |
 | Same | GitHub, the check `food` | 7 of 9 steps pass: a food by its name, a label typed with the tablet turned, a picture named on the device in 6.4 seconds with the camera's question asked once, a barcode in a picture, a target and the weight, no crash. The two others were stopped by mistakes of the check: it gave the camera 4 seconds to go off behind another app, where its library allows itself up to 10 and Android reports a covered app late, and the recipe file it copied was too old for Android's list of recent files. Both are corrected |
 | Same | GitHub, the tablet emulator with the checks of Steps 1 to 3 | Did not start: the download of the emulator broke off. It is tried three times now |
@@ -131,6 +133,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
+- Found and corrected in Step 6: the private preview's viewer hands out only some kinds of files and no archives, so no food could have been found there. `tool/build_preview.sh` writes the foods as text for it. After a change to the preview, look for a food in the real viewer, not only in a local browser.
 - Found and corrected in Step 6: closing the camera page and opening it again at once could leave it without a picture, because the camera's library lets go of whichever camera is on, not only of the one that is closed. There is one camera at a time now, and opening waits for the one before (`DevicePictures.open`, `test/food/one_camera_test.dart`).
 - Found and corrected in Step 6: the calories that were promised next to the weight were missing. They stand below the curve now, for the same days (`caloriesOf` in `calories.dart`). A year is read with its calories only, because reading everything took half a second here.
 - Found and corrected in Step 6: a camera that was refused first and then allowed in the settings of the device was still missed on coming back.
@@ -169,12 +172,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. None now. The acceptance of Step 6 is asked with its demo
+1. Does the owner accept Step 6, Food? Asked with the demo on 1 January 2027
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
 
-**Finish Step 6, Food, by its plan in `docs/superpowers/plans/`: the new Android check `food` on GitHub, the browser preview, the tablet pictures, then the demo. Then stop and wait for the owner's explicit acceptance. Do not start Step 7 before it.**
+**Wait for the owner's explicit acceptance of Step 6, Food, or make the corrections the owner asks for. Do not start Step 7 before it.**
 
 ## Text to paste into a new session
 

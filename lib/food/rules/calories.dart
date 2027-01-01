@@ -55,3 +55,11 @@ double stepFor(double most) {
     }
   }
 }
+
+/// What a screen reader says instead of the picture. At least one amount is known.
+String pictureInWords(List<Stretch> all) {
+  final known = [for (final s in all) ?s.amount], show = Nutrient.energy.show;
+  return known.length == 1
+      ? 'Calories a day in one column, ${show(known.single)}'
+      : 'Calories a day in ${known.length} columns, from ${show(known.reduce(min))} to ${show(known.reduce(max))}';
+}

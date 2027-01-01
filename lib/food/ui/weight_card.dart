@@ -140,7 +140,7 @@ class _WeightCardState extends ConsumerState<WeightCard> {
                     style: anek(18, weight: at == null ? 400 : 700, color: s.ink, height: 1.25),
                   ),
                   const SizedBox(height: 6),
-                  picture('calories-columns', _calorieWords(calories), 150, (axis) {
+                  picture('calories-columns', pictureInWords(calories), 150, (axis) {
                     return _CaloriesPainter(axis, calories, at, ink: s.ink, soft: s.soft, gold: s.gold);
                   }),
                   if (calories.any((c) => c.amount != null && !c.complete))
@@ -159,11 +159,6 @@ class _WeightCardState extends ConsumerState<WeightCard> {
       ],
     );
   }
-}
-
-String _calorieWords(List<Stretch> all) {
-  final known = [for (final c in all) ?c.amount], n = Nutrient.energy;
-  return 'Calories a day in ${known.length} columns, from ${n.show(known.reduce(math.min))} to ${n.show(known.reduce(math.max))}';
 }
 
 const _below = 26.0, _top = 10.0;

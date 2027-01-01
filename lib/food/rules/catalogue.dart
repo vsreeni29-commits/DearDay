@@ -27,7 +27,8 @@ class Catalogue {
   };
 
   static Catalogue read(Uint8List packed) {
-    final bytes = GZipDecoder().decodeBytes(packed), data = ByteData.sublistView(bytes);
+    // The browser preview has the file unpacked.
+    final bytes = packed[0] == 0x1f ? GZipDecoder().decodeBytes(packed) : packed, data = ByteData.sublistView(bytes);
     if (ascii.decode(bytes.sublist(0, 4)) != 'DDF2') throw const FormatException('Not the foods of this app');
     final nutrients = data.getUint16(4, Endian.little), count = data.getUint32(6, Endian.little), sizes = data.getUint32(10, Endian.little);
     if (nutrients != Nutrient.values.length) throw const FormatException('Foods with other nutrients');

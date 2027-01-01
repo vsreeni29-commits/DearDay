@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,7 +50,10 @@ BuiltIn openBuiltIn((Uint8List, Uint8List) files) {
 
 /// Read once, when food is looked for the first time.
 final builtInProvider = FutureProvider<BuiltIn>((ref) async {
-  Future<Uint8List> file(String name) async => Uint8List.sublistView(await rootBundle.load('assets/food/$name.gz'));
+  // The viewer of the browser preview hands out text, but no archives. tool/build_preview.sh writes them as text.
+  Future<Uint8List> file(String name) async => kIsWeb
+      ? base64.decode(await rootBundle.loadString('assets/food/$name.txt', cache: false))
+      : Uint8List.sublistView(await rootBundle.load('assets/food/$name.gz'));
   return compute(openBuiltIn, (await file('foods'), await file('products')), debugLabel: 'foods');
 });
 

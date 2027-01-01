@@ -74,6 +74,12 @@ void main() {
     expect(weeks([ate(monday, 900), ate(monday, null)]).last.words, endsWith('900 kcal a day, not complete'));
   });
 
+  test('a screen reader says in one sentence what the picture shows', () {
+    final days = [ate(monday, 1400), ate(monday.add(-1), 2000.4), ate(monday.add(-2), null)];
+    expect(pictureInWords(caloriesOf(days, monday.add(-29), monday)), 'Calories a day in 2 columns, from 1,400 kcal to 2,000 kcal');
+    expect(pictureInWords(caloriesOf([ate(monday, 1400)], monday.add(-29), monday)), 'Calories a day in one column, 1,400 kcal');
+  });
+
   test('the lines of the picture are on round numbers, at most four above zero', () {
     for (final (most, step) in const [
       (90.0, 100.0),

@@ -17,7 +17,12 @@ cp -R build/web/. "$out"
 cd "$out"
 # The page is shown inside another one: no service worker, no own address, and only the engine that is used.
 # The photo model only runs in the installed app. The preview shows made-up guesses for a drawn meal.
-rm -f assets/assets/food/eyes.onnx
+rm -f assets/assets/food/eyes.onnx assets/assets/food/dishes.gz
+# The viewer hands out text, but no archives.
+for file in foods products; do
+  gzip -dc "assets/assets/food/$file.gz" | base64 -w 0 > "assets/assets/food/$file.txt"
+  rm "assets/assets/food/$file.gz"
+done
 rm -rf flutter_service_worker.js flutter.js flutter.js.map .last_build_id manifest.json version.json assets/packages/flutter_local_notifications_web
 find canvaskit -mindepth 1 -maxdepth 1 ! -name 'canvaskit.*' ! -name chromium -exec rm -r {} +
 find canvaskit -name '*.symbols' -delete
