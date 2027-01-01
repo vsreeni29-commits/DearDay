@@ -311,17 +311,98 @@ class Settings extends Table {
   Set<Column> get primaryKey => {key};
 }
 
+/// Something that was eaten. It keeps its own copy of the food's values, so a changed or deleted food never changes a past day.
+@DataClassName('FoodEntryRow')
+@TableIndex(name: 'food_entries_day', columns: {#day})
+class FoodEntries extends Table with Record {
+  IntColumn get day => integer()();
+  IntColumn get minute => integer()();
+  TextColumn get name => text()();
+
+  /// "1.5" of a measure that is called "cup" and weighs 200 g. With [ml] it is 200 ml.
+  RealColumn get count => real()();
+  TextColumn get measure => text()();
+  RealColumn get weight => real()();
+  BoolColumn get ml => boolean()();
+
+  /// For 100 g or 100 ml, written by `Values.write` in `lib/food/rules/nutrients.dart`.
+  TextColumn get per100 => text()();
+
+  /// The key of its food, which may be gone by now.
+  TextColumn get food => text().nullable()();
+  TextColumn get photo => text().nullable().references(FoodPhotos, #id, onDelete: KeyAction.setNull)();
+}
+
+/// A small copy of a photo. Several entries can be on one.
+@DataClassName('FoodPhotoRow')
+class FoodPhotos extends Table with Record {
+  BlobColumn get picture => blob()();
+}
+
+/// A food the owner typed in, or a recipe from the file the owner imported.
+@DataClassName('OwnFoodRow')
+class OwnFoods extends Table with Record {
+  TextColumn get name => text()();
+  TextColumn get brand => text()();
+  BoolColumn get ml => boolean()();
+  TextColumn get per100 => text()();
+
+  /// "serving=30" on lines of their own.
+  TextColumn get measures => text()();
+  TextColumn get barcode => text().nullable()();
+
+  /// The recipe's code in its file. Empty for the owner's own.
+  TextColumn get code => text().nullable().unique()();
+}
+
+/// What a cup or a ladle of a food weighs in this kitchen.
+@DataClassName('FoodMeasureRow')
+class FoodMeasures extends Table with Record {
+  TextColumn get food => text()();
+  TextColumn get name => text()();
+  RealColumn get weight => real()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {food, name},
+  ];
+}
+
+/// How much the owner wants of a nutrient from a day on. Without an amount it has no target from then on.
+@DataClassName('FoodTargetRow')
+class FoodTargets extends Table with Record {
+  TextColumn get nutrient => text()();
+  IntColumn get fromDay => integer()();
+
+  /// The names in `lib/food/rules/targets.dart`.
+  TextColumn get kind => text()();
+  RealColumn get amount => real().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {nutrient, fromDay},
+  ];
+}
+
+/// The body weight of a day, in grams.
+@DataClassName('WeightRow')
+class Weights extends Table with Record {
+  IntColumn get day => integer().unique()();
+  IntColumn get grams => integer()();
+}
+
 @DriftDatabase(
   tables: [
     Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays, Reflections, Strokes, //
-    MoneyEntries, MoneyRepeats, MoneyDues, Goals, GoalMoves, GoalMonths,
+    MoneyEntries, MoneyRepeats, MoneyDues, Goals, GoalMoves, GoalMonths, //
+    FoodPhotos, FoodEntries, OwnFoods, FoodMeasures, FoodTargets, Weights,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 7;
+  static const version = 8;
 
   @override
   int get schemaVersion => version;
@@ -367,6 +448,14 @@ class AppDatabase extends _$AppDatabase {
       }
       // Version 7, the corrections to Step 5: three empty columns.
       if (from < 7) await m.alterTable(TableMigration(goals, newColumns: [goals.payBy, goals.potRate, goals.later]));
+      // Version 8, Step 6: only new tables.
+      if (from < 8) {
+        for (final t in <TableInfo>[foodPhotos, foodEntries, ownFoods, foodMeasures, foodTargets, weights]) {
+          await m.createTable(t);
+        }
+        await customStatement('DROP INDEX IF EXISTS food_entries_day');
+        await m.create(foodEntriesDay);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

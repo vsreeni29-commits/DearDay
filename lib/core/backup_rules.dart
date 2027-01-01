@@ -30,6 +30,9 @@ abstract interface class CheckedBackup {
 
   /// Goals and loans.
   int get goals;
+
+  /// Things that were eaten.
+  int get food;
 }
 
 abstract interface class Backups {

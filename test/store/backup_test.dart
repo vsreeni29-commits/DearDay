@@ -11,6 +11,12 @@ import 'package:dear_day/core/backup_rules.dart';
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/core/settings.dart';
+import 'package:dear_day/food/rules/amount.dart';
+import 'package:dear_day/food/rules/day.dart' as meals;
+import 'package:dear_day/food/rules/food.dart';
+import 'package:dear_day/food/rules/nutrients.dart';
+import 'package:dear_day/food/rules/targets.dart';
+import 'package:dear_day/food/store.dart';
 import 'package:dear_day/goals/rules/goal.dart';
 import 'package:dear_day/goals/store.dart';
 import 'package:dear_day/money/rules/categories.dart';
@@ -224,6 +230,36 @@ Future<void> fill(Device d, String name) async {
   await goals.save(bike);
   await goals.answer((goal: bike, month: month + 1, amount: 200000, free: 0), 200000, askDay: 2);
   await goals.setEveryday(1800000);
+  final food = FoodStore(d.db);
+  meals.Entry ate(String what, int minute, {String? food}) => meals.Entry(
+    id: newId(),
+    day: mon.number,
+    minute: minute,
+    name: '$name $what, ₹',
+    amount: const Amount(1.5, Measure('cup', 160)),
+    per100: const Values({Nutrient.energy: 128.5, Nutrient.choline: 21.7, Nutrient.b12: 0}),
+    food: food,
+  );
+  await food.add([
+    ate('idli', 490, food: 'u2708346'),
+    ate('sambar', 490),
+  ], photo: Uint8List.fromList([for (var i = 0; i < 300; i++) i % 256]));
+  await food.add([ate('milk', 1470)]);
+  final biscuit = Food(
+    key: 'o${newId()}',
+    name: '$name biscuit',
+    brand: 'Sample',
+    per100: const Values({Nutrient.energy: 480}),
+    measures: const [Measure('serving', 30)],
+    barcode: '8901058000290',
+  );
+  await food.saveFood(biscuit);
+  await food.importRecipes([
+    Food(key: 'rXX001', name: '$name kanji', per100: const Values({Nutrient.energy: 50}), measures: const [Measure('bowl', 250)]),
+  ]);
+  await food.saveMeasure('u2708346', const Measure('plate', 120));
+  await food.setTarget(Target(Nutrient.protein, mon, TargetKind.atLeast, 90));
+  await food.weigh(mon, 72400);
 }
 
 Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
@@ -248,7 +284,10 @@ void main() {
     final (wasA, wasB) = (await a.everything(), await b.everything());
 
     final checked = await a.backup.check(await b.backup.export());
-    expect((checked.activities, checked.routines, checked.tasks, checked.reflections, checked.money, checked.goals), (1, 2, 4, 2, 4, 5));
+    expect(
+      (checked.activities, checked.routines, checked.tasks, checked.reflections, checked.money, checked.goals, checked.food),
+      (1, 2, 4, 2, 4, 5, 3),
+    );
     expect(await a.everything(), wasA, reason: 'checking, or cancelling after it, changes nothing');
     expect(a.backup.canUndo, isFalse);
 
@@ -439,6 +478,33 @@ void main() {
     expect((bike.pot, bike.potFrom, bike.amount), (201083, month + 1, 6000000));
     expect(goals.rough, 1800000);
     expect(plan.room!.known, isTrue);
+  });
+
+  // Never change this file. Every future version must still open it.
+  test('a backup made by version 8 still opens', () async {
+    final fixture = File('test/fixtures/backup_v8.dearday');
+    if (Platform.environment['MAKE_FIXTURE'] == '8') {
+      final d = Device();
+      await fill(d, 'Sample');
+      fixture.writeAsBytesSync(await d.backup.export());
+    }
+    final a = Device(), food = FoodStore(a.db);
+    await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
+    final day = await food.days(mon, mon), shelf = await food.shelf();
+    expect(
+      [for (final e in day) (e.name, e.minute, e.howMuch)],
+      [('Sample idli, ₹', 490, '1½ cups, 240 g'), ('Sample sambar, ₹', 490, '1½ cups, 240 g'), ('Sample milk, ₹', 1470, '1½ cups, 240 g')],
+    );
+    expect(meals.DayOfFood(day).total(Nutrient.choline).amount, closeTo(3 * 2.4 * 21.7, 1e-6));
+    expect((day[0].photo, day[2].photo), (day[1].photo, null));
+    expect(await food.photo(day.first.photo!), hasLength(300));
+    expect(
+      [for (final f in shelf.foods) (f.name, f.source, f.measures.single.name)],
+      [('Sample biscuit', FoodSource.own, 'serving'), ('Sample kanji', FoodSource.recipe, 'bowl')],
+    );
+    expect(shelf.measures['u2708346'], const [Measure('plate', 120)]);
+    expect((await food.targets()).on(mon)[Nutrient.protein]!.amount, 90);
+    expect((await food.weights()).single.grams, 72400);
   });
 
   test('the reminder comes after 7 days, and never for an empty app', () {

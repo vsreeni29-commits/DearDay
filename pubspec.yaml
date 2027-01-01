@@ -37,6 +37,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/emoji.json
+    - assets/food/
     - assets/licences/
     - assets/parchment/
   fonts:
