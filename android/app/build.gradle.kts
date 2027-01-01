@@ -33,9 +33,13 @@ android {
         if (signingFile == null) applicationIdSuffix = ".test"
     }
 
-    // The photo model is called directly. The bridge for Java is not needed.
     packaging {
-        jniLibs.excludes += "**/libonnxruntime4j_jni.so"
+        jniLibs {
+            // The photo model is called directly. The bridge for Java is not needed.
+            excludes += "**/libonnxruntime4j_jni.so"
+            // Kept compressed in the APK. Uncompressed for three kinds of processor it would be twice as large.
+            useLegacyPackaging = true
+        }
     }
 
     buildFeatures {
