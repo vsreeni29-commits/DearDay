@@ -54,8 +54,8 @@ Goals gets `pay_by` (how the extra reaches the loan), `pot_rate` (what the RD ea
 - [x] 3. Loans with a wished month and the three ways, tagged payments for saving goals
 - [x] 4. Storage, update from version 6, backup, the two questions
 - [x] 5. Forms, list, page of a goal, "Every month", tablet first
-- [ ] 6. Samples, pictures, browser check, emulator check
-- [ ] 7. All tests, GitHub, records
+- [x] 6. Samples, pictures, browser check, emulator check
+- [x] 7. All tests, GitHub, records
 - [ ] 8. Demo. Stop.
 
 ## Cases most likely to hurt a person

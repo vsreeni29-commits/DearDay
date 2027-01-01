@@ -1,6 +1,6 @@
 # Handoff snapshot
 
-**Date:** 31 December 2026
+**Date:** 1 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** `bffe9a7`. Commits after it change only these records and the device check
 **Latest owner request (31 Dec 2026):** after testing the first version of Step 5 on the tablet: "there are some huge gaps in it". Goals has to work from the recurring payments and the real spending in Money, ask by which month and year something is wanted, and say how much to save each month for it. The whole request and the owner's four answers are in `docs/DECISIONS.md` section 4i
@@ -54,6 +54,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `bffe9a7`, the corrections to Step 5 | `flutter analyze` and all 1,478 tests here. New: what is left each month, everyday spending from Money, amounts for a wished month, the earliest possible month, the three ways to close a loan sooner, payments of Money tagged to goals, the order that works the amounts out again, the update from database versions 1 to 6, the RD's questions, every form at the tested screen sizes with normal and double text, and one story over two months from the first form to the closed loan (`test/screens/goals_path_test.dart`) | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: the question answered, a little more tried out, a goal by a wished month, a loan with its EMI chosen from Money and closed sooner, the set-aside line in Money, no outside requests | Pass |
+| `c6fc719`, same app code | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money and with Goals. New for Goals: a payment of Money tagged as the EMI, a loan closed sooner with an RD, a month that is not possible, a card purchase that moves the car by two months, the questions of July and August, the EMI once on 5 July, a goal slid above another, the reminder shown at 9:00 on 1 August, the RD that closes the loan on 5 August and the EMI that stops with it | Pass |
+| `a66b41c`, `8ce5a8d` and `bffe9a7` | Same | The app did it right. Two steps of the new check for Goals failed by a mistake of the check: its finger began on the card that reminds of a backup, and nothing scrolls from there. Everything else passed |
 | `4a02092`, Step 5 with the keyboard correction | `flutter analyze` and all 1,351 tests here. New for Step 5: the forecast with savings, loans, freed money and the order of the list, the smallest amount for a wished date, loans and their EMIs in Money, the monthly question with all its answers and "Undo", what was really spent, the update from older data, every Goals page at the tested screen sizes with normal and double text, stars clear of the title, and the keyboard that stays away after choosing a day, a time or a month (3 of these 4 failed before) | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a question answered, "What if I add a little more?", a new goal, the loan form, the set-aside line in Money, no outside requests | Pass |
 | Same | GitHub, full run: tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money and with Goals. New: a loan and a car goal with their dates, the tablet turned, the question answered on 1 July, the EMI entered once on 5 July, a goal slid above another, the reminder shown at 9:00 on 1 August | Pass |
@@ -145,7 +147,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. **Does the owner accept Step 5, Goals, with its corrections?** Asked with the demo of 31 December 2026
+1. **Does the owner accept Step 5, Goals, with its corrections?** Asked with the demo of 1 January 2027
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action

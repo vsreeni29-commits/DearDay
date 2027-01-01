@@ -156,7 +156,7 @@ The owner tested Step 4 on the tablet: "remaining of things are fine", with one 
 
 ## 4i. Corrections to Step 5 after the owner's test (2026-12-31, owner request)
 
-The owner tested Goals on the tablet and found "some huge gaps in it". Step 5 is **not accepted**. Where this section and 4h differ, this one counts. The owner asked for it to be in all the documents, so that it is never forgotten.
+The owner tested Goals on the tablet and found "some huge gaps in it". Step 5 is **not accepted**. Where this section and 4h differ, this one counts. The owner asked for it to be in all the documents, so that it is never forgotten. Built in `bffe9a7` and shown again on 1 January 2027. The owner's answer is still to come.
 
 **The purpose, in the owner's sense:** the owner does not know how much to save. The owner says what is wanted and by which month and year. The app says how much has to be saved each month, from the money that is really left, and keeps that true as life goes on.
 
