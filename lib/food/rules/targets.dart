@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/day_time.dart';
@@ -11,14 +13,17 @@ enum TargetKind {
   final String label;
 }
 
-/// What the owner wants of a nutrient, from a day on. Without an amount it wants nothing from then on.
+/// What the owner wants of a nutrient, from a day on. Without an amount nothing of the owner's own counts from then on.
 @immutable
 class Target {
-  const Target(this.nutrient, this.from, this.kind, this.amount);
+  const Target(this.nutrient, this.from, this.kind, this.amount, {this.why});
   final Nutrient nutrient;
   final Day from;
   final TargetKind kind;
   final double? amount;
+
+  /// Where a number comes from that the app worked out. One that the owner typed in has none.
+  final String? why;
 
   bool over(double? eaten) => kind == TargetKind.atMost && eaten != null && eaten > amount!;
   bool reached(double? eaten) => kind == TargetKind.atLeast && eaten != null && eaten >= amount!;
@@ -34,11 +39,25 @@ class Target {
     return left < 0 ? '${nutrient.show(-left)} over' : '${nutrient.show(left)} left';
   }
 
+  /// "58% of 55 mcg, 23 mcg to go". It says 100% only when it is all there.
+  String fulfilled(double? eaten) {
+    final all = nutrient.show(amount!);
+    if (eaten == null) return '${kind == TargetKind.atLeast ? 'Target' : 'Limit'} $all, not measured';
+    final percent = amount! <= 0 ? 100 : (eaten / amount! * 100 + 1e-9).floor();
+    final words = reached(eaten) ? 'reached' : this.words(eaten);
+    return '${over(eaten) ? math.max(percent, 101) : percent}% of $all, $words';
+  }
+
   @override
   bool operator ==(Object other) =>
-      other is Target && other.nutrient == nutrient && other.from == from && other.kind == kind && other.amount == amount;
+      other is Target &&
+      other.nutrient == nutrient &&
+      other.from == from &&
+      other.kind == kind &&
+      other.amount == amount &&
+      other.why == why;
   @override
-  int get hashCode => Object.hash(nutrient, from, kind, amount);
+  int get hashCode => Object.hash(nutrient, from, kind, amount, why);
 }
 
 /// Every target there ever was.

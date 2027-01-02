@@ -14,8 +14,10 @@ import 'package:dear_day/core/settings.dart';
 import 'package:dear_day/food/rules/amount.dart';
 import 'package:dear_day/food/rules/day.dart' as meals;
 import 'package:dear_day/food/rules/food.dart';
+import 'package:dear_day/food/rules/needs.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/rules/targets.dart';
+import 'package:dear_day/food/rules/weight.dart';
 import 'package:dear_day/food/store.dart';
 import 'package:dear_day/goals/rules/goal.dart';
 import 'package:dear_day/goals/store.dart';
@@ -260,6 +262,19 @@ Future<void> fill(Device d, String name) async {
   await food.saveMeasure('u2708346', const Measure('plate', 120));
   await food.setTarget(Target(Nutrient.protein, mon, TargetKind.atLeast, 90));
   await food.weigh(mon, 72400);
+  await food.measureWaist(mon, 845);
+  await food.savePerson(
+    Person(
+      from: mon,
+      sex: Sex.man,
+      born: 1990,
+      height: 1702,
+      grams: 72400,
+      life: Lifestyle.some,
+      aim: Aim.muscleAndBelly,
+      pace: Pace.gentle,
+    ),
+  );
 }
 
 Uint8List rezip(Uint8List bytes, {Map<String, Object?> manifest = const {}, List<int>? data}) {
@@ -505,6 +520,29 @@ void main() {
     expect(shelf.measures['u2708346'], const [Measure('plate', 120)]);
     expect((await food.targets()).on(mon)[Nutrient.protein]!.amount, 90);
     expect((await food.weights()).single.grams, 72400);
+  });
+
+  // Never change this file. Every future version must still open it.
+  test('a backup made by version 9 still opens', () async {
+    final fixture = File('test/fixtures/backup_v9.dearday');
+    if (Platform.environment['MAKE_FIXTURE'] == '9') {
+      final d = Device();
+      await fill(d, 'Sample');
+      fixture.writeAsBytesSync(await d.backup.export());
+    }
+    final a = Device(), food = FoodStore(a.db);
+    await a.backup.replaceWith(await a.backup.check(fixture.readAsBytesSync()));
+    expect(await food.days(mon, mon), hasLength(3));
+    expect((await food.waists()).single, Waisted(mon, 845));
+    final own = await food.targets(), persons = await food.persons(), p = persons.on(mon)!;
+    expect(
+      (p.sex, p.born, p.height, p.grams, p.life, p.aim, p.pace),
+      (Sex.man, 1990, 1702, 72400, Lifestyle.some, Aim.muscleAndBelly, Pace.gentle),
+    );
+    final there = targetsOn(mon, own, persons);
+    expect((there[Nutrient.protein]!.amount, there[Nutrient.protein]!.why), (90, null));
+    expect(there[Nutrient.selenium]!.amount, 55);
+    expect(there[Nutrient.selenium]!.why, isNotNull);
   });
 
   test('the reminder comes after 7 days, and never for an empty app', () {

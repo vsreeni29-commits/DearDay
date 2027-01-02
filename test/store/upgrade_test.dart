@@ -6,6 +6,7 @@ import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/food/rules/amount.dart';
 import 'package:dear_day/food/rules/day.dart' as meals;
+import 'package:dear_day/food/rules/needs.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/store.dart';
 import 'package:dear_day/goals/rules/goal.dart';
@@ -65,7 +66,7 @@ void main() {
     await db.close();
   }
 
-  for (final version in [1, 2, 3, 4, 5, 6, 7]) {
+  for (final version in [1, 2, 3, 4, 5, 6, 7, 8]) {
     test('updating from version $version keeps every entry and ends like a new installation', () async {
       final file = made(version, dir);
       final old = look(file, tables), was = look(file, (db) => rows(db, old));
@@ -102,22 +103,70 @@ void main() {
         file,
         (db) => TimeStore(db).add(const Day(1), (name: 'A', emoji: '⭐', colour: 0, guess: const Guess(1, 2, 3)), start: 540),
       );
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [1, 4, 5, 5, 5, 5, 5][version - 1]));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [1, 4, 5, 5, 5, 5, 5, 5][version - 1]));
       await open(file, (db) => ReflectionStore(db).save(const Reflection(id: 'r', day: Day(1), span: Span(1, 2), text: 'A')));
       expect(look(file, (db) => rows(db, ['reflections']))['reflections'], hasLength(version < 4 ? 1 : 3));
       await open(file, (db) => MoneyStore(db).save(const Entry(id: 'm', day: Day(1), kind: Kind.spent, amount: 100)));
-      expect(look(file, (db) => rows(db, ['money_entries']))['money_entries'], hasLength(const [1, 1, 1, 1, 3, 4, 5][version - 1]));
+      expect(look(file, (db) => rows(db, ['money_entries']))['money_entries'], hasLength(const [1, 1, 1, 1, 3, 4, 5, 5][version - 1]));
       const goal = Saving(id: 'g', name: 'Car', emoji: '🚗', from: Day(1), monthly: 100, target: 1000);
       await open(file, (db) async {
         await GoalStore(db).save(goal);
         await GoalStore(db).put(goal, 100, const Day(1));
       });
-      expect(look(file, (db) => rows(db, ['goal_moves']))['goal_moves'], hasLength(const [1, 1, 1, 1, 1, 2, 2][version - 1]));
+      expect(look(file, (db) => rows(db, ['goal_moves']))['goal_moves'], hasLength(const [1, 1, 1, 1, 1, 2, 2, 2][version - 1]));
       const meal = meals.Entry(id: 'f', day: 1, minute: 480, name: 'Idli', amount: Amount(3, Measure('item', 38)), per100: Values.none);
       await open(file, (db) => FoodStore(db).add([meal], photo: Uint8List(3)));
-      expect(look(file, (db) => rows(db, ['food_entries', 'food_photos'])).values, everyElement(hasLength(1)));
+      expect(
+        look(
+          file,
+          (db) => [
+            for (final t in rows(db, ['food_entries', 'food_photos', 'food_targets', 'weights']).values) t.length,
+          ],
+        ),
+        version < 8 ? [1, 1, 0, 0] : [4, 2, 1, 1],
+      );
+      await open(file, (db) async {
+        final store = FoodStore(db);
+        await store.savePerson(
+          const Person(from: Day(1), sex: Sex.man, born: 1990, height: 1700, grams: 65000, life: Lifestyle.some, aim: Aim.keep),
+        );
+        await store.measureWaist(const Day(1), 840);
+      });
+      expect(look(file, (db) => rows(db, ['bodies', 'waists'])).values, everyElement(hasLength(1)));
     });
   }
+
+  test('vitamin B6 that an Indian fish had 1,000 times too much of is put right in what was eaten', () async {
+    final file = made(8, dir);
+    look(file, (db) {
+      db.execute('DELETE FROM food_entries');
+      for (final (id, food, values) in const [
+        ('a', "'iN001'", 'energy:97,b3:2.1,b6:240,folate:12'),
+        ('b', "'iM001'", 'energy:160,b6:4.36'),
+        ('c', "'iA001'", 'energy:350,b6:0.41'),
+        ('d', "'u1'", 'energy:10,b6:240'),
+        ('e', 'NULL', 'energy:10,b6:55'),
+        ('f', "'iP001'", 'b6:61'),
+      ]) {
+        db.execute(
+          'INSERT INTO food_entries (id, created_at, updated_at, day, minute, name, count, measure, weight, ml, per100, food) '
+          "VALUES ('$id', 5, 5, 1, 1, 'x', 1, 'g', 1, 0, '$values', $food)",
+        );
+      }
+    });
+    for (var again = 0; again < 2; again++) {
+      await open(file);
+      expect(look(file, (db) => {for (final r in db.select('SELECT id, per100 FROM food_entries')) r['id']: r['per100']}), {
+        'a': 'energy:97,b3:2.1,b6:0.24,folate:12',
+        'b': 'energy:160',
+        'c': 'energy:350,b6:0.41',
+        'd': 'energy:10,b6:240',
+        'e': 'energy:10,b6:55',
+        'f': 'b6:0.061',
+      });
+      look(file, (db) => db.userVersion = 8);
+    }
+  });
 
   test('a plan from version 2 looks the same after the update', () async {
     final file = made(2, dir);
@@ -145,13 +194,13 @@ void main() {
   test('an update that was cut off in the middle can be finished later', () async {
     final fresh = File('${dir.path}/fresh.sqlite');
     await open(fresh);
-    for (final version in [1, 2, 3, 4, 5, 6, 7]) {
+    for (final version in [1, 2, 3, 4, 5, 6, 7, 8]) {
       final file = made(version, dir);
       await open(file);
       look(file, (db) => db.userVersion = version);
       await open(file);
       expect(look(file, shape), look(fresh, shape));
-      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [0, 3, 4, 4, 4, 4, 4][version - 1]));
+      expect(look(file, (db) => rows(db, ['tasks']))['tasks'], hasLength(const [0, 3, 4, 4, 4, 4, 4, 4][version - 1]));
     }
     final file = made(1, dir);
     await open(file);

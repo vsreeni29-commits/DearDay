@@ -13180,6 +13180,1103 @@ class WeightsCompanion extends UpdateCompanion<WeightRow> {
   }
 }
 
+class $BodiesTable extends Bodies with TableInfo<$BodiesTable, BodyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BodiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _fromDayMeta = const VerificationMeta(
+    'fromDay',
+  );
+  @override
+  late final GeneratedColumn<int> fromDay = GeneratedColumn<int>(
+    'from_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _sexMeta = const VerificationMeta('sex');
+  @override
+  late final GeneratedColumn<String> sex = GeneratedColumn<String>(
+    'sex',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bornMeta = const VerificationMeta('born');
+  @override
+  late final GeneratedColumn<int> born = GeneratedColumn<int>(
+    'born',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gramsMeta = const VerificationMeta('grams');
+  @override
+  late final GeneratedColumn<int> grams = GeneratedColumn<int>(
+    'grams',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lifeMeta = const VerificationMeta('life');
+  @override
+  late final GeneratedColumn<String> life = GeneratedColumn<String>(
+    'life',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _aimMeta = const VerificationMeta('aim');
+  @override
+  late final GeneratedColumn<String> aim = GeneratedColumn<String>(
+    'aim',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _paceMeta = const VerificationMeta('pace');
+  @override
+  late final GeneratedColumn<String> pace = GeneratedColumn<String>(
+    'pace',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _declinedGramsMeta = const VerificationMeta(
+    'declinedGrams',
+  );
+  @override
+  late final GeneratedColumn<int> declinedGrams = GeneratedColumn<int>(
+    'declined_grams',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _declinedDayMeta = const VerificationMeta(
+    'declinedDay',
+  );
+  @override
+  late final GeneratedColumn<int> declinedDay = GeneratedColumn<int>(
+    'declined_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    fromDay,
+    sex,
+    born,
+    height,
+    grams,
+    life,
+    aim,
+    pace,
+    declinedGrams,
+    declinedDay,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bodies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BodyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('from_day')) {
+      context.handle(
+        _fromDayMeta,
+        fromDay.isAcceptableOrUnknown(data['from_day']!, _fromDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromDayMeta);
+    }
+    if (data.containsKey('sex')) {
+      context.handle(
+        _sexMeta,
+        sex.isAcceptableOrUnknown(data['sex']!, _sexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sexMeta);
+    }
+    if (data.containsKey('born')) {
+      context.handle(
+        _bornMeta,
+        born.isAcceptableOrUnknown(data['born']!, _bornMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bornMeta);
+    }
+    if (data.containsKey('height')) {
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_heightMeta);
+    }
+    if (data.containsKey('grams')) {
+      context.handle(
+        _gramsMeta,
+        grams.isAcceptableOrUnknown(data['grams']!, _gramsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_gramsMeta);
+    }
+    if (data.containsKey('life')) {
+      context.handle(
+        _lifeMeta,
+        life.isAcceptableOrUnknown(data['life']!, _lifeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lifeMeta);
+    }
+    if (data.containsKey('aim')) {
+      context.handle(
+        _aimMeta,
+        aim.isAcceptableOrUnknown(data['aim']!, _aimMeta),
+      );
+    }
+    if (data.containsKey('pace')) {
+      context.handle(
+        _paceMeta,
+        pace.isAcceptableOrUnknown(data['pace']!, _paceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paceMeta);
+    }
+    if (data.containsKey('declined_grams')) {
+      context.handle(
+        _declinedGramsMeta,
+        declinedGrams.isAcceptableOrUnknown(
+          data['declined_grams']!,
+          _declinedGramsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('declined_day')) {
+      context.handle(
+        _declinedDayMeta,
+        declinedDay.isAcceptableOrUnknown(
+          data['declined_day']!,
+          _declinedDayMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BodyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BodyRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      fromDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}from_day'],
+      )!,
+      sex: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sex'],
+      )!,
+      born: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}born'],
+      )!,
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      )!,
+      grams: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}grams'],
+      )!,
+      life: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}life'],
+      )!,
+      aim: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aim'],
+      ),
+      pace: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pace'],
+      )!,
+      declinedGrams: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}declined_grams'],
+      ),
+      declinedDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}declined_day'],
+      ),
+    );
+  }
+
+  @override
+  $BodiesTable createAlias(String alias) {
+    return $BodiesTable(attachedDatabase, alias);
+  }
+}
+
+class BodyRow extends DataClass implements Insertable<BodyRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int fromDay;
+  final String sex;
+
+  /// A year, millimetres and grams.
+  final int born;
+  final int height;
+  final int grams;
+  final String life;
+
+  /// Empty when nothing is to be worked out.
+  final String? aim;
+  final String pace;
+
+  /// A weight and a day whose new targets were not wanted.
+  final int? declinedGrams;
+  final int? declinedDay;
+  const BodyRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.fromDay,
+    required this.sex,
+    required this.born,
+    required this.height,
+    required this.grams,
+    required this.life,
+    this.aim,
+    required this.pace,
+    this.declinedGrams,
+    this.declinedDay,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['from_day'] = Variable<int>(fromDay);
+    map['sex'] = Variable<String>(sex);
+    map['born'] = Variable<int>(born);
+    map['height'] = Variable<int>(height);
+    map['grams'] = Variable<int>(grams);
+    map['life'] = Variable<String>(life);
+    if (!nullToAbsent || aim != null) {
+      map['aim'] = Variable<String>(aim);
+    }
+    map['pace'] = Variable<String>(pace);
+    if (!nullToAbsent || declinedGrams != null) {
+      map['declined_grams'] = Variable<int>(declinedGrams);
+    }
+    if (!nullToAbsent || declinedDay != null) {
+      map['declined_day'] = Variable<int>(declinedDay);
+    }
+    return map;
+  }
+
+  BodiesCompanion toCompanion(bool nullToAbsent) {
+    return BodiesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      fromDay: Value(fromDay),
+      sex: Value(sex),
+      born: Value(born),
+      height: Value(height),
+      grams: Value(grams),
+      life: Value(life),
+      aim: aim == null && nullToAbsent ? const Value.absent() : Value(aim),
+      pace: Value(pace),
+      declinedGrams: declinedGrams == null && nullToAbsent
+          ? const Value.absent()
+          : Value(declinedGrams),
+      declinedDay: declinedDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(declinedDay),
+    );
+  }
+
+  factory BodyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BodyRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      fromDay: serializer.fromJson<int>(json['fromDay']),
+      sex: serializer.fromJson<String>(json['sex']),
+      born: serializer.fromJson<int>(json['born']),
+      height: serializer.fromJson<int>(json['height']),
+      grams: serializer.fromJson<int>(json['grams']),
+      life: serializer.fromJson<String>(json['life']),
+      aim: serializer.fromJson<String?>(json['aim']),
+      pace: serializer.fromJson<String>(json['pace']),
+      declinedGrams: serializer.fromJson<int?>(json['declinedGrams']),
+      declinedDay: serializer.fromJson<int?>(json['declinedDay']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'fromDay': serializer.toJson<int>(fromDay),
+      'sex': serializer.toJson<String>(sex),
+      'born': serializer.toJson<int>(born),
+      'height': serializer.toJson<int>(height),
+      'grams': serializer.toJson<int>(grams),
+      'life': serializer.toJson<String>(life),
+      'aim': serializer.toJson<String?>(aim),
+      'pace': serializer.toJson<String>(pace),
+      'declinedGrams': serializer.toJson<int?>(declinedGrams),
+      'declinedDay': serializer.toJson<int?>(declinedDay),
+    };
+  }
+
+  BodyRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? fromDay,
+    String? sex,
+    int? born,
+    int? height,
+    int? grams,
+    String? life,
+    Value<String?> aim = const Value.absent(),
+    String? pace,
+    Value<int?> declinedGrams = const Value.absent(),
+    Value<int?> declinedDay = const Value.absent(),
+  }) => BodyRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    fromDay: fromDay ?? this.fromDay,
+    sex: sex ?? this.sex,
+    born: born ?? this.born,
+    height: height ?? this.height,
+    grams: grams ?? this.grams,
+    life: life ?? this.life,
+    aim: aim.present ? aim.value : this.aim,
+    pace: pace ?? this.pace,
+    declinedGrams: declinedGrams.present
+        ? declinedGrams.value
+        : this.declinedGrams,
+    declinedDay: declinedDay.present ? declinedDay.value : this.declinedDay,
+  );
+  BodyRow copyWithCompanion(BodiesCompanion data) {
+    return BodyRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      fromDay: data.fromDay.present ? data.fromDay.value : this.fromDay,
+      sex: data.sex.present ? data.sex.value : this.sex,
+      born: data.born.present ? data.born.value : this.born,
+      height: data.height.present ? data.height.value : this.height,
+      grams: data.grams.present ? data.grams.value : this.grams,
+      life: data.life.present ? data.life.value : this.life,
+      aim: data.aim.present ? data.aim.value : this.aim,
+      pace: data.pace.present ? data.pace.value : this.pace,
+      declinedGrams: data.declinedGrams.present
+          ? data.declinedGrams.value
+          : this.declinedGrams,
+      declinedDay: data.declinedDay.present
+          ? data.declinedDay.value
+          : this.declinedDay,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodyRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('fromDay: $fromDay, ')
+          ..write('sex: $sex, ')
+          ..write('born: $born, ')
+          ..write('height: $height, ')
+          ..write('grams: $grams, ')
+          ..write('life: $life, ')
+          ..write('aim: $aim, ')
+          ..write('pace: $pace, ')
+          ..write('declinedGrams: $declinedGrams, ')
+          ..write('declinedDay: $declinedDay')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    fromDay,
+    sex,
+    born,
+    height,
+    grams,
+    life,
+    aim,
+    pace,
+    declinedGrams,
+    declinedDay,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BodyRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.fromDay == this.fromDay &&
+          other.sex == this.sex &&
+          other.born == this.born &&
+          other.height == this.height &&
+          other.grams == this.grams &&
+          other.life == this.life &&
+          other.aim == this.aim &&
+          other.pace == this.pace &&
+          other.declinedGrams == this.declinedGrams &&
+          other.declinedDay == this.declinedDay);
+}
+
+class BodiesCompanion extends UpdateCompanion<BodyRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> fromDay;
+  final Value<String> sex;
+  final Value<int> born;
+  final Value<int> height;
+  final Value<int> grams;
+  final Value<String> life;
+  final Value<String?> aim;
+  final Value<String> pace;
+  final Value<int?> declinedGrams;
+  final Value<int?> declinedDay;
+  final Value<int> rowid;
+  const BodiesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.fromDay = const Value.absent(),
+    this.sex = const Value.absent(),
+    this.born = const Value.absent(),
+    this.height = const Value.absent(),
+    this.grams = const Value.absent(),
+    this.life = const Value.absent(),
+    this.aim = const Value.absent(),
+    this.pace = const Value.absent(),
+    this.declinedGrams = const Value.absent(),
+    this.declinedDay = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BodiesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int fromDay,
+    required String sex,
+    required int born,
+    required int height,
+    required int grams,
+    required String life,
+    this.aim = const Value.absent(),
+    required String pace,
+    this.declinedGrams = const Value.absent(),
+    this.declinedDay = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : fromDay = Value(fromDay),
+       sex = Value(sex),
+       born = Value(born),
+       height = Value(height),
+       grams = Value(grams),
+       life = Value(life),
+       pace = Value(pace);
+  static Insertable<BodyRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? fromDay,
+    Expression<String>? sex,
+    Expression<int>? born,
+    Expression<int>? height,
+    Expression<int>? grams,
+    Expression<String>? life,
+    Expression<String>? aim,
+    Expression<String>? pace,
+    Expression<int>? declinedGrams,
+    Expression<int>? declinedDay,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (fromDay != null) 'from_day': fromDay,
+      if (sex != null) 'sex': sex,
+      if (born != null) 'born': born,
+      if (height != null) 'height': height,
+      if (grams != null) 'grams': grams,
+      if (life != null) 'life': life,
+      if (aim != null) 'aim': aim,
+      if (pace != null) 'pace': pace,
+      if (declinedGrams != null) 'declined_grams': declinedGrams,
+      if (declinedDay != null) 'declined_day': declinedDay,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BodiesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? fromDay,
+    Value<String>? sex,
+    Value<int>? born,
+    Value<int>? height,
+    Value<int>? grams,
+    Value<String>? life,
+    Value<String?>? aim,
+    Value<String>? pace,
+    Value<int?>? declinedGrams,
+    Value<int?>? declinedDay,
+    Value<int>? rowid,
+  }) {
+    return BodiesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      fromDay: fromDay ?? this.fromDay,
+      sex: sex ?? this.sex,
+      born: born ?? this.born,
+      height: height ?? this.height,
+      grams: grams ?? this.grams,
+      life: life ?? this.life,
+      aim: aim ?? this.aim,
+      pace: pace ?? this.pace,
+      declinedGrams: declinedGrams ?? this.declinedGrams,
+      declinedDay: declinedDay ?? this.declinedDay,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (fromDay.present) {
+      map['from_day'] = Variable<int>(fromDay.value);
+    }
+    if (sex.present) {
+      map['sex'] = Variable<String>(sex.value);
+    }
+    if (born.present) {
+      map['born'] = Variable<int>(born.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
+    if (grams.present) {
+      map['grams'] = Variable<int>(grams.value);
+    }
+    if (life.present) {
+      map['life'] = Variable<String>(life.value);
+    }
+    if (aim.present) {
+      map['aim'] = Variable<String>(aim.value);
+    }
+    if (pace.present) {
+      map['pace'] = Variable<String>(pace.value);
+    }
+    if (declinedGrams.present) {
+      map['declined_grams'] = Variable<int>(declinedGrams.value);
+    }
+    if (declinedDay.present) {
+      map['declined_day'] = Variable<int>(declinedDay.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BodiesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('fromDay: $fromDay, ')
+          ..write('sex: $sex, ')
+          ..write('born: $born, ')
+          ..write('height: $height, ')
+          ..write('grams: $grams, ')
+          ..write('life: $life, ')
+          ..write('aim: $aim, ')
+          ..write('pace: $pace, ')
+          ..write('declinedGrams: $declinedGrams, ')
+          ..write('declinedDay: $declinedDay, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WaistsTable extends Waists with TableInfo<$WaistsTable, WaistRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaistsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, createdAt, updatedAt, day, width];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'waists';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaistRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('width')) {
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_widthMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WaistRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaistRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      )!,
+    );
+  }
+
+  @override
+  $WaistsTable createAlias(String alias) {
+    return $WaistsTable(attachedDatabase, alias);
+  }
+}
+
+class WaistRow extends DataClass implements Insertable<WaistRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final int day;
+  final int width;
+  const WaistRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.day,
+    required this.width,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['day'] = Variable<int>(day);
+    map['width'] = Variable<int>(width);
+    return map;
+  }
+
+  WaistsCompanion toCompanion(bool nullToAbsent) {
+    return WaistsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      day: Value(day),
+      width: Value(width),
+    );
+  }
+
+  factory WaistRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaistRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      day: serializer.fromJson<int>(json['day']),
+      width: serializer.fromJson<int>(json['width']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'day': serializer.toJson<int>(day),
+      'width': serializer.toJson<int>(width),
+    };
+  }
+
+  WaistRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    int? day,
+    int? width,
+  }) => WaistRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    day: day ?? this.day,
+    width: width ?? this.width,
+  );
+  WaistRow copyWithCompanion(WaistsCompanion data) {
+    return WaistRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      day: data.day.present ? data.day.value : this.day,
+      width: data.width.present ? data.width.value : this.width,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaistRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('width: $width')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, createdAt, updatedAt, day, width);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaistRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.day == this.day &&
+          other.width == this.width);
+}
+
+class WaistsCompanion extends UpdateCompanion<WaistRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> day;
+  final Value<int> width;
+  final Value<int> rowid;
+  const WaistsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.day = const Value.absent(),
+    this.width = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WaistsCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required int day,
+    required int width,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       width = Value(width);
+  static Insertable<WaistRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? day,
+    Expression<int>? width,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (day != null) 'day': day,
+      if (width != null) 'width': width,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WaistsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? day,
+    Value<int>? width,
+    Value<int>? rowid,
+  }) {
+    return WaistsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      day: day ?? this.day,
+      width: width ?? this.width,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaistsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('day: $day, ')
+          ..write('width: $width, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -13206,6 +14303,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $FoodMeasuresTable foodMeasures = $FoodMeasuresTable(this);
   late final $FoodTargetsTable foodTargets = $FoodTargetsTable(this);
   late final $WeightsTable weights = $WeightsTable(this);
+  late final $BodiesTable bodies = $BodiesTable(this);
+  late final $WaistsTable waists = $WaistsTable(this);
   late final Index activitiesDay = Index(
     'activities_day',
     'CREATE INDEX activities_day ON activities (day)',
@@ -13262,6 +14361,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     foodMeasures,
     foodTargets,
     weights,
+    bodies,
+    waists,
     activitiesDay,
     itemDaysDay,
     tasksDay,
@@ -21663,6 +22764,564 @@ typedef $$WeightsTableProcessedTableManager =
       WeightRow,
       PrefetchHooks Function()
     >;
+typedef $$BodiesTableCreateCompanionBuilder = BodiesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  required int fromDay,
+  required String sex,
+  required int born,
+  required int height,
+  required int grams,
+  required String life,
+  Value<String?> aim,
+  required String pace,
+  Value<int?> declinedGrams,
+  Value<int?> declinedDay,
+  Value<int> rowid,
+});
+typedef $$BodiesTableUpdateCompanionBuilder = BodiesCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> fromDay,
+  Value<String> sex,
+  Value<int> born,
+  Value<int> height,
+  Value<int> grams,
+  Value<String> life,
+  Value<String?> aim,
+  Value<String> pace,
+  Value<int?> declinedGrams,
+  Value<int?> declinedDay,
+  Value<int> rowid,
+});
+
+class $$BodiesTableFilterComposer
+    extends Composer<_$AppDatabase, $BodiesTable> {
+  $$BodiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fromDay => $composableBuilder(
+    column: $table.fromDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sex => $composableBuilder(
+    column: $table.sex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get born => $composableBuilder(
+    column: $table.born,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get grams => $composableBuilder(
+    column: $table.grams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get life => $composableBuilder(
+    column: $table.life,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aim => $composableBuilder(
+    column: $table.aim,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pace => $composableBuilder(
+    column: $table.pace,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get declinedGrams => $composableBuilder(
+    column: $table.declinedGrams,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get declinedDay => $composableBuilder(
+    column: $table.declinedDay,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$BodiesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BodiesTable> {
+  $$BodiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fromDay => $composableBuilder(
+    column: $table.fromDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sex => $composableBuilder(
+    column: $table.sex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get born => $composableBuilder(
+    column: $table.born,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get grams => $composableBuilder(
+    column: $table.grams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get life => $composableBuilder(
+    column: $table.life,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aim => $composableBuilder(
+    column: $table.aim,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pace => $composableBuilder(
+    column: $table.pace,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get declinedGrams => $composableBuilder(
+    column: $table.declinedGrams,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get declinedDay => $composableBuilder(
+    column: $table.declinedDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BodiesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BodiesTable> {
+  $$BodiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get fromDay =>
+      $composableBuilder(column: $table.fromDay, builder: (column) => column);
+
+  GeneratedColumn<String> get sex =>
+      $composableBuilder(column: $table.sex, builder: (column) => column);
+
+  GeneratedColumn<int> get born =>
+      $composableBuilder(column: $table.born, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
+
+  GeneratedColumn<int> get grams =>
+      $composableBuilder(column: $table.grams, builder: (column) => column);
+
+  GeneratedColumn<String> get life =>
+      $composableBuilder(column: $table.life, builder: (column) => column);
+
+  GeneratedColumn<String> get aim =>
+      $composableBuilder(column: $table.aim, builder: (column) => column);
+
+  GeneratedColumn<String> get pace =>
+      $composableBuilder(column: $table.pace, builder: (column) => column);
+
+  GeneratedColumn<int> get declinedGrams => $composableBuilder(
+    column: $table.declinedGrams,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get declinedDay => $composableBuilder(
+    column: $table.declinedDay,
+    builder: (column) => column,
+  );
+}
+
+class $$BodiesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BodiesTable,
+          BodyRow,
+          $$BodiesTableFilterComposer,
+          $$BodiesTableOrderingComposer,
+          $$BodiesTableAnnotationComposer,
+          $$BodiesTableCreateCompanionBuilder,
+          $$BodiesTableUpdateCompanionBuilder,
+          (BodyRow, BaseReferences<_$AppDatabase, $BodiesTable, BodyRow>),
+          BodyRow,
+          PrefetchHooks Function()
+        > {
+  $$BodiesTableTableManager(_$AppDatabase db, $BodiesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BodiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BodiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BodiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> fromDay = const Value.absent(),
+                Value<String> sex = const Value.absent(),
+                Value<int> born = const Value.absent(),
+                Value<int> height = const Value.absent(),
+                Value<int> grams = const Value.absent(),
+                Value<String> life = const Value.absent(),
+                Value<String?> aim = const Value.absent(),
+                Value<String> pace = const Value.absent(),
+                Value<int?> declinedGrams = const Value.absent(),
+                Value<int?> declinedDay = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BodiesCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                fromDay: fromDay,
+                sex: sex,
+                born: born,
+                height: height,
+                grams: grams,
+                life: life,
+                aim: aim,
+                pace: pace,
+                declinedGrams: declinedGrams,
+                declinedDay: declinedDay,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required int fromDay,
+                required String sex,
+                required int born,
+                required int height,
+                required int grams,
+                required String life,
+                Value<String?> aim = const Value.absent(),
+                required String pace,
+                Value<int?> declinedGrams = const Value.absent(),
+                Value<int?> declinedDay = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BodiesCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                fromDay: fromDay,
+                sex: sex,
+                born: born,
+                height: height,
+                grams: grams,
+                life: life,
+                aim: aim,
+                pace: pace,
+                declinedGrams: declinedGrams,
+                declinedDay: declinedDay,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$BodiesTable, BodyRow>(table),
+                  BaseReferences<_$AppDatabase, $BodiesTable, BodyRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$BodiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BodiesTable,
+      BodyRow,
+      $$BodiesTableFilterComposer,
+      $$BodiesTableOrderingComposer,
+      $$BodiesTableAnnotationComposer,
+      $$BodiesTableCreateCompanionBuilder,
+      $$BodiesTableUpdateCompanionBuilder,
+      (BodyRow, BaseReferences<_$AppDatabase, $BodiesTable, BodyRow>),
+      BodyRow,
+      PrefetchHooks Function()
+    >;
+typedef $$WaistsTableCreateCompanionBuilder = WaistsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  required int day,
+  required int width,
+  Value<int> rowid,
+});
+typedef $$WaistsTableUpdateCompanionBuilder = WaistsCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> day,
+  Value<int> width,
+  Value<int> rowid,
+});
+
+class $$WaistsTableFilterComposer
+    extends Composer<_$AppDatabase, $WaistsTable> {
+  $$WaistsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WaistsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WaistsTable> {
+  $$WaistsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WaistsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WaistsTable> {
+  $$WaistsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+}
+
+class $$WaistsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WaistsTable,
+          WaistRow,
+          $$WaistsTableFilterComposer,
+          $$WaistsTableOrderingComposer,
+          $$WaistsTableAnnotationComposer,
+          $$WaistsTableCreateCompanionBuilder,
+          $$WaistsTableUpdateCompanionBuilder,
+          (WaistRow, BaseReferences<_$AppDatabase, $WaistsTable, WaistRow>),
+          WaistRow,
+          PrefetchHooks Function()
+        > {
+  $$WaistsTableTableManager(_$AppDatabase db, $WaistsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WaistsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WaistsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WaistsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<int> width = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WaistsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                width: width,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                required int day,
+                required int width,
+                Value<int> rowid = const Value.absent(),
+              }) => WaistsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                day: day,
+                width: width,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WaistsTable, WaistRow>(table),
+                  BaseReferences<_$AppDatabase, $WaistsTable, WaistRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WaistsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WaistsTable,
+      WaistRow,
+      $$WaistsTableFilterComposer,
+      $$WaistsTableOrderingComposer,
+      $$WaistsTableAnnotationComposer,
+      $$WaistsTableCreateCompanionBuilder,
+      $$WaistsTableUpdateCompanionBuilder,
+      (WaistRow, BaseReferences<_$AppDatabase, $WaistsTable, WaistRow>),
+      WaistRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -21713,4 +23372,8 @@ class $AppDatabaseManager {
       $$FoodTargetsTableTableManager(_db, _db.foodTargets);
   $$WeightsTableTableManager get weights =>
       $$WeightsTableTableManager(_db, _db.weights);
+  $$BodiesTableTableManager get bodies =>
+      $$BodiesTableTableManager(_db, _db.bodies);
+  $$WaistsTableTableManager get waists =>
+      $$WaistsTableTableManager(_db, _db.waists);
 }

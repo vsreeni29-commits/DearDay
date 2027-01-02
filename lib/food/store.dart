@@ -5,6 +5,7 @@ import '../core/db/database.dart';
 import 'rules/amount.dart';
 import 'rules/day.dart';
 import 'rules/food.dart';
+import 'rules/needs.dart';
 import 'rules/nutrients.dart';
 import 'rules/targets.dart';
 import 'rules/weight.dart';
@@ -42,6 +43,8 @@ class FoodStore {
   Stream<Shelf> watchShelf() => db.onChange({db.ownFoods, db.foodMeasures}).asyncMap((_) => shelf());
   Stream<Targets> watchTargets() => db.onChange({db.foodTargets}).asyncMap((_) => targets());
   Stream<List<Weighed>> watchWeights() => db.onChange({db.weights}).asyncMap((_) => weights());
+  Stream<List<Waisted>> watchWaists() => db.onChange({db.waists}).asyncMap((_) => waists());
+  Stream<Persons> watchPersons() => db.onChange({db.bodies}).asyncMap((_) => persons());
 
   /// What was eaten from one day to another with nothing but its calories, for the pictures of many months. Calories are written
   /// first (`Values.write`), so the rest need not be read.
@@ -246,4 +249,64 @@ class FoodStore {
         ),
       );
   Future<void> unweigh(Day day) => (db.delete(db.weights)..where((t) => t.day.equals(day.number))).go();
+
+  Future<List<Waisted>> waists() async => [
+    for (final r in await (db.select(db.waists)..orderBy([(t) => OrderingTerm.asc(t.day)])).get()) Waisted(Day(r.day), r.width),
+  ];
+
+  Future<void> measureWaist(Day day, int mm) => db
+      .into(db.waists)
+      .insert(
+        WaistsCompanion.insert(day: day.number, width: mm),
+        onConflict: DoUpdate(
+          (_) => WaistsCompanion(width: Value(mm), updatedAt: Value(DateTime.now())),
+          target: [db.waists.day],
+        ),
+      );
+  Future<void> unmeasureWaist(Day day) => (db.delete(db.waists)..where((t) => t.day.equals(day.number))).go();
+
+  Future<Persons> persons() async => Persons([
+    for (final r in await db.select(db.bodies).get())
+      if ((Sex.values.asNameMap()[r.sex], Lifestyle.values.asNameMap()[r.life]) case (final sex?, final life?))
+        Person(
+          from: Day(r.fromDay),
+          sex: sex,
+          born: r.born,
+          height: r.height,
+          grams: r.grams,
+          life: life,
+          aim: Aim.values.asNameMap()[r.aim],
+          pace: Pace.values.asNameMap()[r.pace] ?? Pace.steady,
+          declined: switch ((r.declinedGrams, r.declinedDay)) {
+            (final grams?, final day?) => (grams, Day(day)),
+            _ => null,
+          },
+        ),
+  ]);
+
+  /// Saves the details from their day on. The owner's own targets for [without] make way for the worked-out ones from that day on.
+  Future<void> savePerson(Person p, {Set<Nutrient> without = const {}}) => db.transaction(() async {
+    final row = BodiesCompanion(
+      sex: Value(p.sex.name),
+      born: Value(p.born),
+      height: Value(p.height),
+      grams: Value(p.grams),
+      life: Value(p.life.name),
+      aim: Value(p.aim?.name),
+      pace: Value(p.pace.name),
+      declinedGrams: Value(p.declined?.$1),
+      declinedDay: Value(p.declined?.$2.number),
+      updatedAt: Value(DateTime.now()),
+    );
+    final found = await (db.update(db.bodies)..where((t) => t.fromDay.equals(p.from.number))).write(row);
+    if (found == 0) await db.into(db.bodies).insert(row.copyWith(fromDay: Value(p.from.number)));
+    for (final n in without) {
+      await setTarget(Target(n, p.from, TargetKind.atLeast, null));
+    }
+  });
+
+  /// Remembers that the targets for this weight and day were not wanted.
+  Future<void> decline(Person p, int grams, Day day) => (db.update(db.bodies)..where((t) => t.fromDay.equals(p.from.number))).write(
+    BodiesCompanion(declinedGrams: Value(grams), declinedDay: Value(day.number), updatedAt: Value(DateTime.now())),
+  );
 }

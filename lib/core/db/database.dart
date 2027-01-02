@@ -391,18 +391,46 @@ class Weights extends Table with Record {
   IntColumn get grams => integer()();
 }
 
+/// What the targets are worked out from, from a day on. The names are those in `lib/food/rules/needs.dart`.
+@DataClassName('BodyRow')
+class Bodies extends Table with Record {
+  IntColumn get fromDay => integer().unique()();
+  TextColumn get sex => text()();
+
+  /// A year, millimetres and grams.
+  IntColumn get born => integer()();
+  IntColumn get height => integer()();
+  IntColumn get grams => integer()();
+  TextColumn get life => text()();
+
+  /// Empty when nothing is to be worked out.
+  TextColumn get aim => text().nullable()();
+  TextColumn get pace => text()();
+
+  /// A weight and a day whose new targets were not wanted.
+  IntColumn get declinedGrams => integer().nullable()();
+  IntColumn get declinedDay => integer().nullable()();
+}
+
+/// The waist of a day, in millimetres.
+@DataClassName('WaistRow')
+class Waists extends Table with Record {
+  IntColumn get day => integer().unique()();
+  IntColumn get width => integer()();
+}
+
 @DriftDatabase(
   tables: [
     Activities, Routines, RoutineSpans, RoutineItems, ItemDays, Takeovers, Settings, Tasks, PlanDays, Reflections, Strokes, //
     MoneyEntries, MoneyRepeats, MoneyDues, Goals, GoalMoves, GoalMonths, //
-    FoodPhotos, FoodEntries, OwnFoods, FoodMeasures, FoodTargets, Weights,
+    FoodPhotos, FoodEntries, OwnFoods, FoodMeasures, FoodTargets, Weights, Bodies, Waists,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Raise this with every table change, and add a tested step to [migration].
-  static const version = 8;
+  static const version = 9;
 
   @override
   int get schemaVersion => version;
@@ -456,9 +484,30 @@ class AppDatabase extends _$AppDatabase {
         await customStatement('DROP INDEX IF EXISTS food_entries_day');
         await m.create(foodEntriesDay);
       }
+      // Version 9, the corrections to Step 6: two new tables, and the vitamin B6 of Indian fish and eggs in what was eaten.
+      if (from < 9) {
+        await m.createTable(bodies);
+        await m.createTable(waists);
+        await _rightVitaminB6();
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
+
+  /// The Indian food tables came with mcg of it under mg for all fish and shellfish, and with 25 times too much for two eggs.
+  /// Right values stay below 1.1 mg, so this can run again.
+  Future<void> _rightVitaminB6() async {
+    final amount = RegExp(r'(^|,)b6:([\d.]+)');
+    for (final r in await customSelect("SELECT id, per100 FROM food_entries WHERE food LIKE 'i%' AND per100 LIKE '%b6:%'").get()) {
+      final was = r.read<String>('per100');
+      final now = was.replaceFirstMapped(amount, (m) {
+        final mg = double.parse(m[2]!);
+        if (mg > 40) return '${m[1]}b6:${double.parse((mg / 1000).toStringAsFixed(6))}';
+        return mg > 4 ? '' : m[0]!;
+      });
+      if (now != was) await customStatement('UPDATE food_entries SET per100 = ? WHERE id = ?', [now, r.read<String>('id')]);
+    }
+  }
 
   /// Speaks up at the start and after every change to [tables].
   ///

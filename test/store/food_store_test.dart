@@ -5,8 +5,10 @@ import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/food/rules/amount.dart';
 import 'package:dear_day/food/rules/day.dart';
 import 'package:dear_day/food/rules/food.dart';
+import 'package:dear_day/food/rules/needs.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/rules/targets.dart';
+import 'package:dear_day/food/rules/weight.dart';
 import 'package:dear_day/food/store.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -154,6 +156,52 @@ void main() {
     expect([for (final w in all) (w.day, w.grams)], [(monday, 73000), (monday.add(1), 72500)]);
     await store.unweigh(monday);
     expect(await store.weights(), hasLength(1));
+  });
+
+  test('there is one waist a day', () async {
+    await store.measureWaist(monday.add(1), 845);
+    await store.measureWaist(monday, 850);
+    await store.measureWaist(monday.add(1), 840);
+    expect(await store.waists(), [Waisted(monday, 850), Waisted(monday.add(1), 840)]);
+    await store.unmeasureWaist(monday);
+    expect(await store.waists(), hasLength(1));
+  });
+
+  group('the details of the person', () {
+    const person = Person(from: monday, sex: Sex.woman, born: 1990, height: 1580, grams: 60000, life: Lifestyle.some, aim: Aim.loseFat);
+
+    test('are kept from a day on, and typed in again on the same day they take the place of the first', () async {
+      await store.savePerson(person);
+      await store.savePerson(person.copyWith(aim: Aim.cut, pace: Pace.faster));
+      await store.savePerson(person.copyWith(from: monday.add(9), grams: 58000));
+      final all = (await store.persons()).all;
+      expect(all, [person.copyWith(aim: Aim.cut, pace: Pace.faster), person.copyWith(from: monday.add(9), grams: 58000)]);
+    });
+
+    test('a no to new targets is remembered, and new details forget it', () async {
+      await store.savePerson(person);
+      await store.decline(person, 57000, monday.add(20));
+      expect((await store.persons()).all.single.declined, (57000, monday.add(20)));
+      await store.savePerson(person.copyWith(grams: 57000));
+      expect((await store.persons()).all.single.declined, isNull);
+    });
+
+    test("without a goal the details stay, and the app works out nothing", () async {
+      const none = Person(from: monday, sex: Sex.woman, born: 1990, height: 1580, grams: 60000, life: Lifestyle.some, aim: null);
+      await store.savePerson(none);
+      expect((await store.persons()).all.single, none);
+    });
+
+    test('with new details the targets typed in before can go, from that day on', () async {
+      await store.setTargets([
+        const Target(Nutrient.protein, monday, TargetKind.atLeast, 90),
+        const Target(Nutrient.energy, monday, TargetKind.atMost, 2000),
+      ]);
+      await store.savePerson(person.copyWith(from: monday.add(3)), without: {Nutrient.protein, Nutrient.energy});
+      final own = await store.targets(), persons = await store.persons();
+      expect(targetsOn(monday.add(2), own, persons)[Nutrient.protein]!.amount, 90);
+      expect(targetsOn(monday.add(3), own, persons)[Nutrient.protein]!.why, isNotNull);
+    });
   });
 
   test('the calories of many days are read alone, and they are the same', () async {

@@ -11,6 +11,19 @@ class Weighed {
   final int grams;
 }
 
+/// The waist on a day, in millimetres.
+@immutable
+class Waisted {
+  const Waisted(this.day, this.mm);
+  final Day day;
+  final int mm;
+
+  @override
+  bool operator ==(Object other) => other is Waisted && other.day == day && other.mm == mm;
+  @override
+  int get hashCode => Object.hash(day, mm);
+}
+
 /// Reads "72.4", "72,4" or "72.4 kg" as grams, to one decimal like a scale. Null when it is no weight of a person.
 int? parseWeight(String text) {
   final m = RegExp(r'^(\d{2,3}(?:[.,]\d{1,2})?)\s*(?:kg)?$').firstMatch(text.trim().toLowerCase());
