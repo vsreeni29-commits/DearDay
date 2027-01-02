@@ -1419,7 +1419,9 @@ def food_target_and_weight():
     tap('^Add weight$')
     tell(fields()[0], '70.5')
     tap('^Save$')
-    expect('70.5 kg')
+    # Its line is below the edge when the finger stopped as soon as the button came into view.
+    if not find('70.5 kg on', wait=8):
+        scroll_to('70.5 kg on', at=.8, start=.55)
     scroll_to('^Calories a day in', at=.8, start=.55)
     print('   ', expect('^Calories a day in')[0])
     picture('food-calories')
