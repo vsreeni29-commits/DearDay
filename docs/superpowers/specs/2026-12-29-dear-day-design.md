@@ -186,7 +186,7 @@ Facts checked on 29 December 2026 by opening the actual data:
 
 - Every change runs the tests.
 - Each module produces a test APK, and approved versions become a GitHub Release with the APK and a Windows download.
-- Android only installs an update over the old version, keeping its data, if both are signed with the same key. The key is stored in the repository's secrets by the owner, never in the public code, with step-by-step instructions.
+- Android only installs an update over the old version, keeping its data, if both are signed with the same key. The key is stored in the repository's secrets by the owner, never in the public code, with step-by-step instructions in `docs/RELEASE.md`. Only the run of a version tag reads it, and only after every check passed are the files offered.
 - Live preview: a private page, proven in Step 0. Preview data is sample data and stays in that browser.
 - Android will warn about installing from outside the Play Store. Windows may show a similar warning, because removing it needs a paid certificate.
 

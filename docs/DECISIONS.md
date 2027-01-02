@@ -74,7 +74,7 @@ Step 7: no acceptance has been given. Silence, a session reset, a general "conti
 | Where Day, Week, Month, Routines and Settings sit on the phone | At the top, on the sky. Day, Week and Month on the left, Routines and Settings icons on the right |
 | A day was changed by hand, then the activity is changed for all days | The hand-made change on that day stays |
 | Phone rotation | Upright only. The tablet works both ways |
-| Android signing key | Decide later. Until then an APK is for testing only: a later version may need the app removed first, which deletes its entries, so no real entries should go into it |
+| Android signing key | Decide later. **Decided on 2 January 2027, see section 4l.** Until there is a key an APK is for testing only: a later version may need the app removed first, which deletes its entries, so no real entries should go into it |
 
 ## 4b. Step 2 choices, Time (2026-12-30, owner answers)
 
@@ -294,7 +294,7 @@ Sources, best first:
 
 **Before the first APK that will hold real entries**
 
-1. How the Android signing key is created and handed over is answered in section 4l. Open is only when: before the release.
+1. How the Android signing key is created and handed over is answered in section 4l. It is made right after the owner accepts Step 7, with the steps of `docs/RELEASE.md`, and its fingerprint goes into the repository before the first version tag.
 
 Questions 2 and 3, about handwriting on the writing pages, are answered in section 4d.
 
