@@ -1408,26 +1408,71 @@ def food_recipes():
     tap('^Close$')
 
 
-def food_target_and_weight():
-    """A target for the day, and the weight, both still there after the app was stopped."""
+def food_goal():
+    """Somebody made up types in the details, and the targets follow. One number of their own wins over the worked-out one."""
+    turn_to(0)
     open_food()
-    tap('^Targets$')
-    write_in('^Calories', '2000')
+    tap('^Work out my targets$')
+    tap('^Man$')
+    write_in('^Year of birth', '1992')
+    write_in('^Weight in kg', '70.5')
+    write_in('^Height in cm', '172')
+    for choice in ('^I sit, and I exercise or walk', '^Build muscle and lose belly fat$', '^Steady'):
+        scroll_to(choice)
+        tap(choice)
+    picture('food-pace')
+    scroll_to('^Fibre, at least')
+    print('   ', expect('BMI 23.8')[0])
+    picture('food-result')
     tap('^Save$')
-    expect('limit 2,000 kcal')
+    expect('of 2,260 kcal')
+    scroll_to('^Selenium', at=.8, start=.55)
+    print('   ', expect('^Selenium')[0].replace('\n', ', '))
+    expect(r'^Selenium[\s\S]*55.mcg')
+    picture('food-selenium')
+
+    open_food()
+    expect('of 2,260 kcal')
+    tap('^Targets$')
+    expect('^Build muscle and lose belly fat, steady$')
+    write_in('^Protein', '120')
+    tap('^Save$')
+    open_food()
+    tap(r'^Protein\n')
+    expect('of 120.g')
+    expect('^Your own number')
+    picture('food-protein')
+    tap('^Close$')
+
+
+def food_weight_and_waist():
+    """Both with their curve, and still there after the app was stopped."""
+    open_food()
     scroll_to('^Add weight$', at=.8, start=.55)
     tap('^Add weight$')
-    tell(fields()[0], '70.5')
+    touch(fields()[0])
+    shell('input keycombination KEYCODE_CTRL_LEFT KEYCODE_A', check=False)  # the weight from the details is there already
+    shell('input text 70.1')
+    time.sleep(1)
+    hide_keyboard()
     tap('^Save$')
     # Its line is below the edge when the finger stopped as soon as the button came into view.
-    if not find('70.5 kg on', wait=8):
-        scroll_to('70.5 kg on', at=.8, start=.55)
+    if not find('70.1 kg on', wait=8):
+        scroll_to('70.1 kg on', at=.8, start=.55)
+    if not find('^Waist$', wait=2):
+        scroll_to('^Waist$', at=.8, start=.55)
+    tap('^Waist$')
+    tap('^Add waist$')
+    tell(fields()[0], '88.5')
+    tap('^Save$')
+    expect('88.5 cm on')
+    scroll_to('Half your height is 86.cm', at=.8, start=.55)
     scroll_to('^Calories a day in', at=.8, start=.55)
     print('   ', expect('^Calories a day in')[0])
-    picture('food-calories')
+    picture('food-waist')
     open_food()
-    expect('limit 2,000 kcal')
-    expect('weight 70.5 kg')
+    expect('of 2,260 kcal')
+    expect('weight 70.1 kg')
     picture('food-target')
 
 
@@ -1554,7 +1599,8 @@ if sys.argv[4:] == ['food']:
     step('A photo is taken, and the camera let go', food_live)
     step('A barcode in a picture leads to its product', food_barcode)
     step('The Indian recipe file is brought in', food_recipes)
-    step('A target and the weight', food_target_and_weight)
+    step('Targets follow from the details and the goal, and a number of one\'s own wins', food_goal)
+    step('The weight and the waist', food_weight_and_waist)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)
