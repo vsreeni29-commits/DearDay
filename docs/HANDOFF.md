@@ -2,9 +2,9 @@
 
 **Date:** 2 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** the newest commit that changes `lib/`. That is `f2ff72a`. The commits after it change checks, pictures and records only
+**Inspected source revision:** the newest commit that changes `lib/`. That is `f2ff72a`. The commits after it change checks, pictures and records only. The test app in the newest demo is the one from the run of `1e7e33a`, which has the same app code
 **Latest owner request (2 Jan 2027):** the owner tested Step 6, Food, and asked for two corrections. "Everything else is fine otherwise." (1) Units: small amounts such as selenium in mcg. (2) Targets worked out by the app from weight, height, age, lifestyle and a goal, with BMI, for all main and small nutrients in the right proportion, and how much of each is fulfilled. Typing one's own targets stays possible. The four answers to the questions are in `docs/DECISIONS.md` section 4k. This is no acceptance of Step 6 yet
-**Last completed action:** both corrections to Step 6 are built and the private preview has them. The last full run on GitHub, of `1e7e33a`, is going on. After it the owner gets the new demo: pictures, preview, test app and checklist. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
+**Last completed action:** both corrections to Step 6 are built and passed every check. The second demo was given to the owner on 2 January 2027: pictures held both ways and in the four skies, the updated private preview, the test app and a checklist. The owner's acceptance is pending. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
 
 ## Where each step stands
 
@@ -16,7 +16,7 @@
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
 | 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
-| 6 Food | Yes, with the two corrections of section 4k | Automated, one emulator check is being repeated | Yes, once, before the corrections | No, corrections asked for on 2 Jan 2027 |
+| 6 Food | Yes, with the two corrections of section 4k | Automated, all pass | Yes, twice | No, corrections asked for on 2 Jan 2027 |
 | 7 Final integration and release | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -57,7 +57,9 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `f2ff72a`, the corrections to Step 6 | GitHub: `flutter analyze`, all 1,810 tests, Windows and the APK. New: units, every built-in food against what is possible, targets for a grid of made-up people against the tables, the update from database versions 1 to 8, the goal form, own numbers beside worked-out ones, the question after a new weight, what is fulfilled, the waist, every one of these pages at the tested screen sizes with normal and double text | Pass. Tablet pictures held both ways and in the four skies looked at |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a goal changed, own numbers replaced, selenium in mcg, a new weight with its question, the waist, no outside requests. Also opened in the local stand-in for the private preview's viewer. The real page was not opened from here | Pass |
-| `5977c61`, the same app code but for two words that were cut in two on Windows | GitHub, tablet emulator with the check `food` (10 steps). New: the details typed in, a goal and a pace chosen, 2,260 kcal and selenium of 55 mcg on the page, all still there after the app was stopped by force, an own protein target that wins | 9 of 10 steps pass. The step for the weight and the waist stopped by a mistake of the check: it wrote 70.1 behind the 70.5 that was there, and the app refused "70.570.1". The check empties the field first now |
+| Same | GitHub: phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money and with Goals | Pass |
+| `1e7e33a`, same app code | GitHub: all 1,810 tests, Windows, APK, and the tablet emulator with the check `food` (all 10 steps). New: the details typed in, a goal and a pace chosen, 2,260 kcal and selenium of 55 mcg on the page, all still there after the app was stopped by force, an own protein target that wins, the weight and the waist | Pass |
+| `5977c61` and `f2ff72a` | GitHub, the check `food` | 9 of 10 steps pass. The step for the weight and the waist stopped by mistakes of the check, both corrected: it wrote 70.1 behind the 70.5 that was there, which the app refused, and it gave up after its last swipe without looking once more |
 | `1f49fcf`, same app code as `88bb3ec` | GitHub, full run: all 1,716 tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money, with Goals and with Food (all 9 steps) | Pass |
 | `88bb3ec`, the commit after `fa5cfa4` | GitHub: all 1,716 tests, Windows and the APK. Here: `flutter analyze`, 1,715 tests before the last small change ("one column"), and the 208 Food tests after it | Pass |
 | Same | GitHub, the check `food` | 8 of 9 steps pass. The recipe file was not brought in: Android's own list of files stayed open after the file was pressed, and the app never got it. The same step passed for `fa5cfa4` with the same app code. Probable cause: the check wrote its reading of the screen into the shared storage, which Android's list shows as a new file. It writes elsewhere now, and it says in the log when a press was lost |
@@ -182,7 +184,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 6, Food? Asked with the demo on 2 January 2027
+1. Does the owner accept Step 6, Food, with the two corrections? Asked with the second demo on 2 January 2027
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
