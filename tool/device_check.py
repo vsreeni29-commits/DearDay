@@ -138,9 +138,11 @@ def hide_keyboard():
 def scroll_to(pattern, at=.5, start=.7):
     """[at] says how far from the left the finger goes, for a page with two halves. [start] says how far down it begins. The card that
     reminds of a backup lies at .7 on a tablet held sideways, and nothing scrolls from there."""
-    for _ in range(8):
+    for left in reversed(range(15)):
         if find(pattern, wait=0):
             return
+        if not left:
+            break
         w, h = size()
         shell(f'input swipe {int(w * at)} {int(h * start)} {int(w * at)} {int(h * (start - .3))} 400')
         time.sleep(1)
