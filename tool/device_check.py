@@ -1136,6 +1136,18 @@ def tell(field, words):
     hide_keyboard()
 
 
+def write_over(field, words):
+    """Takes out what is in a field, as with a keyboard, and types something else."""
+    touch(field)
+    shell('input keyevent KEYCODE_MOVE_END ' + 'KEYCODE_DEL ' * 10)
+    shell(f"input text '{words}'")
+    time.sleep(1)
+    hide_keyboard()
+    shown = ', '.join(n[0] for n in fields())
+    if not re.search(rf'(^|\n|, ){re.escape(words)}(\n|,|$)', shown):
+        fail(f'Wrote "{words}", but the page says "{shown}"')
+
+
 def eat(search, food, then, measure=None, count=None):
     """Looks for a food and adds it."""
     tap('^Add food$')
@@ -1146,12 +1158,7 @@ def eat(search, food, then, measure=None, count=None):
     if measure:
         tap(measure)
     if count:
-        field = fields()[0]
-        touch(field)
-        shell('input keycombination KEYCODE_CTRL_LEFT KEYCODE_A', check=False)
-        shell(f'input text {count}')
-        time.sleep(1)
-        hide_keyboard()
+        write_over(fields()[0], count)
     expect(then)
     tap('^Add$')
     expect('^Done$')
@@ -1450,11 +1457,7 @@ def food_weight_and_waist():
     open_food()
     scroll_to('^Add weight$', at=.8, start=.55)
     tap('^Add weight$')
-    touch(fields()[0])
-    shell('input keycombination KEYCODE_CTRL_LEFT KEYCODE_A', check=False)  # the weight from the details is there already
-    shell('input text 70.1')
-    time.sleep(1)
-    hide_keyboard()
+    write_over(fields()[0], '70.1')  # the weight from the details is there already
     tap('^Save$')
     # Its line is below the edge when the finger stopped as soon as the button came into view.
     if not find('70.1 kg on', wait=8):
