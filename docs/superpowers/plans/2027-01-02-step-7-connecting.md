@@ -54,8 +54,8 @@ Tasks stand in Activity by themselves and count. Food logged from a meal ticks t
 
 - [x] **1. Tasks among the activities** (`lib/activity/rules/model.dart`, `lib/activity/rules/agenda.dart`, `lib/time/store.dart`, `lib/app/agenda.dart`): `Occurrence` can be a task (`taskId`, `estimate`), `Agenda(schedule, tasks)` with `on`, `between`, `parts`, `TimeStore.watchDays(first, last)`, `agendaProvider(range)` and `shownAgenda`. Tests: same times as `dayPlan`, unplaced ones left out, past midnight, held ones, other mornings, counts and minutes, 300 random days where both pages agree.
 - [x] **2. Activity's pages show them** (`tiles.dart`, `part_column.dart`, `day_phone.dart`, `week.dart`, `month.dart`, `activity_home.dart`, `activity_editor.dart`, `state.dart`). Tests: day, week and month on phone and tablet, ticked and moved on both pages, suns, free time for a new activity, all tested sizes with double text, contrast in four skies.
-- [ ] **3. Writing about it** (`lib/app/links.dart`, `activity_sheet.dart`, `task_sheet.dart`). Tests: time of the page, real time, not before it began, the page that is there already, two presses, turned tablet.
-- [ ] **4. Food from a meal** (`lib/food/rules/meals.dart`, `links.dart`). Tests: words and emoji, its time, tick and undo, taken back, was done already, a later day, turned tablet.
-- [ ] **5. One day through all parts** as a test, sample data, pictures.
-- [ ] **6. Release** (`pubspec.yaml`, `settings_page.dart`, `build.yml`, `tool/check_apk.py`, `tool/device_check.py links`, `README.md`, `docs/RELEASE.md`). Nothing is released.
+- [x] **3. Writing about it** (`lib/app/links.dart`, `activity_sheet.dart`, `task_sheet.dart`). Tests: time of the page, real time, not before it began, the page that is there already, two presses, turned tablet.
+- [x] **4. Food from a meal** (`lib/food/rules/meals.dart`, `links.dart`). Tests: words and emoji, its time, tick and undo, taken back, was done already, a later day, turned tablet.
+- [x] **5. One day through all parts** as a test (`test/screens/one_day_test.dart`): planned, eaten, estimated, done, written about, paid and saved for, then moved to a second device with a real backup. Sample data, pictures held both ways.
+- [x] **6. Release** (`pubspec.yaml`, `settings_page.dart`, `build.yml`, `tool/check_apk.py`, `tool/device_check.py links`, `README.md`, `docs/RELEASE.md`). Nothing is released.
 - [ ] **7. Everything again**: all tests, emulators, Windows, browser preview by touch, then the demo and the owner's answer.

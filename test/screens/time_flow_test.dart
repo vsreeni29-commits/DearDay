@@ -815,7 +815,9 @@ void main() {
     expect(find.text('15 min breaks, around my activities'), findsOneWidget);
     expect(find.text('9:45 to 10:05 am'), findsOneWidget);
     await app.tap('tab-Activity');
-    expect(find.textContaining('Nothing planned yet'), findsOneWidget);
+    // Since Step 7 the tasks stand there too, at the same times.
+    expect(find.text('0 of 2 done today'), findsOneWidget);
+    expect(find.textContaining('9:45 to 10:05 am', findRichText: true), findsOneWidget);
     await app.tap('tab-Time');
     expect(find.text('9:45 to 10:05 am'), findsOneWidget);
   });

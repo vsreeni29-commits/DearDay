@@ -256,6 +256,15 @@ Details chosen while building. The owner was not asked about these one by one an
 | What counts | Planned tasks with their estimate, finished ones with the time they really took, or else their estimate |
 | Planning in Time | Still works around activities only, never around its own tasks. Reminders stay with activities, as chosen in Step 2 |
 | New activity | Is offered a time that no activity and no task has |
+| "Write about it" | Stands in the sheet of an activity or a task as soon as it has begun, or is done, and not on a skipped one. The page gets its time, the real one if that was entered. Once something was written about exactly that time, the button says "Read what you wrote" |
+| "Log food" | Stands in the sheet of an activity that is a meal by its words, or by its emoji when the words say nothing. "Cook dinner" and "Buy snacks" are not meals. Not on a day to come |
+| The time of that food | The meal's start, or now if it is eaten earlier |
+| What ticks the meal | The first food logged there. Taking all of it back in the same window takes the tick away. A meal that was done before keeps its own mark and time. "Undo" in the message takes back the tick only, the food stays |
+| Where a message stands | Above the row at the bottom, 540 wide on a tablet. Before, it covered Day, Week, Month, the days and Settings on a tablet, and the tabs on a phone, for up to 8 seconds. Inside an open window it stays at the bottom edge |
+| The version | 1.0.0. The number in Settings, in the files and in the notes of the release must agree, which a test checks |
+| How a release starts | Only by a version tag, and only after every check passed once more on the very files that are offered. Every other push rehearses all of it except the publishing, with a key that is thrown away. `docs/RELEASE.md` says each step |
+| Two secrets, not four | `DEAR_DAY_KEY_FILE` and `DEAR_DAY_KEY_PASSWORD`. Only the run of a version tag reads them. The fingerprint of the key is public and stands in the repository, so an app signed by another key is never released |
+| From the test app to the released one | They are two apps side by side. The entries move by a backup, which the emulator does as well |
 
 ## 5. Reproducing the chosen design
 

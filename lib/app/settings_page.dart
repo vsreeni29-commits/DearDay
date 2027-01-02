@@ -13,7 +13,7 @@ import '../food/ui/recipes_panel.dart';
 import 'controls.dart';
 import 'state.dart';
 
-const appVersion = '0.1.0';
+const appVersion = '1.0.0';
 
 String _fileName(DateTime now) {
   final d = Day.of(now);

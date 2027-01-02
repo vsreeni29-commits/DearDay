@@ -86,6 +86,9 @@ Future<void> expectReadable(WidgetTester tester) async {
     return image.toByteData();
   }))!;
   final bad = <String>[];
+  // A message lies over the page for a few seconds, and its shadow a little further.
+  final note = find.descendant(of: find.byType(SnackBar), matching: find.byType(Material));
+  final covered = note.evaluate().isEmpty ? null : tester.getRect(note.first).inflate(14);
   for (final e in find.byType(RichText).hitTestable().evaluate()) {
     final text = (e.widget as RichText).text, style = text.style, words = text.toPlainText();
     final icon = style?.fontFamily == 'MaterialIcons';
@@ -110,6 +113,7 @@ Future<void> expectReadable(WidgetTester tester) async {
     if (off) continue;
     final rect = _seen(e.renderObject! as RenderBox);
     if (rect == null) continue;
+    if (covered != null && covered.overlaps(rect) && e.findAncestorWidgetOfExactType<SnackBar>() == null) continue;
     // Something that lies over a part of it, such as open tools, is not its background.
     final inner = rect.deflate(1);
     bool onTop(Offset at) => tester.hitTestOnBinding(at).path.any((h) => h.target == e.renderObject);

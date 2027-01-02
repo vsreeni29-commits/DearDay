@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/links.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -84,6 +85,8 @@ class _ActivitySheet extends ConsumerWidget {
               onPressed: () => store.mark(o, skipped ? Mark.open : Mark.skipped),
               child: Text(skipped ? 'Bring it back' : 'Skip it this time'),
             ),
+          LogFood(day: day, meal: o),
+          if (!skipped) WriteAbout(day: day, spans: spansOf(o, day), done: done),
           const SizedBox(height: 10),
           // Under each other when large text leaves no room for whole words.
           Flex(

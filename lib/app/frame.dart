@@ -222,7 +222,11 @@ class WideHeader extends ConsumerWidget {
                     ),
             ),
             const SizedBox(width: 12),
-            Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.end, children: buttons),
+            // In a narrow window with large text the buttons stand below each other.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .62),
+              child: Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.end, children: buttons),
+            ),
           ],
         ),
       ),

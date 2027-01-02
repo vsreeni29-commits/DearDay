@@ -94,9 +94,19 @@ class _Dressed extends ConsumerWidget {
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
       child: Theme(
-        data: skyThemes[part]!,
+        data: _withMessages(skyThemes[part]!, context),
         child: SkyScope(sky: Sky.of(part), child: child),
       ),
     );
   }
+
+  /// A message stands above the row at the bottom, which holds the tabs of a phone, or the views and days of a tablet.
+  /// This belongs to the look and not to the message, because the tablet may be turned while the message shows.
+  /// Its width also fits into a window that is open, where the message shows too.
+  static ThemeData _withMessages(ThemeData look, BuildContext context) => look.copyWith(
+    snackBarTheme: look.snackBarTheme.copyWith(
+      width: isWide(context) ? 540 : null,
+      insetPadding: EdgeInsets.fromLTRB(15, 5, 15, 64 + MediaQuery.textScalerOf(context).scale(24)),
+    ),
+  );
 }

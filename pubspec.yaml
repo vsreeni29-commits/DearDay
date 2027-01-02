@@ -1,7 +1,7 @@
 name: dear_day
 description: "Plan, live and remember your day. Private and on your own device."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.4

@@ -1,4 +1,4 @@
-import 'package:dear_day/app/controls.dart' show notStored;
+import 'package:dear_day/app/controls.dart' show Panel, notStored;
 import 'package:dear_day/core/day_time.dart';
 import 'package:dear_day/goals/rules/goal.dart';
 import 'package:dear_day/goals/store.dart';
@@ -517,6 +517,13 @@ void main() {
       await app.tapText('Save');
       expect(textOf('goal-far'), '₹1,00,000 of ₹6,00,000');
       expect(find.text('Saved. Car moves to April 2030, 8 months sooner.'), findsWidgets);
+      // Nothing stands at the bottom of an open window, so the message lies there and not higher, on the entries.
+      final window = find.byType(Panel);
+      final message = find.descendant(
+        of: find.descendant(of: window, matching: find.byType(SnackBar)),
+        matching: find.byType(Material),
+      );
+      expect(tester.getRect(window).bottom - tester.getRect(message.first).bottom, inInclusiveRange(0, 20));
       await app.tap('goal-out');
       await app.type('goal-amount', '200000');
       expect(find.text('Only ₹1,00,000 is there.'), findsOneWidget);

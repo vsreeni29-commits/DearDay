@@ -356,58 +356,63 @@ class Panel extends StatelessWidget {
   Widget build(BuildContext context) {
     // On narrow phones seven day buttons only fit side by side with a thinner margin.
     final side = MediaQuery.sizeOf(context).width < 380 ? 12.0 : 20.0;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close_rounded, size: 28),
-                    tooltip: 'Close',
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => Semantics(
-                        header: true,
-                        child: Text(title, style: wholeWords(context, title, Theme.of(context).textTheme.headlineSmall!, box.maxWidth)),
+    final theme = Theme.of(context);
+    // The home page lifts its messages above the row at its bottom. Here is no such row, and higher up they would lie on what is pressed.
+    return Theme(
+      data: theme.copyWith(snackBarTheme: theme.snackBarTheme.copyWith(insetPadding: const EdgeInsets.fromLTRB(15, 5, 15, 10))),
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(Icons.close_rounded, size: 28),
+                      tooltip: 'Close',
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, box) => Semantics(
+                          header: true,
+                          child: Text(title, style: wholeWords(context, title, Theme.of(context).textTheme.headlineSmall!, box.maxWidth)),
+                        ),
                       ),
                     ),
+                    ?trailing,
+                  ],
+                ),
+              ),
+              if (fixed case final top?) Padding(padding: EdgeInsets.fromLTRB(side, 8, side, 8), child: top),
+              Expanded(
+                // Everything is there from the start, so a form can lead to a field that is out of sight.
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(side, 8, side, 28),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                ),
+              ),
+              if (problem case final words?)
+                Semantics(
+                  liveRegion: true,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(side, 8, side, 0),
+                    child: Text(words, style: anek(18, weight: 650, color: Theme.of(context).colorScheme.error)),
                   ),
-                  ?trailing,
-                ],
-              ),
-            ),
-            if (fixed case final top?) Padding(padding: EdgeInsets.fromLTRB(side, 8, side, 8), child: top),
-            Expanded(
-              // Everything is there from the start, so a form can lead to a field that is out of sight.
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(side, 8, side, 28),
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-              ),
-            ),
-            if (problem case final words?)
-              Semantics(
-                liveRegion: true,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(side, 8, side, 0),
-                  child: Text(words, style: anek(18, weight: 650, color: Theme.of(context).colorScheme.error)),
                 ),
-              ),
-            if (action != null)
-              Padding(
-                padding: EdgeInsets.fromLTRB(side, 8, side, 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(key: actionKey, onPressed: onAction, child: Text(action!)),
+              if (action != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(side, 8, side, 16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(key: actionKey, onPressed: onAction, child: Text(action!)),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -581,7 +586,7 @@ Future<bool> stored(Future<void> Function() work) async {
   }
 }
 
-/// A short message at the bottom. With [undo] it can be taken back while it shows.
+/// A short message near the bottom. With [undo] it can be taken back while it shows.
 void say(BuildContext context, String message, {VoidCallback? undo}) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
   ..showSnackBar(
@@ -589,9 +594,36 @@ void say(BuildContext context, String message, {VoidCallback? undo}) => Scaffold
       content: Text(message),
       persist: false,
       duration: Duration(seconds: undo == null ? 4 : 8),
-      action: undo == null ? null : SnackBarAction(label: 'Undo', onPressed: undo),
+      action: undo == null ? null : _Undo(undo),
     ),
   );
+
+/// The button of a message, with room around its word also when text is large. Flutter's own has none above and below it.
+class _Undo extends SnackBarAction {
+  const _Undo(VoidCallback undo) : super(label: 'Undo', onPressed: undo);
+  @override
+  State<SnackBarAction> createState() => _UndoState();
+}
+
+class _UndoState extends State<SnackBarAction> {
+  bool _pressed = false;
+
+  void _press() {
+    setState(() => _pressed = true);
+    widget.onPressed();
+    ScaffoldMessenger.of(context).hideCurrentSnackBar(reason: SnackBarClosedReason.action);
+  }
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: _pressed ? null : _press,
+    style: ButtonStyle(
+      foregroundColor: WidgetStatePropertyAll(Theme.of(context).snackBarTheme.actionTextColor),
+      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
+    ),
+    child: Text(widget.label),
+  );
+}
 
 /// Puts the keyboard away for good before a day, a time or a month is chosen. Otherwise it would come back afterwards and lie over
 /// the rest of the form. What was chosen with the keys of a computer keeps its place.

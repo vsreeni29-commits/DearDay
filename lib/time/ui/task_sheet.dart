@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
 import '../../app/length_field.dart';
+import '../../app/links.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -98,6 +99,7 @@ class _TaskSheet extends ConsumerWidget {
               onChanged: (m) => store.setReal(t, m),
             ),
           ],
+          if (slot != null) WriteAbout(day: t.day, spans: spansOfTask(t, slot), done: t.done),
           const SizedBox(height: 10),
           // Under each other when large text leaves no room for whole words.
           Flex(

@@ -1,6 +1,6 @@
 """Installs the finished APK on a running Android and uses it like a person would.
 
-    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet | money | goals | food]
+    python3 tool/device_check.py <apk> <folder for pictures> <test keyboard> [tablet | money | goals | food | links]
 
 It checks saving, reminders while the app is closed, reminders after a restart, that a
 finished activity does not remind, a backup that is saved and brought back, a plan for the
@@ -10,6 +10,7 @@ With "money" it only checks the Money page there, also by speech, with a pretend
 With "goals" it only checks the Goals page there, over two months, together with Money.
 With "food" it only checks the Food page there: search, a label, photos, barcodes, the camera and the Indian recipe file, which is
 downloaded to the computer that runs this and never kept.
+With "links" it goes through one day across the parts there, and then moves everything into the app under its real name, real.apk.
 It changes the clock and restarts the device, so only run it on an emulator.
 """
 import re
@@ -1481,6 +1482,113 @@ def food_weight_and_waist():
     picture('food-target')
 
 
+def meal_logs_food():
+    """A meal is planned, its food is logged from it, and the meal is ticked by that."""
+    turn_to(0)
+    set_clock(12, 30)
+    open_app()
+    tap(r'^Add( activity)?$')
+    expect('New activity')
+    tell(fields()[0], 'Lunch')
+    tap('^Add activity$')
+    tap('^Lunch')
+    tap('^Log food$')
+    expect('^Add food$')
+    tell(fields()[0], 'banana raw')
+    tap(r'^Banana, raw\nUSDA')
+    expect('^Eaten at')
+    tap('^Add$')
+    expect('^Done$')
+    tap('^Done$')
+    expect('^Lunch is ticked as done', wait=8)
+    picture('links-ticked')
+    expect('^Lunch, done$')
+
+
+def task_in_both():
+    """A task of Time stands among the activities. Ticked there, it is done in Time."""
+    set_clock(14, 5)
+    time.sleep(3)
+    tap('^Time$')
+    add_task('Report', (20, 30, 70))
+    expect('^Mark Report done$')
+    tap('^Activity$')
+    tap('^Mark Report done$')
+    expect('^Report, done$')
+    picture('links-day')
+    tap('^Time$')
+    expect('^Report, done$')
+    tap('^Activity$')
+
+
+def write_about_it():
+    """From the task to a page that has its time, and back to it."""
+    tap(r'^Report(\n|$)')
+    tap('^Write about it$')
+    expect('Add how you felt')
+    _, _, l, t, r, b = fields()[0]
+    x, y = l + (r - l) // 4, t + (min(b, size()[1]) - t) * 2 // 5
+    shell(f'input stylus swipe {x} {y} {x + 60} {y + 40} 120')
+    end = time.time() + 10
+    while 'Hello' not in fields()[0][0]:
+        if time.time() > end:
+            what_android_says()
+            fail(f'The page reads {fields()[0][0]!r}')
+        time.sleep(1)
+    hide_keyboard()
+    tap('^Done$')
+    tap(r'^Report(\n|$)')
+    expect('^Read what you wrote$')
+    picture('links-sheet')
+    shell('input keyevent KEYCODE_BACK')
+    time.sleep(1)
+
+
+def whole_day(name):
+    """What the steps before left, after the app was stopped. The same is expected in the app it was moved to."""
+    shell(f'am force-stop {APP}')
+    open_app()
+    tap('^Month$')
+    expect('15 June, 2 of 2 done')
+    tap('^Day$')
+    expect('^Lunch, done$')
+    tap('^Time$')
+    expect('^Report, done$')
+    tap('^Reflect$')
+    expect(r'(?s)2:\d\d to 2:\d\d pm.*Hello')
+    tap(r'(^|\n)Food$')
+    expect(r'Banana, raw\n[\s\S]*122 kcal')
+    picture(f'links-{name}')
+
+
+def into_the_real_app():
+    """The way the owner takes from the test app to the released one: a backup there, brought back here."""
+    global APP
+    tap('^Settings$')
+    scroll_to('Save a backup', start=.6)
+    tap('Save a backup')
+    tap(r'(?i)^save$', wait=40)
+    expect('Last backup', wait=40)
+    adb('install', 'real.apk', timeout=300)
+    APP = 'com.dearday.dear_day'
+    shell('input keyevent KEYCODE_HOME')
+    open_app()
+    if not find('Nothing planned', wait=5) or find('Lunch', wait=0):
+        fail('The app under its real name does not start empty')
+    tap('^Settings$')
+    scroll_to('Bring back a backup', start=.6)
+    tap('Bring back a backup')
+    tap(r'Dear Day .*\.dearday', wait=40)
+    tap('^Replace everything$', wait=40)
+    expect('Undo the last import')
+    tap('^Close$')
+    whole_day('real-app')
+    both = [line for line in shell('pm list packages').splitlines() if 'dearday.dear_day' in line]
+    print('   ', *both)
+    if len(both) != 2:
+        fail('The two apps do not stand side by side')
+
+
 def use_test_keyboard():
     keyboard = 'com.dearday.penkeyboard/.PenKeyboard'
     if keyboard.split('/')[0] not in shell('pm list packages'):
@@ -1606,6 +1714,15 @@ if sys.argv[4:] == ['food']:
     step('The Indian recipe file is brought in', food_recipes)
     step('Targets follow from the details and the goal, and a number of one\'s own wins', food_goal)
     step('The weight and the waist', food_weight_and_waist)
+    step('No crash was logged', no_crash)
+    raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
+if sys.argv[4:] == ['links']:
+    use_test_keyboard()
+    step('Food logged from a meal ticks the meal', meal_logs_food)
+    step('A task of Time stands in Activity and is ticked there', task_in_both)
+    step('Something is written about it', write_about_it)
+    step('Everything is still there after the app was stopped', lambda: whole_day('test-app'))
+    step('Everything moves into the app under its real name', into_the_real_app)
     step('No crash was logged', no_crash)
     raise SystemExit('PROBLEMS:\n' + '\n'.join(problems) if problems else print('Everything worked.'))
 step('A new app starts empty', starts_empty)

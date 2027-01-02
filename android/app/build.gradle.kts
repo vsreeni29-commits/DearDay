@@ -50,8 +50,8 @@ android {
         if (signingFile != null) {
             create("owner") {
                 storeFile = file(signingFile)
-                storePassword = System.getenv("DEAR_DAY_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("DEAR_DAY_KEY_ALIAS")
+                storePassword = System.getenv("DEAR_DAY_KEY_PASSWORD")
+                keyAlias = "dear-day"
                 keyPassword = System.getenv("DEAR_DAY_KEY_PASSWORD")
             }
         }

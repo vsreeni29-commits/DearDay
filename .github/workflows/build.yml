@@ -1,9 +1,11 @@
-# Checks the app and builds the downloads. It never releases anything.
+# Checks the app and builds the downloads. Only a version tag such as v1.0.0 releases them, and only after every check passed.
+# docs/RELEASE.md says how that is done. Such a tag is made when the owner says so.
 name: Build and test
 
 on:
   push:
     branches: [main, 'claude/**']
+    tags: ['v*']
     paths-ignore: ['**.md']
   workflow_dispatch:
 
@@ -55,9 +57,36 @@ jobs:
           path: out/dear-day-test.apk
           retention-days: 30
 
+  # The app under its real name. In the run of a version tag it is signed with the owner's key and is the file that is released.
+  # In every other run the key is made here and thrown away, and only the emulator below ever gets the file.
+  real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/*.properties', 'pubspec.lock') }}
+      - run: tool/real_app.sh ${{ github.ref_type == 'tag' && 'release' || 'rehearsal' }}
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+          DEAR_DAY_KEY_FILE: ${{ github.ref_type == 'tag' && secrets.DEAR_DAY_KEY_FILE || '' }}
+          DEAR_DAY_KEY_PASSWORD: ${{ github.ref_type == 'tag' && secrets.DEAR_DAY_KEY_PASSWORD || '' }}
+      - run: mkdir out && cp build/app/outputs/flutter-apk/app-release.apk out/real.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: for-the-checks-only-do-not-install
+          path: out/real.apk
+          retention-days: 1
+
   # Installs the same APK on a clean Android and uses it like a person would.
   device:
-    needs: android
+    needs: [android, real]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
@@ -70,11 +99,15 @@ jobs:
           - { api: 36, model: pixel_tablet, only: money }
           - { api: 36, model: pixel_tablet, only: goals }
           - { api: 36, model: pixel_tablet, only: food }
+          - { api: 36, model: pixel_tablet, only: links }
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: actions/download-artifact@v8
         with: { name: dear-day-test-apk }
+      - uses: actions/download-artifact@v8
+        if: matrix.only == 'links'
+        with: { name: for-the-checks-only-do-not-install }
       - name: Start Android ${{ matrix.api }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
@@ -145,3 +178,43 @@ jobs:
           path: pictures
           if-no-files-found: ignore
           retention-days: 14
+
+  # Puts the files together as they would be offered. Every run does this, so a release does nothing for the first time.
+  pack:
+    needs: [real, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: for-the-checks-only-do-not-install }
+      - uses: actions/download-artifact@v8
+        with: { name: dear-day-windows, path: windows-app }
+      - run: python3 tool/pack_release.py real.apk windows-app out ${TAG:+"$TAG"}
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: out
+          retention-days: 7
+
+  # The only part that can publish anything. It needs a version tag and every check.
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, android, real, device, windows, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: release-files, path: out }
+      - run: gh release create "$TAG" out/* --verify-tag --title "Dear Day ${TAG#v}" --notes-file "docs/releases/${TAG#v}.md"
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
