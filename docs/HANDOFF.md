@@ -1,10 +1,10 @@
 # Handoff snapshot
 
-**Date:** 1 January 2027
+**Date:** 2 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** the newest commit that changes `lib/`. `fa5cfa4` passed the full run on GitHub and is the app shown in the demo of Step 6. The commit after it changes two things only: the browser preview gets its foods as text, and a screen reader says "one column" when there is one
+**Inspected source revision:** the newest commit that changes `lib/`. That is `88bb3ec`. The full run on GitHub of `1f49fcf`, which has the same app code and a corrected check, passed, and its test app is the one in the demo of Step 6
 **Latest owner request (1 Jan 2027):** "I accept step 5 goals, so they are fine. So you can go ahead." Step 6, Food, is open. The owner answered six questions about it on the same day, see `docs/DECISIONS.md` section 4j
-**Last completed action:** Food is built and passed every check. Its demo was shown to the owner on 1 January 2027: pictures held both ways and in the four skies, the private preview, the test app and a checklist. The owner's acceptance is pending. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
+**Last completed action:** Food is built and passed every check. Its demo was given to the owner on 2 January 2027: pictures held both ways and in the four skies, the private preview, the test app and a checklist. The owner's acceptance is pending. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
 
 ## Where each step stands
 
@@ -55,6 +55,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 | Revision | Check | Result |
 |---|---|---|
+| `1f49fcf`, same app code as `88bb3ec` | GitHub, full run: all 1,716 tests, Windows, APK, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money, with Goals and with Food (all 9 steps) | Pass |
 | `88bb3ec`, the commit after `fa5cfa4` | GitHub: all 1,716 tests, Windows and the APK. Here: `flutter analyze`, 1,715 tests before the last small change ("one column"), and the 208 Food tests after it | Pass |
 | Same | GitHub, the check `food` | 8 of 9 steps pass. The recipe file was not brought in: Android's own list of files stayed open after the file was pressed, and the app never got it. The same step passed for `fa5cfa4` with the same app code. Probable cause: the check wrote its reading of the screen into the shared storage, which Android's list shows as a new file. It writes elsewhere now, and it says in the log when a press was lost |
 | `6887c87`, same app code | GitHub, full run | Everything passes, the recipe file with the first press too, except one step of `food`: the weight was not seen after saving. Only the top of its card was in view, and the check did not scroll to the line below. Tried out here with the card at four heights: the weight is saved every time, and the line is missing exactly then. The check scrolls now |
@@ -175,7 +176,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 6, Food? Asked with the demo on 1 January 2027
+1. Does the owner accept Step 6, Food? Asked with the demo on 2 January 2027
 2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
 
 ## Next permitted action
