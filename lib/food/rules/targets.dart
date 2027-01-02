@@ -39,14 +39,22 @@ class Target {
     return left < 0 ? '${nutrient.show(-left)} over' : '${nutrient.show(left)} left';
   }
 
-  /// "58% of 55 mcg, 23 mcg to go". It says 100% only when it is all there.
+  /// It is 100 only when it is all there, and more as soon as a limit is passed.
+  int percent(double eaten) {
+    final percent = amount! <= 0 ? 100 : (eaten / amount! * 100 + 1e-9).floor();
+    return over(eaten) ? math.max(percent, 101) : percent;
+  }
+
+  String _now(double eaten) => reached(eaten) ? 'reached' : words(eaten);
+
+  /// "58% of 55 mcg, 23 mcg to go", and "Target 55 mcg" where nothing was measured.
   String fulfilled(double? eaten) {
     final all = nutrient.show(amount!);
-    if (eaten == null) return '${kind == TargetKind.atLeast ? 'Target' : 'Limit'} $all, not measured';
-    final percent = amount! <= 0 ? 100 : (eaten / amount! * 100 + 1e-9).floor();
-    final words = reached(eaten) ? 'reached' : this.words(eaten);
-    return '${over(eaten) ? math.max(percent, 101) : percent}% of $all, $words';
+    return eaten == null ? '${kind == TargetKind.atLeast ? 'Target' : 'Limit'} $all' : '${percent(eaten)}% of $all, ${_now(eaten)}';
   }
+
+  /// "58%, 23 mcg to go"
+  String short(double? eaten) => eaten == null ? 'Not measured' : '${percent(eaten)}%, ${_now(eaten)}';
 
   @override
   bool operator ==(Object other) =>

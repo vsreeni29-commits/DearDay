@@ -11,8 +11,9 @@ import '../rules/nutrients.dart';
 import '../rules/targets.dart';
 import '../rules/weight.dart';
 import '../state.dart';
-import 'nutrient_sheet.dart';
+import 'aim_form.dart';
 import 'fields.dart';
+import 'nutrient_sheet.dart';
 import 'targets_form.dart';
 
 /// The four bowls, clockwise from the top left, and the colour of what is in them: rajma, turmeric, coconut and palak.
@@ -31,13 +32,6 @@ double bowlPart(DayOfFood food, Map<Nutrient, Target> targets, Nutrient nutrient
   final most = [for (final n in bowls.keys) food.total(n).amount ?? 0].reduce(math.max);
   return most == 0 ? 0 : eaten / most;
 }
-
-/// "960 kcal left of 2,200 kcal"
-String targetWords(Target? target, double? eaten) => target == null
-    ? 'No target'
-    : eaten == null
-    ? 'Not measured'
-    : '${target.words(eaten)}, ${target.kind == TargetKind.atLeast ? 'target' : 'limit'} ${target.nutrient.show(target.amount!)}';
 
 /// The day on a steel plate: calories in the middle, protein, carbohydrate, fat and fibre in the four bowls around them.
 class Thali extends ConsumerWidget {
@@ -106,13 +100,13 @@ class Thali extends ConsumerWidget {
               ],
               const SizedBox(height: 6),
               _CalorieLine(food: food, target: targets[Nutrient.energy]),
-              if (targets.isEmpty)
+              if (targets.isEmpty && !ref.watch(aimUnasked))
                 Align(
                   child: TextButton.icon(
                     key: const ValueKey('first-targets'),
-                    onPressed: () => openTargets(context, ref),
+                    onPressed: () => openAim(context),
                     icon: const Icon(Icons.flag_rounded),
-                    label: Text('Type in your targets', style: anek(18, weight: 700, color: s.ink)),
+                    label: Text('Work out my targets', style: anek(18, weight: 700, color: s.ink)),
                   ),
                 ),
             ],
@@ -148,7 +142,7 @@ class _CalorieLine extends ConsumerWidget {
                 Text(
                   food.entries.isEmpty && target == null
                       ? 'Nothing eaten yet'
-                      : '${Nutrient.energy.show(total.amount ?? 0)} eaten${target == null ? '' : '. ${targetWords(target, total.amount)}'}',
+                      : '${Nutrient.energy.show(total.amount ?? 0)} eaten${target == null ? '' : '. ${target!.fulfilled(total.amount)}'}',
                   textAlign: TextAlign.center,
                   style: anek(19, weight: 700, color: s.ink, height: 1.25),
                 ),
@@ -223,7 +217,7 @@ class _BowlLabel extends ConsumerWidget {
                 ),
                 if (target case final t?)
                   Text(
-                    total.amount == null ? 'Not measured' : t.words(total.amount),
+                    together(t.short(total.amount)),
                     textAlign: align,
                     style: anek(16, weight: over ? 700 : 450, color: over ? Theme.of(context).colorScheme.error : s.soft),
                   )
@@ -372,7 +366,7 @@ class ThaliTitle extends ConsumerWidget {
         key: const ValueKey('targets'),
         label: 'Targets',
         icon: Icons.flag_rounded,
-        onTap: () => openTargets(context, ref),
+        onTap: () => openTargets(context),
         fill: s.action,
         ink: s.actionInk,
       ),

@@ -13,6 +13,7 @@ import '../../theme/sky.dart';
 import '../rules/day.dart';
 import '../rules/nutrients.dart';
 import '../state.dart';
+import 'aim_card.dart';
 import 'find_food.dart';
 import 'food_card.dart';
 import 'nutrient_list.dart';
@@ -161,6 +162,7 @@ class FoodPhone extends ConsumerWidget {
         const SliverToBoxAdapter(
           child: Padding(padding: EdgeInsets.fromLTRB(16, 14, 16, 0), child: _Buttons(onSky: false)),
         ),
+        const SliverToBoxAdapter(child: AimCard()),
         const SliverToBoxAdapter(child: ThaliTitle()),
         const SliverToBoxAdapter(child: Thali()),
         const SliverToBoxAdapter(child: _Parts(beside: false)),
@@ -183,7 +185,7 @@ class FoodWide extends ConsumerWidget {
       primary: false,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
     );
-    const sums = [ThaliTitle(), Thali()], rest = [NutrientList(), WeightCard()];
+    const sums = [AimCard(), ThaliTitle(), Thali()], rest = [NutrientList(), WeightCard()];
     return LayoutBuilder(
       builder: (context, box) {
         final scale = MediaQuery.textScalerOf(context).scale(1);

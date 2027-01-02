@@ -8,6 +8,7 @@ import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
 import '../rules/day.dart';
+import '../rules/needs.dart';
 import '../rules/nutrients.dart';
 import '../rules/when.dart';
 import '../state.dart';
@@ -15,7 +16,6 @@ import 'chart.dart';
 import 'fields.dart';
 import 'nutrient_list.dart';
 import 'targets_form.dart';
-import 'thali.dart';
 
 /// Where a nutrient of the shown day came from, and how it was on the days before.
 Future<void> openNutrient(BuildContext context, WidgetRef ref, Nutrient nutrient) =>
@@ -33,6 +33,8 @@ class _NutrientPanel extends ConsumerWidget {
     final day = ref.watch(shownDay), food = ref.watch(shownFood) ?? DayOfFood(const []), target = ref.watch(shownTargets)[n];
     final total = food.total(n), sources = food.sources(n);
     final range = (day.add(1 - _days), day), entries = ref.watch(foodDays(range)).value ?? const <Entry>[];
+    final days = lastDays(entries, day, _days, n), usual = usualDay(days, day);
+    final person = ref.watch(personsProvider).value?.on(day), most = safeMost(n, person?.ageOn(day) ?? 30);
     return Panel(
       title: n.label,
       children: [
@@ -45,14 +47,29 @@ class _NutrientPanel extends ConsumerWidget {
           const SizedBox(height: 10),
           Meter(part: t.part(total.amount), over: t.over(total.amount)),
           const SizedBox(height: 4),
-          Text(targetWords(t, total.amount), style: anek(18, weight: 600, color: s.ink)),
-        ],
+          Text(together(t.fulfilled(total.amount)), style: anek(18, weight: 600, color: s.ink)),
+          const SizedBox(height: 4),
+          Text(t.why == null ? 'Your own number.' : '${t.why}.', style: text.bodySmall),
+        ] else if (person?.aim != null)
+          if (Plan.without[n] case final why?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('No target: $why', style: text.bodyLarge),
+            ),
+        if (most != null && [total.amount, usual?.amount].any((a) => a != null && a > most))
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              together('More than ${n.show(most)} every day over a long time can harm (American table). A single day is no danger.'),
+              style: anek(18, weight: 650, color: Theme.of(context).colorScheme.error, height: 1.3),
+            ),
+          ),
         const SizedBox(height: 10),
         QuietButton(
           name: 'set-target',
           label: target == null ? 'Set a target' : 'Change the target',
           icon: Icons.flag_rounded,
-          onTap: () => openTargets(context, ref, only: n),
+          onTap: () => openTargets(context, only: n),
         ),
         if (sources.isNotEmpty) ...[
           const FieldLabel('Where it came from'),
@@ -95,7 +112,19 @@ class _NutrientPanel extends ConsumerWidget {
           Text('The real sum may be higher.', style: text.bodySmall),
         ],
         const FieldLabel('The last two weeks'),
-        _LastDays(nutrient: n, days: lastDays(entries, day, _days, n), target: target?.amount),
+        if (usual != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              together(
+                'On an average day: ${n.show(usual.amount)}'
+                '${target == null ? '' : ', ${target.percent(usual.amount)}% of it'}. '
+                'From the ${usual.days == 1 ? 'one day' : '${usual.days} days'} before with entries.',
+              ),
+              style: text.bodyLarge,
+            ),
+          ),
+        _LastDays(nutrient: n, days: days, target: target?.amount),
       ],
     );
   }

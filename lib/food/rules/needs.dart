@@ -108,6 +108,9 @@ class Person {
     aim: aim ?? this.aim,
     pace: pace ?? this.pace,
   );
+
+  /// From [day] on only what the owner types in counts. The details stay for the next time.
+  Person stopping(Day day) => Person(from: day, sex: sex, born: born, height: height, grams: grams, life: life, aim: null, pace: pace);
   Person declining(int grams, Day day) =>
       Person(from: from, sex: sex, born: born, height: height, grams: this.grams, life: life, aim: aim, pace: pace, declined: (grams, day));
 
@@ -161,6 +164,13 @@ double bmi(int height, int grams) => grams * 1000 / (height * height);
 
 /// The grams between which the BMI is 18.5 to 23, which is healthy for Indians.
 (int, int) healthyWeight(int height) => ((18.5 * height * height / 1e5).ceil() * 100, (23 * height * height / 1e5).floor() * 100);
+
+/// "BMI 24.9. For Indians 18.5 to 23 is healthy, which is 53.5 to 66.4 kg at your height."
+String bmiWords(int height, int grams) {
+  final (low, high) = healthyWeight(height);
+  return 'BMI ${bmi(height, grams).toStringAsFixed(1)}. For Indians 18.5 to 23 is healthy, '
+      'which is ${(low / 1000).toStringAsFixed(1)} to ${weightLabel(high)} at your height.';
+}
 
 const _indian = 'Indian table of 2020 (ICMR-NIN)',
     _american = 'American table (NIH), because the Indian one has no number',
@@ -224,8 +234,9 @@ double _atRest(Sex sex, int age, double kg) =>
 /// Seven days of it are a gram of body weight, which holds 7.7 kcal.
 const _gram = 1.1;
 
-/// The targets of [p], or in words why there are none.
-({Plan? plan, String? problem}) planFor(Person p) {
+/// The targets of [p], or in words why there are none. Where the owner has [own] numbers for calories, protein or fat, the others
+/// are shared out around them.
+({Plan? plan, String? problem}) planFor(Person p, {Map<Nutrient, Target> own = const {}}) {
   final aim = p.aim, age = p.age, mass = bmi(p.height, p.grams), kg = p.grams / 1000;
   if (aim == null) return (plan: null, problem: null);
   if (age < 19) return (plan: null, problem: 'These tables are for people from 19 on. Type in your own targets, best with a doctor.');
@@ -242,9 +253,11 @@ const _gram = 1.1;
   final calories = math.max(uses + wished * _gram, least);
   final energy = (calories / 10).round() * 10, weekly = (calories - uses) / _gram;
 
-  final protein = math.min(aim.protein * math.min(kg, 25 * p.height * p.height / 1e6), energy * .35 / 4).roundToDouble();
+  final all = own[Nutrient.energy]?.amount ?? energy.toDouble();
+  final protein = math.min(aim.protein * math.min(kg, 25 * p.height * p.height / 1e6), all * .35 / 4).roundToDouble();
+  final withProtein = 4 * (own[Nutrient.protein]?.amount ?? protein);
   // Where little is left for carbohydrate, fat makes way for it down to a fifth of the calories.
-  final fat = math.min(energy * aim.fat, math.max(energy * .2, energy - 4 * protein - 4 * 131)) / 9;
+  final fat = math.min(all * aim.fat, math.max(all * .2, all - withProtein - 4 * 131)) / 9;
   final share = '${(aim.fat * 100).round()}% of your calories';
 
   final targets = <Nutrient, Target>{};
@@ -254,19 +267,15 @@ const _gram = 1.1;
   final energyKind = aim.builds ? TargetKind.atLeast : below;
   set(Nutrient.energy, energy.toDouble(), 'From your weight, height, age, days, goal and pace', energyKind);
   set(Nutrient.protein, protein, '${plain(aim.protein)} g for each kilogram of weight, for "${aim.label.toLowerCase()}"');
-  set(Nutrient.fat, fat, fat * 9 < energy * aim.fat - 9 ? 'Less than $share, so that enough is left for carbohydrate' : share, below);
-  set(
-    Nutrient.carbs,
-    (energy - 4 * protein - 9 * targets[Nutrient.fat]!.amount!) / 4,
-    'What protein and fat leave of your calories',
-    energyKind,
-  );
-  set(Nutrient.fibre, math.max(25, energy * .014), energy * .014 > 25 ? 'American table: 14 g for 1,000 kcal' : '$_who: at least 25 g');
-  set(Nutrient.saturated, energy * .1 / 9, '$_who: up to 10% of your calories', below);
-  set(Nutrient.trans, energy * .01 / 9, '$_who: up to 1% of your calories', below);
+  set(Nutrient.fat, fat, fat * 9 < all * aim.fat - 9 ? 'Less than $share, so that enough is left for carbohydrate' : share, below);
+  final carbs = (all - withProtein - 9 * (own[Nutrient.fat]?.amount ?? targets[Nutrient.fat]!.amount!)) / 4;
+  if (carbs >= 1) set(Nutrient.carbs, carbs, 'What protein and fat leave of your calories', energyKind);
+  set(Nutrient.fibre, math.max(25, all * .014), all * .014 > 25 ? 'American table: 14 g for 1,000 kcal' : '$_who: at least 25 g');
+  set(Nutrient.saturated, all * .1 / 9, '$_who: up to 10% of your calories', below);
+  set(Nutrient.trans, all * .01 / 9, '$_who: up to 1% of your calories', below);
   set(
     Nutrient.sugar,
-    energy * .18 / 4,
+    all * .18 / 4,
     'European food labels: 90 g with 2,000 kcal. It counts the sugar of fruit and milk too, because foods do not tell it apart',
     below,
   );
@@ -296,8 +305,8 @@ const _gram = 1.1;
 
 /// The targets of a day: the owner's own ones first, and below them what was worked out.
 Map<Nutrient, Target> targetsOn(Day day, Targets own, Persons persons) {
-  final p = persons.on(day);
-  return {...?(p == null ? null : planFor(p).plan?.targets), ...own.on(day)};
+  final p = persons.on(day), typed = own.on(day);
+  return {...?(p == null ? null : planFor(p, own: typed).plan?.targets), ...typed};
 }
 
 /// New targets that wait for a yes or a no.
@@ -315,31 +324,27 @@ class Proposal {
   final String? problem;
 }
 
-/// Whether going from one to the other is worth a question.
-bool _differ(Plan? a, Plan? b) {
+/// Whether going from one to the other is worth a question. What the owner typed in stays as it is either way.
+bool _differ(Plan? a, Plan? b, Map<Nutrient, Target> own) {
   if (a == null || b == null) return a != b;
-  if ((a.energy - b.energy).abs() >= 50) return true;
-  return b.targets.keys.any((n) {
-    final d = (a.targets[n]!.amount! - b.targets[n]!.amount!).abs();
-    return n == Nutrient.protein ? d >= 5 : _everyone.containsKey(n) && d > 0;
-  });
+  double by(Nutrient n) => own.containsKey(n) ? 0 : ((a.targets[n]?.amount ?? 0) - (b.targets[n]?.amount ?? 0)).abs();
+  return by(Nutrient.energy) >= 50 || by(Nutrient.protein) >= 5 || _everyone.keys.any((n) => by(n) > 0);
 }
 
 /// What a new weight, or a year that went by, changes. Null where there is nothing to ask.
-Proposal? proposal(Persons persons, List<Weighed> weights, Day today) {
-  final p = persons.on(today), now = p == null ? null : planFor(p).plan;
+Proposal? proposal(Persons persons, List<Weighed> weights, Day today, {Map<Nutrient, Target> own = const {}}) {
+  Plan? of(Person p) => planFor(p, own: own).plan;
+  final p = persons.on(today), now = p == null ? null : of(p);
   if (p == null || now == null) return null;
   final weighed = latestOn(weights, today), grams = weighed == null || weighed.day < p.from ? p.grams : weighed.grams;
-  final person = p.copyWith(from: today, grams: grams), next = planFor(person);
-  if (!_differ(now, next.plan)) return null;
-  if (p.declined case (final was, final day)) {
-    if (!_differ(planFor(p.copyWith(from: day, grams: was)).plan, next.plan)) return null;
-  }
+  final person = p.copyWith(from: today, grams: grams), next = of(person);
+  if (!_differ(now, next, own)) return null;
+  if (p.declined case (final was, final day) when !_differ(of(p.copyWith(from: day, grams: was)), next, own)) return null;
   return Proposal(
     person: person,
     now: now,
-    next: next.plan,
-    problem: next.problem,
+    next: next,
+    problem: planFor(person).problem,
     reason: grams == p.grams
         ? 'You turn ${person.age} this year, and the tables change with that.'
         : 'You weigh ${weightLabel(grams)} now. Your targets were worked out with ${weightLabel(p.grams)}.',
@@ -363,6 +368,10 @@ Proposal? proposal(Persons persons, List<Weighed> weights, Day today) {
   behind.sort((a, b) => a.$2.compareTo(b.$2));
   return (reached: reached, of: reached + behind.length, behind: [for (final b in behind) b.$1], over: over);
 }
+
+/// What so many grams in a week mean: "0.35 kg less a week"
+String weekWords(int weekly) =>
+    weekly == 0 ? 'Your weight stays' : '${plain(weekly.abs() / 1000)} kg ${weekly < 0 ? 'less' : 'more'} a week';
 
 /// "1.8", "2"
 String plain(double number) => number == number.roundToDouble() ? '${number.round()}' : '$number';
@@ -404,6 +413,6 @@ int? parseWaist(String text) {
 String waistLabel(int mm) => '${(mm / 10).toStringAsFixed(1)} cm';
 
 /// What a waist is healthy below, for this height and for Indians.
-String waistWords(int waist, int height, Sex sex) =>
+String waistWords(int height, Sex sex) =>
     'Half your height is ${(height / 20).round()} cm. Up to that, and below '
     '${sex == Sex.man ? '90 cm for men' : '80 cm for women'}, is the healthy side.';

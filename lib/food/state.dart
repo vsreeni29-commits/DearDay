@@ -6,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/state.dart';
 import '../core/day_time.dart';
+import '../core/settings.dart';
 import 'rules/amount.dart';
 import 'rules/catalogue.dart';
 import 'rules/day.dart';
 import 'rules/food.dart';
 import 'rules/habits.dart';
+import 'rules/needs.dart';
 import 'rules/nutrients.dart';
 import 'rules/search.dart';
 import 'rules/targets.dart';
@@ -33,9 +35,27 @@ final shownFood = Provider.autoDispose<DayOfFood?>((ref) {
   return entries == null ? null : DayOfFood(entries);
 });
 final targetsProvider = StreamProvider((ref) => ref.watch(foodStore).watchTargets());
-final shownTargets = Provider.autoDispose<Map<Nutrient, Target>>(
-  (ref) => ref.watch(targetsProvider).value?.on(ref.watch(shownDay)) ?? const {},
-);
+
+/// What the targets are worked out from, and the owner's own numbers above them.
+final personsProvider = StreamProvider<Persons>((ref) => ref.watch(foodStore).watchPersons());
+final shownTargets = Provider.autoDispose<Map<Nutrient, Target>>((ref) {
+  final own = ref.watch(targetsProvider).value, persons = ref.watch(personsProvider).value;
+  return own == null || persons == null ? const {} : targetsOn(ref.watch(shownDay), own, persons);
+});
+
+/// Whether the owner was not asked for a goal yet.
+final aimUnasked = Provider.autoDispose<bool>((ref) {
+  final persons = ref.watch(personsProvider).value, settings = ref.watch(settingsProvider).value;
+  return persons != null && persons.all.isEmpty && settings != null && settings[SettingsStore.aimLater] == null;
+});
+
+/// New targets that wait for the owner's yes, because of a new weight or a new year.
+final proposalProvider = Provider.autoDispose<Proposal?>((ref) {
+  final own = ref.watch(targetsProvider).value, persons = ref.watch(personsProvider).value, weights = ref.watch(weightsProvider).value;
+  final today = ref.watch(todayProvider);
+  return own == null || persons == null || weights == null ? null : proposal(persons, weights, today, own: own.on(today));
+});
+final waistsProvider = StreamProvider<List<Waisted>>((ref) => ref.watch(foodStore).watchWaists());
 final weightsProvider = StreamProvider<List<Weighed>>((ref) => ref.watch(foodStore).watchWeights());
 final shelfProvider = StreamProvider<Shelf>((ref) => ref.watch(foodStore).watchShelf());
 final anyFood = StreamProvider<bool>((ref) => ref.watch(foodStore).watchAny());

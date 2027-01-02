@@ -6,6 +6,7 @@ import 'package:dear_day/core/db/database.dart';
 import 'package:dear_day/food/rules/amount.dart';
 import 'package:dear_day/food/rules/day.dart';
 import 'package:dear_day/food/rules/food.dart';
+import 'package:dear_day/food/rules/needs.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/rules/targets.dart';
 import 'package:dear_day/food/store.dart';
@@ -72,12 +73,17 @@ Entry bite(
   food: food,
 );
 
+/// A number and its unit are held together by a space that does not break.
+RegExp _loose(String words) => RegExp(RegExp.escape(words).replaceAll(' ', '[ \u00A0]'));
+
+/// Something that says [words], on any page.
+Finder said(String words) => find.textContaining(_loose(words));
+
 /// The words in the thing with [key].
 Finder inside(String key, Object words) => find.descendant(
   of: find.byKey(ValueKey(key), skipOffstage: false),
   matching: switch (words) {
-    // A number and its unit are held together by a space that does not break.
-    final String s => find.textContaining(RegExp(RegExp.escape(s).replaceAll(' ', '[ \u00A0]')), skipOffstage: false),
+    final String s => find.textContaining(_loose(s), skipOffstage: false),
     _ => words as Finder,
   },
   skipOffstage: false,
@@ -88,6 +94,10 @@ Future<void> withTargets(AppDatabase db, [Map<Nutrient, double> all = const {Nut
     await FoodStore(db).setTarget(Target(n, tuesdayDay.add(-30), n == Nutrient.energy ? TargetKind.atMost : TargetKind.atLeast, v));
   }
 }
+
+/// Nobody real.
+Person someone({int ago = 0, int grams = 72000, Aim? aim = Aim.loseFat, int height = 1700, int born = 1992}) =>
+    Person(from: tuesdayDay.add(-ago), sex: Sex.man, born: born, height: height, grams: grams, life: Lifestyle.some, aim: aim);
 
 /// Opens every page and form of Food.
 void foodLayoutTests(Map<String, Size> sizes) {
@@ -158,6 +168,58 @@ void foodLayoutTests(Map<String, Size> sizes) {
         await back(app);
         await app.tap('weigh');
         await app.type('weight', '7');
+        await app.tapText('Save');
+        await check(tester);
+        handle.dispose();
+      }, variant: platformOf(name));
+
+      testWidgets('$name, text x$scale: the goal, its targets, a new weight and the waist', (tester) async {
+        final handle = tester.ensureSemantics();
+        var app = await start(tester, samples: false);
+        await app.tapText('Work out my targets');
+        await app.tapText('Save');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await app.settle();
+        await through(app, find.byType(Panel).last, pages: 4);
+        await app.tap('sex-woman');
+        await app.type('aim-born', '1992');
+        await app.type('aim-weight', '82');
+        await app.type('aim-height', '170');
+        await app.tap('height-feet');
+        await app.tap('life-heavy');
+        await app.tap('goal-muscleAndVisceral');
+        await app.tap('pace-faster');
+        FocusManager.instance.primaryFocus?.unfocus();
+        await app.settle();
+        await through(app, find.byType(Panel).last, pages: 8);
+        await app.tapText('Save');
+        await app.tap('targets');
+        await app.tap('targets-vitamins');
+        await app.tap('targets-minerals');
+        await through(app, find.byType(Panel).last, pages: 12);
+        await tester.pumpWidget(const SizedBox());
+
+        app = await start(
+          tester,
+          samples: false,
+          prepare: (db) async {
+            final store = FoodStore(db);
+            await store.savePerson(someone(ago: 300, grams: 80000));
+            await store.weigh(tuesdayDay, 76000);
+            await store.measureWaist(tuesdayDay.add(-20), 921);
+            await store.measureWaist(tuesdayDay, 904);
+            await store.add([
+              bite('Everything', per100: Values({for (final n in Nutrient.values) n: n == Nutrient.sodium ? 2500 : 1.5})),
+            ]);
+          },
+        );
+        await app.tap('measure-waist');
+        await through(app, find.byType(Home), pages: 12);
+        await app.tap('nutrient-selenium');
+        await through(app, find.byType(Panel).last, pages: 4);
+        await back(app);
+        await app.tap('weigh');
+        await app.type('waist', '9');
         await app.tapText('Save');
         await check(tester);
         handle.dispose();

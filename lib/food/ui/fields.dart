@@ -36,7 +36,7 @@ class Wrong extends StatelessWidget {
 }
 
 /// Keeps a number and its unit on one line: "237 g", "1:15 pm".
-String together(String text) => text.replaceAllMapped(RegExp(r'(\d) (g|ml|mg|mcg|kcal|kg|am|pm)\b'), (m) => '${m[1]}\u00A0${m[2]}');
+String together(String text) => text.replaceAllMapped(RegExp(r'(\d) (g|ml|mg|mcg|kcal|kg|cm|am|pm)\b'), (m) => '${m[1]}\u00A0${m[2]}');
 
 /// The edge of a field with its name inside it, above what is written.
 class _Edge extends OutlineInputBorder {
@@ -100,10 +100,14 @@ class NumberField extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.unit = '',
+    this.hint,
     this.help,
     this.last = false,
   });
   final String name, label, unit;
+
+  /// Stands in the field while it is empty.
+  final String? hint;
   final String? help;
   final double? value;
   final bool last;
@@ -143,6 +147,7 @@ class _NumberFieldState extends State<NumberField> {
           decoration: named(
             context,
             widget.label,
+            hint: widget.hint,
             unit: widget.unit,
             unitStyle: style.copyWith(color: s.soft),
           ),

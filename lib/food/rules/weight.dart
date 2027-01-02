@@ -38,20 +38,25 @@ String weightLabel(int grams) => '${(grams / 1000).toStringAsFixed(1)} kg';
 /// The last one up to [day]. [all] is in the order of its days.
 Weighed? latestOn(List<Weighed> all, Day day) => all.where((w) => w.day <= day).lastOrNull;
 
-/// How the weight of [day] differs from the one before it. Only the number, without an opinion.
-String? changeWords(List<Weighed> all, Day day) {
-  final now = latestOn(all, day);
-  final before = now == null ? null : latestOn(all, now.day.add(-1));
+/// A weight or a waist, for the curve.
+typedef Measured = ({Day day, int amount});
+
+/// The last one up to [day]. [all] is in the order of its days.
+Measured? lastOn(List<Measured> all, Day day) => all.where((w) => w.day <= day).lastOrNull;
+
+/// How the one of [day] differs from the one before it, written with [show]. Only the number, without an opinion.
+String? changeWords(List<Measured> all, Day day, String Function(int amount) show) {
+  final now = lastOn(all, day), before = now == null ? null : lastOn(all, now.day.add(-1));
   if (before == null) return null;
-  final change = now!.grams - before.grams;
+  final change = now!.amount - before.amount;
   return change == 0
       ? 'The same as on ${before.day.shortLabel}'
-      : '${weightLabel(change.abs())} ${change < 0 ? 'less' : 'more'} than on ${before.day.shortLabel}';
+      : '${show(change.abs())} ${change < 0 ? 'less' : 'more'} than on ${before.day.shortLabel}';
 }
 
-/// The lowest and the highest line of the curve, on whole kilograms with room around the numbers.
-(int, int) weightScale(Iterable<int> grams) {
-  final low = grams.reduce((a, b) => a < b ? a : b), high = grams.reduce((a, b) => a > b ? a : b);
-  final from = low ~/ 1000 * 1000, to = (high + 999) ~/ 1000 * 1000;
-  return (from == low && to - from < 2000 ? from - 1000 : from, to == high && to - from < 2000 || to == from ? to + 1000 : to);
+/// The lowest and the highest line of a curve, on whole kilograms or centimetres of [one] each, with room around the numbers.
+(int, int) curveScale(Iterable<int> all, int one) {
+  final low = all.reduce((a, b) => a < b ? a : b), high = all.reduce((a, b) => a > b ? a : b);
+  final from = low ~/ one * one, to = (high + one - 1) ~/ one * one;
+  return (from == low && to - from < 2 * one ? from - one : from, to == high && to - from < 2 * one || to == from ? to + one : to);
 }

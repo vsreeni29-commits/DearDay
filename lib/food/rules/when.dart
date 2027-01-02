@@ -14,6 +14,15 @@ int minuteFor(DayPart part, DayParts parts, List<Entry> there, {int? now}) {
   return start + min(60, (end - start) ~/ 2);
 }
 
+/// The average of the days on which it was measured, and how many those are. The day that is not over yet, [open], does not count.
+({double amount, int days})? usualDay(List<({Day day, Total? total})> all, Day open) {
+  final known = [
+    for (final d in all)
+      if (d.day != open) ?d.total?.amount,
+  ];
+  return known.isEmpty ? null : (amount: known.reduce((a, b) => a + b) / known.length, days: known.length);
+}
+
 /// The sums of a nutrient on the [count] days up to [until]. A day without entries has none.
 List<({Day day, Total? total})> lastDays(Iterable<Entry> entries, Day until, int count, Nutrient nutrient) {
   final on = <int, List<Entry>>{};

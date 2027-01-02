@@ -80,7 +80,7 @@ void main() {
       await app.type('target-energy', '2000');
       await turn(app);
       await app.tapText('Save');
-      expect(find.textContaining('limit 2,000 kcal'), findsWidgets);
+      expect(said('of 2,000 kcal'), findsWidgets);
 
       await app.tap('add-food');
       await app.type('find-food', 'biscuits made');

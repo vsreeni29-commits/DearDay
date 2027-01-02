@@ -3,6 +3,7 @@ import '../core/db/database.dart' show newId;
 import '../food/rules/amount.dart';
 import '../food/rules/day.dart';
 import '../food/rules/food.dart';
+import '../food/rules/needs.dart';
 import '../food/rules/nutrients.dart';
 import '../food/rules/targets.dart';
 import '../food/store.dart';
@@ -53,16 +54,24 @@ Future<void> foodSamples(FoodStore store, Day today, int minute) async {
     ]);
   }
   await store.add(meals);
-  for (final (n, kind, amount) in const [
-    (Nutrient.energy, TargetKind.atMost, 2000.0),
-    (Nutrient.protein, TargetKind.atLeast, 70.0),
-    (Nutrient.fibre, TargetKind.atLeast, 30.0),
-    (Nutrient.choline, TargetKind.atLeast, 400.0),
-  ]) {
-    await store.setTarget(Target(n, begin, kind, amount));
-  }
+  // Somebody made up, with one number of their own.
+  await store.savePerson(
+    Person(
+      from: begin,
+      sex: Sex.man,
+      born: today.year - 34,
+      height: 1720,
+      grams: grams.first,
+      life: Lifestyle.some,
+      aim: Aim.muscleAndBelly,
+    ),
+  );
+  await store.setTarget(Target(Nutrient.fibre, begin, TargetKind.atLeast, 35));
   for (final (i, g) in grams.indexed) {
     await store.weigh(today.add(-(grams.length - 1 - i) * 6), g);
+  }
+  for (final (i, mm) in const [889, 884, 886, 878, 873, 869].indexed) {
+    await store.measureWaist(today.add(-(5 - i) * 11), mm);
   }
 }
 

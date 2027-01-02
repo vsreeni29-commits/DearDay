@@ -7,6 +7,7 @@ class SettingsStore {
   final AppDatabase db;
 
   static const lastBackup = 'last_backup', firstOpened = 'first_opened', backupLater = 'backup_later';
+  static const aimLater = 'food_aim_later';
   static const stylusUsed = 'stylus_used', inkColour = 'ink_colour', inkWidth = 'ink_width';
 
   Stream<Map<String, String>> watch() => db.select(db.settings).watch().map((rows) => {for (final r in rows) r.key: r.value});

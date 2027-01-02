@@ -1,8 +1,10 @@
 import 'package:dear_day/core/day_time.dart';
+import 'package:dear_day/food/rules/day.dart';
 import 'package:dear_day/food/rules/needs.dart';
 import 'package:dear_day/food/rules/nutrients.dart';
 import 'package:dear_day/food/rules/targets.dart';
 import 'package:dear_day/food/rules/weight.dart';
+import 'package:dear_day/food/rules/when.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _day = Day.ymd(2027, 3, 1);
@@ -95,6 +97,25 @@ void main() {
           expect(amount(other, n), amount(base, n), reason: n.label);
         }
       }
+    });
+
+    test('a number of one\'s own keeps the others in proportion', () {
+      Target own(Nutrient n, double amount) => Target(n, _day, TargetKind.atMost, amount);
+      final p = someone(aim: Aim.loseFat), base = plan(p);
+      final energy = planFor(p, own: {Nutrient.energy: own(Nutrient.energy, 2000)}).plan!;
+      expect(energy.energy, base.energy, reason: 'what was worked out stays known');
+      expect(amount(energy, Nutrient.protein), amount(base, Nutrient.protein));
+      expect(amount(energy, Nutrient.fat), closeTo(2000 * .25 / 9, .5));
+      expect(
+        4 * amount(energy, Nutrient.protein) + 9 * amount(energy, Nutrient.fat) + 4 * amount(energy, Nutrient.carbs),
+        closeTo(2000, 9),
+      );
+      expect(amount(energy, Nutrient.saturated), closeTo(2000 * .1 / 9, .5));
+      final protein = planFor(p, own: {Nutrient.protein: own(Nutrient.protein, 150)}).plan!;
+      expect(amount(protein, Nutrient.protein), amount(base, Nutrient.protein));
+      expect(amount(protein, Nutrient.carbs), closeTo((base.energy - 600 - 9 * amount(protein, Nutrient.fat)) / 4, 1));
+      final odd = planFor(p, own: {Nutrient.protein: own(Nutrient.protein, 400), Nutrient.energy: own(Nutrient.energy, 1000)}).plan!;
+      expect(odd.targets.containsKey(Nutrient.carbs), isFalse, reason: 'nothing is left for it');
     });
 
     test('calories are a limit, except when building up', () {
@@ -295,6 +316,15 @@ void main() {
       expect(proposal(Persons(const []), [Weighed('w', _day, 90000)], _day.add(1)), isNull);
     });
 
+    test('does not ask about what the owner set', () {
+      final p = someone(grams: 80000, aim: Aim.lose), w = [Weighed('w', _day.add(20), 77000)];
+      final own = {
+        for (final n in [Nutrient.energy, Nutrient.protein]) n: Target(n, _day, TargetKind.atMost, 100),
+      };
+      expect(proposal(Persons([p]), w, _day.add(20), own: own), isNull);
+      expect(proposal(Persons([p]), w, _day.add(20), own: {...own}..remove(Nutrient.energy)), isNotNull);
+    });
+
     test('a weight that was there before the details were typed in does not ask', () {
       final p = someone(grams: 80000, aim: Aim.lose);
       expect(proposal(Persons([p]), [Weighed('w', _day.add(-3), 70000)], _day.add(5)), isNull);
@@ -362,11 +392,13 @@ void main() {
         expect(parseWaist(text), isNull, reason: text);
       }
       expect(waistLabel(845), '84.5 cm');
+      expect(curveScale([840, 861], 10), (840, 870));
+      expect(curveScale([840], 10), (830, 850));
     });
 
     test('a waist is compared with the height, and with what is healthy for Indians', () {
-      expect(waistWords(840, 1700, Sex.man), 'Half your height is 85 cm. Up to that, and below 90 cm for men, is the healthy side.');
-      expect(waistWords(840, 1700, Sex.woman), 'Half your height is 85 cm. Up to that, and below 80 cm for women, is the healthy side.');
+      expect(waistWords(1700, Sex.man), 'Half your height is 85 cm. Up to that, and below 90 cm for men, is the healthy side.');
+      expect(waistWords(1700, Sex.woman), 'Half your height is 85 cm. Up to that, and below 80 cm for women, is the healthy side.');
     });
   });
 
@@ -378,10 +410,42 @@ void main() {
       expect(t.fulfilled(54.9), '99% of 55 mcg, 0.1 mcg to go');
       expect(t.fulfilled(55), '100% of 55 mcg, reached');
       expect(t.fulfilled(110), '200% of 55 mcg, reached');
-      expect(t.fulfilled(null), 'Target 55 mcg, not measured');
+      expect(t.fulfilled(null), 'Target 55 mcg', reason: 'that nothing was measured stands where the amount would be');
+      expect(salt.fulfilled(null), 'Limit 2,000 mg');
       expect(salt.fulfilled(1200), '60% of 2,000 mg, 800 mg left');
       expect(salt.fulfilled(2004), '101% of 2,000 mg, 4 mg over');
       expect(salt.fulfilled(0), '0% of 2,000 mg, 2,000 mg left');
+    });
+
+    test('the BMI, in words', () {
+      expect(bmiWords(1700, 72000), 'BMI 24.9. For Indians 18.5 to 23 is healthy, which is 53.5 to 66.4 kg at your height.');
+    });
+
+    test('what a pace does to the weight, in words', () {
+      expect(weekWords(-350), '0.35 kg less a week');
+      expect(weekWords(200), '0.2 kg more a week');
+      expect(weekWords(0), 'Your weight stays');
+    });
+
+    test('in few words, for the bowls', () {
+      expect(t.short(32), '58%, 23 mcg to go');
+      expect(t.short(60), '109%, reached');
+      expect(salt.short(2100), '105%, 100 mg over');
+      expect(t.short(null), 'Not measured');
+    });
+
+    test('a usual day is the average of the days that are over', () {
+      Total of(double? amount) => Total(amount, const []);
+      final days = [
+        (day: _day, total: of(30)),
+        (day: _day.add(1), total: null),
+        (day: _day.add(2), total: of(50)),
+        (day: _day.add(3), total: of(null)),
+        (day: _day.add(4), total: of(5)),
+      ];
+      expect(usualDay(days, _day.add(4)), (amount: 40, days: 2));
+      expect(usualDay([days.last], _day.add(4)), isNull);
+      expect(usualDay(days, _day.add(9))!.days, 3);
     });
 
     test('the whole day in one line', () {

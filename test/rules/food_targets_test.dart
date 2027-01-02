@@ -66,18 +66,19 @@ void main() {
     });
 
     test('the change is told from day to day without an opinion', () {
-      final all = [const Weighed('a', monday, 73000), Weighed('b', monday.add(7), 72400), Weighed('c', monday.add(8), 72400)];
-      expect(changeWords(all, monday.add(7)), '0.6 kg less than on ${monday.shortLabel}');
-      expect(changeWords(all, monday.add(8)), 'The same as on ${monday.add(7).shortLabel}');
-      expect(changeWords(all, monday), isNull);
-      expect(latestOn(all, monday.add(30))!.grams, 72400);
-      expect(latestOn(all, monday.add(-1)), isNull);
+      final weights = [const Weighed('a', monday, 73000), Weighed('b', monday.add(7), 72400), Weighed('c', monday.add(8), 72400)];
+      final all = [for (final w in weights) (day: w.day, amount: w.grams)];
+      expect(changeWords(all, monday.add(7), weightLabel), '0.6 kg less than on ${monday.shortLabel}');
+      expect(changeWords(all, monday.add(8), weightLabel), 'The same as on ${monday.add(7).shortLabel}');
+      expect(changeWords(all, monday, weightLabel), isNull);
+      expect(latestOn(weights, monday.add(30))!.grams, 72400);
+      expect(latestOn(weights, monday.add(-1)), isNull);
     });
 
     test('the curve has room above and below, on whole kilograms', () {
-      expect(weightScale([72400, 73000]), (72000, 74000));
-      expect(weightScale([72000]), (71000, 73000));
-      expect(weightScale([60200, 79900]), (60000, 80000));
+      expect(curveScale([72400, 73000], 1000), (72000, 74000));
+      expect(curveScale([72000], 1000), (71000, 73000));
+      expect(curveScale([60200, 79900], 1000), (60000, 80000));
     });
   });
 }

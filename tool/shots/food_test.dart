@@ -36,6 +36,35 @@ void main() {
     });
     open('food-nutrient$end', size: size, (a) => a.tap('nutrient-choline'));
     open('food-targets$end', size: size, (a) => a.tap('targets'));
+    open('food-minerals$end', size: size, (a) async {
+      await a.tap('targets');
+      await a.tap('targets-minerals');
+      await reachOnly(a, 'targets-selenium');
+    });
+    open('food-aim$end', size: size, (a) async {
+      await a.tap('targets');
+      await a.tap('aim');
+    });
+    open('food-pace$end', size: size, (a) async {
+      await a.tap('targets');
+      await a.tap('aim');
+      await reachOnly(a, 'pace-steady');
+    });
+    open('food-result$end', size: size, (a) async {
+      await a.tap('targets');
+      await a.tap('aim');
+      await reachOnly(a, 'aim-result');
+    });
+    open('food-selenium$end', size: size, (a) => a.tap('nutrient-selenium'));
+    open('food-stands$end', size: size, (a) => reachOnly(a, 'day-stands'));
+    open('food-waist$end', size: size, (a) => a.tap('measure-waist'));
+    open('food-new-weight$end', size: size, (a) async {
+      await a.tap('weigh');
+      await a.type('weight', '66.8');
+      await a.tapText('Save');
+      await reachOnly(a, 'new-targets');
+    });
+    shot('food-first$end', size, tuesday(14, 40), steps: showFood, samples: false);
     open('food-list$end', size: size, (a) => reachOnly(a, 'nutrient-calcium'));
     open('food-weight$end', size: size, (a) => reachOnly(a, 'weigh'));
     open('food-calories$end', size: size, (a) async {

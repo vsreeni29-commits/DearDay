@@ -10,6 +10,7 @@ import '../../core/day_time.dart';
 import '../../theme/sky.dart';
 import '../rules/calories.dart';
 import '../rules/day.dart';
+import '../rules/needs.dart';
 import '../rules/nutrients.dart';
 import '../rules/weight.dart';
 import '../state.dart';
@@ -28,7 +29,21 @@ enum _Span {
   final int days, each;
 }
 
-/// The owner's weight as a curve, above the calories of the same days. It shows numbers and has no opinion about them.
+/// What the curve shows. Both are kept as whole numbers, in grams and in millimetres.
+enum _Kind {
+  weight('Weight', 'Your weight', 'weights', 'kg', 1000),
+  waist('Waist', 'Your waist', 'waists', 'cm', 10);
+
+  const _Kind(this.label, this.title, this.many, this.unit, this.one);
+  final String label, title, many, unit;
+
+  /// How much one kilogram or one centimetre is.
+  final int one;
+
+  String show(int amount) => this == weight ? weightLabel(amount) : waistLabel(amount);
+}
+
+/// The owner's weight or waist as a curve, above the calories of the same days.
 class WeightCard extends ConsumerStatefulWidget {
   const WeightCard({super.key});
   @override
@@ -37,6 +52,7 @@ class WeightCard extends ConsumerStatefulWidget {
 
 class _WeightCardState extends ConsumerState<WeightCard> {
   _Span span = _Span.quarter;
+  _Kind kind = _Kind.weight;
 
   /// The day that was pressed in one of the two pictures. Both tell about it.
   Day? _pressed;
@@ -46,9 +62,19 @@ class _WeightCardState extends ConsumerState<WeightCard> {
 
   @override
   Widget build(BuildContext context) {
-    final s = SkyScope.of(context), day = ref.watch(shownDay), all = ref.watch(weightsProvider).value;
-    if (all == null) return const SizedBox.shrink();
-    final now = latestOn(all, day), change = changeWords(all, day), from = day.add(1 - span.days);
+    final s = SkyScope.of(context), day = ref.watch(shownDay);
+    final weights = ref.watch(weightsProvider).value, waists = ref.watch(waistsProvider).value;
+    if (weights == null || waists == null) return const SizedBox.shrink();
+    final all = kind == _Kind.weight
+        ? [for (final w in weights) (day: w.day, amount: w.grams)]
+        : [for (final w in waists) (day: w.day, amount: w.mm)];
+    final now = lastOn(all, day), from = day.add(1 - span.days), person = ref.watch(personsProvider).value?.on(day);
+    final change = changeWords(all, day, kind.show);
+    final healthy = switch ((kind, now)) {
+      (_Kind.weight, final w?) when person != null => bmiWords(person.height, w.amount),
+      (_Kind.waist, _?) when person != null => waistWords(person.height, person.sex),
+      _ => null,
+    };
     final shown = [
       for (final w in all)
         if (w.day >= from && w.day <= day) w,
@@ -86,45 +112,66 @@ class _WeightCardState extends ConsumerState<WeightCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TitleAndButton(
-          title: 'Your weight',
-          below: now == null ? 'Enter it whenever you like' : '${weightLabel(now.grams)} on ${now.day.shortLabel}',
+          title: kind.title,
+          below: now == null ? 'Enter it whenever you like' : '${kind.show(now.amount)} on ${now.day.shortLabel}',
           button: PillButton(
             key: const ValueKey('weigh'),
-            label: 'Add weight',
-            icon: Icons.monitor_weight_rounded,
-            onTap: () => openSheet(context, _WeightSheet(day: day)),
+            label: 'Add ${kind.label.toLowerCase()}',
+            icon: kind == _Kind.weight ? Icons.monitor_weight_rounded : Icons.straighten_rounded,
+            onTap: () => openSheet(context, _MeasureSheet(kind: kind, day: day)),
             fill: s.action,
             ink: s.actionInk,
           ),
         ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final k in _Kind.values)
+                PillChoice(key: ValueKey('measure-${k.name}'), label: k.label, selected: k == kind, onTap: () => setState(() => kind = k)),
+            ],
+          ),
+        ),
+        if (now == null && kind == _Kind.waist)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
+            child: Text(
+              'Measure it halfway between the lowest rib and the top of the hip bone, after breathing out. It tells more about belly fat '
+              'than the weight does.',
+              style: anek(18, color: s.ink, height: 1.3),
+            ),
+          ),
         if (now != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 0, 22, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (change != null) Text(change, style: anek(18, weight: 600, color: s.ink)),
+                if (change != null) Text(together(change), style: anek(18, weight: 600, color: s.ink)),
+                if (healthy != null) Text(together(healthy), style: anek(18, color: s.ink, height: 1.3)),
                 const SizedBox(height: 12),
                 Pills(options: {for (final v in _Span.values) v: v.label}, value: span, onChanged: (v) => setState(() => span = v)),
                 const SizedBox(height: 12),
                 if (shown.length < 2)
                   Text(
-                    shown.isEmpty ? 'Nothing was entered in this time.' : 'The curve begins with the second weight.',
+                    shown.isEmpty ? 'Nothing was entered in this time.' : 'The curve begins with the second ${kind.label.toLowerCase()}.',
                     style: anek(17, color: s.soft),
                   )
                 else ...[
                   Text(
-                    pressed == null ? 'Press a point to see it.' : '${pressed.day.shortLabel}: ${weightLabel(pressed.grams)}',
+                    pressed == null ? 'Press a point to see it.' : '${pressed.day.shortLabel}: ${kind.show(pressed.amount)}',
                     key: const ValueKey('weight-words'),
                     style: anek(18, weight: pressed == null ? 400 : 700, color: s.ink),
                   ),
                   const SizedBox(height: 6),
                   picture(
                     'weight-curve',
-                    'Curve of ${shown.length} weights, from ${weightLabel(shown.first.grams)} on ${shown.first.day.label} '
-                        'to ${weightLabel(shown.last.grams)} on ${shown.last.day.label}',
+                    'Curve of ${shown.length} ${kind.many}, from ${kind.show(shown.first.amount)} on ${shown.first.day.label} '
+                        'to ${kind.show(shown.last.amount)} on ${shown.last.day.label}',
                     200,
-                    (axis) => _CurvePainter(axis, shown, pressed, line: s.ink, soft: s.soft, ground: s.ground, gold: s.gold),
+                    (axis) => _CurvePainter(axis, shown, pressed, kind.one, line: s.ink, soft: s.soft, ground: s.ground, gold: s.gold),
                   ),
                 ],
                 if (calories.any((c) => c.amount != null)) ...[
@@ -164,21 +211,31 @@ class _WeightCardState extends ConsumerState<WeightCard> {
 const _below = 26.0, _top = 10.0;
 
 class _CurvePainter extends CustomPainter {
-  _CurvePainter(this.axis, this.shown, this.pressed, {required this.line, required this.soft, required this.ground, required this.gold});
+  _CurvePainter(
+    this.axis,
+    this.shown,
+    this.pressed,
+    this.one, {
+    required this.line,
+    required this.soft,
+    required this.ground,
+    required this.gold,
+  });
   final DayAxis axis;
-  final List<Weighed> shown;
-  final Weighed? pressed;
+  final List<Measured> shown;
+  final Measured? pressed;
+  final int one;
   final Color line, soft, ground, gold;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final (low, high) = weightScale(shown.map((w) => w.grams));
-    double y(int grams) => _top + (high - grams) / (high - low) * (size.height - _below - _top);
-    Offset of(Weighed w) => Offset(axis.x(w.day), y(w.grams));
-    // At most five lines, on whole kilograms.
-    final step = math.max(1, ((high - low) / 4000).ceil()) * 1000;
-    for (var g = low; g <= high; g += step) {
-      paintLine(canvas, size, y(g), '${g ~/ 1000}', soft);
+    final (low, high) = curveScale(shown.map((w) => w.amount), one);
+    double y(int amount) => _top + (high - amount) / (high - low) * (size.height - _below - _top);
+    Offset of(Measured w) => Offset(axis.x(w.day), y(w.amount));
+    // At most five lines, on whole kilograms or centimetres.
+    final step = math.max(1, ((high - low) / (4 * one)).ceil()) * one;
+    for (var at = low; at <= high; at += step) {
+      paintLine(canvas, size, y(at), '${at ~/ one}', soft);
     }
     _paintEnds(canvas, size, axis, soft);
 
@@ -255,23 +312,29 @@ class _CaloriesPainter extends CustomPainter {
   bool shouldRepaint(_CaloriesPainter old) => true;
 }
 
-class _WeightSheet extends ConsumerStatefulWidget {
-  const _WeightSheet({required this.day});
+class _MeasureSheet extends ConsumerStatefulWidget {
+  const _MeasureSheet({required this.kind, required this.day});
+  final _Kind kind;
   final Day day;
   @override
-  ConsumerState<_WeightSheet> createState() => _WeightSheetState();
+  ConsumerState<_MeasureSheet> createState() => _MeasureSheetState();
 }
 
-class _WeightSheetState extends ConsumerState<_WeightSheet> {
+class _MeasureSheetState extends ConsumerState<_MeasureSheet> {
+  late final _Kind kind = widget.kind;
+  late final bool weight = kind == _Kind.weight;
   late final Day today = ref.read(todayProvider);
   late Day day = widget.day > today ? today : widget.day;
   late final _text = TextEditingController(text: _there());
   String? _problem;
   bool _saving = false, _typed = false;
 
-  Weighed? get _here => ref.read(weightsProvider).value?.where((w) => w.day == day).firstOrNull;
+  /// What is there for the chosen day.
+  int? get _here => weight
+      ? ref.read(weightsProvider).value?.where((w) => w.day == day).firstOrNull?.grams
+      : ref.read(waistsProvider).value?.where((w) => w.day == day).firstOrNull?.mm;
   String _there() => switch (_here) {
-    final w? => (w.grams / 1000).toStringAsFixed(1),
+    final amount? => (amount / kind.one).toStringAsFixed(1),
     null => '',
   };
 
@@ -299,20 +362,20 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Your weight', style: Theme.of(context).textTheme.headlineSmall),
+          Text(kind.title, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 16),
           Named(
-            'Weight in kilograms',
+            weight ? 'Weight in kilograms' : 'Waist in centimetres',
             child: TextField(
               stylusHandwritingEnabled: false, // PenWriting does this
-              key: const ValueKey('weight'),
+              key: ValueKey(kind.name),
               controller: _text,
               keyboardType: const NumberOrPen(decimal: true),
               selectAllOnFocus: true,
               textInputAction: TextInputAction.done,
               style: style,
               decoration: InputDecoration(
-                suffixText: 'kg',
+                suffixText: kind.unit,
                 suffixStyle: style.copyWith(color: s.soft),
               ),
               onChanged: (_) => setState(() {
@@ -341,20 +404,24 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
           const SizedBox(height: 18),
           FilledButton(
             onPressed: () {
-              final grams = parseWeight(_text.text);
-              grams == null
-                  ? setState(() => _problem = 'Write a weight in kilograms, such as 72.4.')
-                  : _do(() => ref.read(foodStore).weigh(day, grams));
+              final amount = weight ? parseWeight(_text.text) : parseWaist(_text.text), store = ref.read(foodStore);
+              amount == null
+                  ? setState(
+                      () => _problem = weight
+                          ? 'Write a weight in kilograms, such as 72.4.'
+                          : 'Write the waist in centimetres, such as 84.5.',
+                    )
+                  : _do(() => weight ? store.weigh(day, amount) : store.measureWaist(day, amount));
             },
             child: const Text('Save'),
           ),
           if (_here != null)
             QuietButton(
               name: 'unweigh',
-              label: 'Delete the weight of this day',
+              label: 'Delete the ${kind.name} of this day',
               icon: Icons.delete_rounded,
               danger: true,
-              onTap: () => _do(() => ref.read(foodStore).unweigh(day)),
+              onTap: () => _do(() => weight ? ref.read(foodStore).unweigh(day) : ref.read(foodStore).unmeasureWaist(day)),
             ),
         ],
       ),
