@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../theme/sky.dart';
 import '../rules/recipes.dart';
@@ -94,7 +95,10 @@ class _RecipesPanelState extends ConsumerState<_RecipesPanel> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SelectableText(recipeAddress, style: anek(17, weight: 550, color: s.ink, height: 1.3)),
+              Named(
+                'Address',
+                child: SelectableText(recipeAddress, style: anek(17, weight: 550, color: s.ink, height: 1.3)),
+              ),
               QuietButton(
                 name: 'copy-address',
                 label: 'Copy the address',

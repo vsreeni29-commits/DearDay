@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/press.dart';
 import '../../theme/sky.dart';
 import '../rules/words.dart';
 import '../state.dart';
@@ -58,7 +59,7 @@ class GoalRoad extends ConsumerWidget {
                 label: '${g.name}, ${now.of(g.id).reached == null ? 'no date yet' : monthLabel(now.of(g.id).reached!)}',
                 excludeSemantics: true,
                 onTap: () => openGoal(context, g.id),
-                child: InkWell(
+                child: Press(
                   key: ValueKey('road-${g.id}'),
                   borderRadius: BorderRadius.circular(20),
                   onTap: () => openGoal(context, g.id),

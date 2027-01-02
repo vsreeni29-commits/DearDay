@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/speech.dart';
 import '../../theme/sky.dart';
@@ -144,26 +145,29 @@ class _SayPanelState extends ConsumerState<SayPanel> {
             ),
           const FieldLabel('Or write it'),
         ],
-        TextField(
-          stylusHandwritingEnabled: false, // PenWriting does this
-          key: const ValueKey('sentence'),
-          controller: _written,
-          autofocus: !device.available,
-          minLines: 1,
-          maxLines: 3,
-          textInputAction: TextInputAction.done,
-          textCapitalization: TextCapitalization.sentences,
-          inputFormatters: [LengthLimitingTextInputFormatter(200)],
-          style: anek(21, weight: 600, color: s.ink, height: 1.3),
-          decoration: const InputDecoration(hintText: '250 for lunch by debit card'),
-          onChanged: (_) => setState(() {
-            // Someone who writes is not speaking.
-            if (_ear != null) {
-              _ear?.cancel();
-              _ear = null;
-            }
-          }),
-          onSubmitted: _use,
+        Named(
+          'What you spent, in a sentence',
+          child: TextField(
+            stylusHandwritingEnabled: false, // PenWriting does this
+            key: const ValueKey('sentence'),
+            controller: _written,
+            autofocus: !device.available,
+            minLines: 1,
+            maxLines: 3,
+            textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.sentences,
+            inputFormatters: [LengthLimitingTextInputFormatter(200)],
+            style: anek(21, weight: 600, color: s.ink, height: 1.3),
+            decoration: const InputDecoration(hint: Hint('250 for lunch by debit card', lines: 3)),
+            onChanged: (_) => setState(() {
+              // Someone who writes is not speaking.
+              if (_ear != null) {
+                _ear?.cancel();
+                _ear = null;
+              }
+            }),
+            onSubmitted: _use,
+          ),
         ),
         const SizedBox(height: 18),
         if (!device.available) ...[
@@ -213,7 +217,7 @@ class _Sun extends StatelessWidget {
             color: on ? sky.gold : sky.action,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: Press(
               key: const ValueKey('listen'),
               onTap: onTap,
               child: SizedBox.square(

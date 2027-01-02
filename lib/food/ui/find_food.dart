@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../core/db/database.dart' show newId;
 import '../../theme/sky.dart';
 import '../rules/barcode.dart';
@@ -128,7 +129,7 @@ class _FinderState extends ConsumerState<_Finder> {
             textInputAction: TextInputAction.search,
             style: anek(21, weight: 600, color: s.ink),
             decoration: InputDecoration(
-              hint: ExcludeSemantics(child: Text(_hint, style: Theme.of(context).inputDecorationTheme.hintStyle)),
+              hint: const Hint(_hint),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: words.isEmpty
                   ? null

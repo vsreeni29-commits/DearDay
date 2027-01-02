@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/amount_field.dart';
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../core/db/database.dart' show newId;
@@ -518,15 +519,18 @@ class _MoneyFormState extends ConsumerState<MoneyForm> {
         ],
         if (kind != Kind.bill && !_forGoal) ...[
           FieldLabel(kind == Kind.income ? 'Where is it from?' : 'What for?'),
-          TextField(
-            stylusHandwritingEnabled: false, // PenWriting does this
-            key: const ValueKey('what-for'),
-            controller: _title,
-            textCapitalization: TextCapitalization.sentences,
-            inputFormatters: [LengthLimitingTextInputFormatter(80)],
-            style: anek(21, weight: 650, color: s.ink),
-            decoration: InputDecoration(hintText: kind == Kind.income ? 'Salary' : 'Lunch, petrol, new shoes'),
-            onChanged: _typed,
+          Named(
+            kind == Kind.income ? 'Where is it from?' : 'What for?',
+            child: TextField(
+              stylusHandwritingEnabled: false, // PenWriting does this
+              key: const ValueKey('what-for'),
+              controller: _title,
+              textCapitalization: TextCapitalization.sentences,
+              inputFormatters: [LengthLimitingTextInputFormatter(80)],
+              style: anek(21, weight: 650, color: s.ink),
+              decoration: InputDecoration(hint: Hint(kind == Kind.income ? 'Salary' : 'Lunch, petrol, new shoes')),
+              onChanged: _typed,
+            ),
           ),
           SizedBox(key: _categoryKey, height: 12),
           CategoryPills(categories: all, kind: kind, value: category, onChanged: (id) => setState(() => _chosen = id)),

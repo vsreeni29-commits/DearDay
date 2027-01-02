@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/agenda.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/scene.dart';
@@ -68,7 +69,7 @@ class MonthGrid extends ConsumerWidget {
       label: '${d.weekdayName} ${d.label}, $said',
       excludeSemantics: true,
       onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),
-      child: InkWell(
+      child: Press(
         key: ValueKey('month-${d.number}'),
         borderRadius: BorderRadius.circular(18),
         onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/backup_nudge.dart';
 import '../../app/controls.dart';
 import '../../app/frame.dart';
+import '../../app/press.dart';
 import '../../app/settings_page.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
@@ -118,7 +119,7 @@ class MonthStrip extends ConsumerWidget {
       label: '${m.monthName} ${m.year}',
       excludeSemantics: true,
       onTap: () => go(m),
-      child: InkWell(
+      child: Press(
         key: ValueKey('month-${m.number}'),
         borderRadius: BorderRadius.circular(16),
         onTap: () => go(m),

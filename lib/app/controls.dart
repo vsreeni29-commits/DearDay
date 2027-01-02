@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/day_time.dart';
 import '../theme/sky.dart';
+import 'press.dart';
 import 'state.dart';
 
 /// The [style] for [text] in a place that is [room] wide. A word that would be cut in two makes it smaller,
@@ -45,8 +46,7 @@ class ViewSwitch<T extends Enum> extends StatelessWidget {
             for (final MapEntry(key: v, value: label) in views.entries)
               Semantics(
                 selected: v == view,
-                button: true,
-                child: InkWell(
+                child: Press(
                   key: ValueKey('view-${v.name}'),
                   onTap: () => onChanged(v),
                   borderRadius: BorderRadius.circular(24),
@@ -141,7 +141,7 @@ class WeekStrip extends ConsumerWidget {
       label: '${d.weekdayName} ${d.label}${d == today ? ', today' : ''}',
       excludeSemantics: true,
       onTap: () => ref.read(placeProvider.notifier).goTo(d),
-      child: InkWell(
+      child: Press(
         key: ValueKey('strip-${d.number}'),
         borderRadius: BorderRadius.circular(16),
         onTap: () => ref.read(placeProvider.notifier).goTo(d),
@@ -462,7 +462,7 @@ class PillChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = SkyScope.of(context);
     return Semantics(
-      button: true,
+      button: semanticLabel == null ? null : true, // otherwise what is inside says so
       selected: selected,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
@@ -473,7 +473,7 @@ class PillChoice extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: selected ? s.gold : s.soft, width: 2),
         ),
-        child: InkWell(
+        child: Press(
           onTap: onTap,
           borderRadius: BorderRadius.circular(24),
           child: ConstrainedBox(
@@ -517,27 +517,24 @@ class FieldButton extends StatelessWidget {
     return Material(
       color: Theme.of(context).inputDecorationTheme.fillColor,
       borderRadius: BorderRadius.circular(20),
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label, style: anek(15, color: s.soft)),
-                      Text(value, style: anek(20, weight: 650, color: s.ink)),
-                    ],
-                  ),
+      child: Press(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: anek(15, color: s.soft)),
+                    Text(value, style: anek(20, weight: 650, color: s.ink)),
+                  ],
                 ),
-                if (icon != null) Icon(icon, color: s.soft),
-              ],
-            ),
+              ),
+              if (icon != null) Icon(icon, color: s.soft),
+            ],
           ),
         ),
       ),

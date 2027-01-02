@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -120,18 +121,21 @@ class _DetailsFormState extends ConsumerState<DetailsForm> {
           onChanged: (v) => _set(lead: () => v),
         ),
         const FieldLabel('Note'),
-        TextField(
-          stylusHandwritingEnabled: false, // PenWriting does this
-          key: const ValueKey('note'),
-          controller: _note,
-          minLines: 2,
-          maxLines: 5,
-          maxLength: 500,
-          buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
-          textCapitalization: TextCapitalization.sentences,
-          style: anek(18, color: s.ink, height: 1.3),
-          decoration: const InputDecoration(hintText: 'Anything to remember'),
-          onChanged: (t) => _set(note: t),
+        Named(
+          'Note',
+          child: TextField(
+            stylusHandwritingEnabled: false, // PenWriting does this
+            key: const ValueKey('note'),
+            controller: _note,
+            minLines: 2,
+            maxLines: 5,
+            maxLength: 500,
+            buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
+            textCapitalization: TextCapitalization.sentences,
+            style: anek(18, color: s.ink, height: 1.3),
+            decoration: const InputDecoration(hint: Hint('Anything to remember', lines: 5)),
+            onChanged: (t) => _set(note: t),
+          ),
         ),
       ],
     );

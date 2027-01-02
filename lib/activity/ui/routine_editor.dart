@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -203,9 +204,8 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
         Row(
           children: [
             Semantics(
-              button: true,
               label: 'Emoji. Press to change',
-              child: InkWell(
+              child: Press(
                 borderRadius: BorderRadius.circular(23),
                 onTap: () async {
                   final e = await pickEmoji(context);
@@ -221,18 +221,21 @@ class _RoutineEditorState extends ConsumerState<RoutineEditor> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                stylusHandwritingEnabled: false, // PenWriting does this
-                key: const ValueKey('routine-name'),
-                controller: _name,
-                maxLength: 40,
-                buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
-                textCapitalization: TextCapitalization.sentences,
-                style: anek(21, weight: 650, color: s.ink),
-                decoration: const InputDecoration(hintText: 'Name, such as Office days'),
-                onChanged: (t) => setState(() {
-                  if (!_ownEmoji) emoji = ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? '🔁';
-                }),
+              child: Named(
+                'Name',
+                child: TextField(
+                  stylusHandwritingEnabled: false, // PenWriting does this
+                  key: const ValueKey('routine-name'),
+                  controller: _name,
+                  maxLength: 40,
+                  buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: anek(21, weight: 650, color: s.ink),
+                  decoration: const InputDecoration(hint: Hint('Name, such as Office days')),
+                  onChanged: (t) => setState(() {
+                    if (!_ownEmoji) emoji = ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? '🔁';
+                  }),
+                ),
               ),
             ),
           ],
@@ -420,7 +423,7 @@ class _ItemLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return InkWell(
+    return Press(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
@@ -563,7 +566,7 @@ class RoutinesPage extends ConsumerWidget {
       ]..sort((a, b) => a.details.start.compareTo(b.details.start));
       return Padding(
         padding: const EdgeInsets.only(bottom: 6),
-        child: InkWell(
+        child: Press(
           key: ValueKey('routine-${r.name}'),
           borderRadius: BorderRadius.circular(24),
           onTap: () => openPanel<void>(context, RoutineEditor(routine: r)),

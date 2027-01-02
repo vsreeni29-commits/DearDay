@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../theme/sky.dart';
 import '../rules/day.dart';
 import '../rules/needs.dart';
@@ -141,41 +142,38 @@ class _NutrientRow extends ConsumerWidget {
       if (missing > 0 && total.amount != null) '$missing ${missing == 1 ? 'food' : 'foods'} not measured',
     ];
     return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          key: ValueKey('nutrient-${nutrient.name}'),
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => openNutrient(context, ref, nutrient),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  WordsAndNumber(
-                    words: Text(nutrient.label, style: anek(18, color: s.ink, height: 1.2)),
-                    number: Text(
-                      total.amount == null ? 'Not measured' : nutrient.show(total.amount!),
-                      style: total.amount == null ? anek(16, color: s.soft) : anek(18, weight: 700, color: s.ink),
+      child: Press(
+        key: ValueKey('nutrient-${nutrient.name}'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => openNutrient(context, ref, nutrient),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                WordsAndNumber(
+                  words: Text(nutrient.label, style: anek(18, color: s.ink, height: 1.2)),
+                  number: Text(
+                    total.amount == null ? 'Not measured' : nutrient.show(total.amount!),
+                    style: total.amount == null ? anek(16, color: s.soft) : anek(18, weight: 700, color: s.ink),
+                  ),
+                ),
+                if (target case final t? when total.amount != null) ...[
+                  const SizedBox(height: 4),
+                  Meter(part: t.part(total.amount), over: over),
+                ],
+                if (below.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      below.join('. '),
+                      style: anek(16, weight: over ? 650 : 400, color: over ? Theme.of(context).colorScheme.error : s.soft, height: 1.2),
                     ),
                   ),
-                  if (target case final t? when total.amount != null) ...[
-                    const SizedBox(height: 4),
-                    Meter(part: t.part(total.amount), over: over),
-                  ],
-                  if (below.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        below.join('. '),
-                        style: anek(16, weight: over ? 650 : 400, color: over ? Theme.of(context).colorScheme.error : s.soft, height: 1.2),
-                      ),
-                    ),
-                ],
-              ),
+              ],
             ),
           ),
         ),

@@ -1580,7 +1580,8 @@ def into_the_real_app():
     tap('Bring back a backup')
     choose_file(f'Dear Day {date}.dearday')  # the button beside it that shows a preview has this name too
     tap('^Replace everything$', wait=40)
-    expect('Undo the last import')
+    time.sleep(2)
+    scroll_to('Undo the last import', start=.6)
     tap('^Close$')
     whole_day('real-app')
     both = [line for line in shell('pm list packages').splitlines() if 'dearday.dear_day' in line]

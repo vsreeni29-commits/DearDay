@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/press.dart';
 import '../../theme/sky.dart';
 import '../rules/ink.dart';
 import '../rules/reflection.dart';
@@ -26,7 +27,7 @@ class ReflectionCard extends StatelessWidget {
         scale: .42,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: Press(
             key: ValueKey('reflection-${r.id}'),
             borderRadius: BorderRadius.circular(18),
             onTap: () => openReflection(context, r),

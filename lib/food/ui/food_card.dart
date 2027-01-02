@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
 import '../rules/day.dart';
@@ -37,54 +38,51 @@ class FoodCard extends ConsumerWidget {
     final calories = energy == null ? '– kcal' : Nutrient.energy.show(energy);
     final grams = protein == null ? null : '${Nutrient.protein.show(protein)} protein';
     return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: Material(
-          color: s.ground,
+      child: Material(
+        color: s.ground,
+        borderRadius: BorderRadius.circular(22),
+        child: Press(
           borderRadius: BorderRadius.circular(22),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: () => openEntry(context, e),
-            child: Padding(
-              padding: _around,
-              child: Row(
-                children: [
-                  FoodSign(name: e.name, photo: e.photo, size: _sign),
-                  const SizedBox(width: _gap),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        name,
-                        if (narrow) ...[
-                          Text(together('${e.howMuch}, ${clock(e.minute)}'), style: soft),
-                          Wrap(
-                            spacing: 10,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(calories, style: anek(17, weight: 700, color: s.ink, height: 1.25)),
-                              if (grams != null) Text(grams, style: soft),
-                            ],
-                          ),
-                        ] else ...[
-                          Text(together(e.howMuch), style: soft),
-                          Text(clock(e.minute), style: soft),
-                        ],
+          onTap: () => openEntry(context, e),
+          child: Padding(
+            padding: _around,
+            child: Row(
+              children: [
+                FoodSign(name: e.name, photo: e.photo, size: _sign),
+                const SizedBox(width: _gap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      name,
+                      if (narrow) ...[
+                        Text(together('${e.howMuch}, ${clock(e.minute)}'), style: soft),
+                        Wrap(
+                          spacing: 10,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(calories, style: anek(17, weight: 700, color: s.ink, height: 1.25)),
+                            if (grams != null) Text(grams, style: soft),
+                          ],
+                        ),
+                      ] else ...[
+                        Text(together(e.howMuch), style: soft),
+                        Text(clock(e.minute), style: soft),
                       ],
-                    ),
+                    ],
                   ),
-                  if (!narrow) ...[
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(calories, style: anek(19, weight: 700, color: s.ink)),
-                        if (grams != null) Text(grams, style: anek(16, color: s.soft)),
-                      ],
-                    ),
-                  ],
+                ),
+                if (!narrow) ...[
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(calories, style: anek(19, weight: 700, color: s.ink)),
+                      if (grams != null) Text(grams, style: anek(16, color: s.soft)),
+                    ],
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
         ),

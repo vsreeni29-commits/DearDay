@@ -5,6 +5,7 @@ import '../core/day_time.dart';
 import '../theme/scene.dart';
 import '../theme/sky.dart';
 import 'controls.dart';
+import 'press.dart';
 import 'state.dart';
 
 typedef Titles = ({String title, String below});
@@ -124,11 +125,10 @@ class PhoneHeader extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     if (oneDay)
-                      InkWell(
+                      Press(
                         key: const ValueKey('pick-date'),
                         onTap: onDate ?? () => _pickDate(context, ref),
                         child: Semantics(
-                          button: true,
                           hint: onDate == null ? 'Choose another day' : 'Choose another month',
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -215,10 +215,7 @@ class WideHeader extends ConsumerWidget {
                   ? words
                   : Align(
                       alignment: Alignment.topLeft,
-                      child: Semantics(
-                        button: true,
-                        child: InkWell(key: const ValueKey('pick-date'), onTap: onDate ?? () => _pickDate(context, ref), child: words),
-                      ),
+                      child: Press(key: const ValueKey('pick-date'), onTap: onDate ?? () => _pickDate(context, ref), child: words),
                     ),
             ),
             const SizedBox(width: 12),

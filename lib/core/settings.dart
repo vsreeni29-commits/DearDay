@@ -1,5 +1,5 @@
-import 'db/database.dart';
 import 'day_time.dart';
+import 'db/database.dart';
 
 /// Small stored choices, such as when each part of the day starts.
 class SettingsStore {

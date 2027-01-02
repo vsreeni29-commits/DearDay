@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/agenda.dart';
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -152,7 +153,7 @@ class _PartBar extends StatelessWidget {
       child: Material(
         color: sky.sky,
         borderRadius: BorderRadius.circular(22),
-        child: InkWell(
+        child: Press(
           key: ValueKey('bar-${part.name}'),
           borderRadius: BorderRadius.circular(22),
           onTap: onTap,

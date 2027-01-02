@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -57,7 +58,7 @@ class _SpanSheetState extends ConsumerState<_SpanSheet> {
               child: Material(
                 color: s.gold,
                 borderRadius: BorderRadius.circular(20),
-                child: InkWell(
+                child: Press(
                   key: ValueKey('span-$name'),
                   borderRadius: BorderRadius.circular(20),
                   onTap: () => _choose(span),
@@ -174,7 +175,7 @@ class _MoodSheet extends StatelessWidget {
                   label: name,
                   excludeSemantics: true,
                   onTap: () => choose(face),
-                  child: InkWell(
+                  child: Press(
                     key: ValueKey('mood-$name'),
                     borderRadius: BorderRadius.circular(20),
                     onTap: () => choose(face),

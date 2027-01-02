@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
 import '../../app/pen.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/settings.dart';
 import '../../theme/sky.dart';
@@ -526,12 +527,11 @@ class _WritingPageState extends ConsumerState<WritingPage> {
                     child: Text(day.weekdayName, style: anek(wide ? 44 : 29, weight: 750, width: 112, color: paperInk, height: 1.05)),
                   ),
                 ),
-                InkWell(
+                Press(
                   key: const ValueKey('time'),
                   borderRadius: BorderRadius.circular(16),
                   onTap: _time,
                   child: Semantics(
-                    button: true,
                     hint: 'Change the time',
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48),
@@ -583,7 +583,7 @@ class _WritingPageState extends ConsumerState<WritingPage> {
       child: Material(
         color: paperLight.withValues(alpha: .5),
         shape: const StadiumBorder(side: BorderSide(color: Color(0xFF8A5A2E), width: 2)),
-        child: InkWell(
+        child: Press(
           key: key,
           customBorder: const StadiumBorder(),
           onTap: onTap,

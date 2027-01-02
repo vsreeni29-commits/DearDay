@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/sky.dart';
 import 'controls.dart';
+import 'press.dart';
 
 const defaultEmoji = '⭐';
 
@@ -114,10 +115,14 @@ class _EmojiPickerState extends ConsumerState<_EmojiPicker> {
                   IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, size: 28), tooltip: 'Close'),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: TextField(
-                      stylusHandwritingEnabled: false, // PenWriting does this
-                      decoration: const InputDecoration(hintText: 'Search emoji', prefixIcon: Icon(Icons.search_rounded)),
-                      onChanged: (t) => setState(() => text = t),
+                    child: Named(
+                      'Search emoji',
+                      child: TextField(
+                        stylusHandwritingEnabled: false, // PenWriting does this
+                        key: const ValueKey('emoji-search'),
+                        decoration: const InputDecoration(hint: Hint('Search emoji'), prefixIcon: Icon(Icons.search_rounded)),
+                        onChanged: (t) => setState(() => text = t),
+                      ),
                     ),
                   ),
                 ],
@@ -225,6 +230,12 @@ class _NameFieldsState extends ConsumerState<NameFields> {
   void _set({String? name, String? emoji, int? colour}) =>
       widget.onChanged(name ?? widget.name, emoji ?? widget.emoji, colour ?? widget.colour);
 
+  /// An emoji that was chosen stays, whatever is written afterwards.
+  void _choose(String emoji) {
+    _ownEmoji = true;
+    _set(emoji: emoji);
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = SkyScope.of(context);
@@ -235,36 +246,36 @@ class _NameFieldsState extends ConsumerState<NameFields> {
         Row(
           children: [
             Semantics(
-              button: true,
               label: 'Emoji. Press to change',
-              child: InkWell(
+              child: Press(
                 key: const ValueKey('emoji'),
                 borderRadius: BorderRadius.circular(23),
                 onTap: () async {
                   final e = await pickEmoji(context);
-                  if (e == null) return;
-                  _ownEmoji = true;
-                  _set(emoji: e);
+                  if (e != null) _choose(e);
                 },
                 child: EmojiTile(emoji: widget.emoji, colour: widget.colour, size: 66),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                stylusHandwritingEnabled: false, // PenWriting does this
-                key: const ValueKey('name'),
-                controller: _name,
-                autofocus: widget.autofocus ?? widget.name.isEmpty,
-                textCapitalization: TextCapitalization.sentences,
-                maxLength: 60,
-                buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
-                style: anek(21, weight: 650, color: s.ink),
-                decoration: InputDecoration(hintText: widget.hint),
-                onChanged: (t) {
-                  final best = _ownEmoji ? null : (ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? widget.usual);
-                  _set(name: t, emoji: best);
-                },
+              child: Named(
+                widget.hint,
+                child: TextField(
+                  stylusHandwritingEnabled: false, // PenWriting does this
+                  key: const ValueKey('name'),
+                  controller: _name,
+                  autofocus: widget.autofocus ?? widget.name.isEmpty,
+                  textCapitalization: TextCapitalization.sentences,
+                  maxLength: 60,
+                  buildCounter: (_, {required currentLength, required isFocused, required maxLength}) => null,
+                  style: anek(21, weight: 650, color: s.ink),
+                  decoration: InputDecoration(hint: Hint(widget.hint)),
+                  onChanged: (t) {
+                    final best = _ownEmoji ? null : (ref.read(emojiIndex).value?.suggest(t).firstOrNull ?? widget.usual);
+                    _set(name: t, emoji: best);
+                  },
+                ),
               ),
             ),
           ],
@@ -280,12 +291,9 @@ class _NameFieldsState extends ConsumerState<NameFields> {
                     selected: e == widget.emoji,
                     label: 'Use $e',
                     excludeSemantics: true,
-                    onTap: () => _set(emoji: e),
+                    onTap: () => _choose(e),
                     child: InkResponse(
-                      onTap: () {
-                        _ownEmoji = true;
-                        _set(emoji: e);
-                      },
+                      onTap: () => _choose(e),
                       child: Container(
                         width: 50,
                         height: 50,

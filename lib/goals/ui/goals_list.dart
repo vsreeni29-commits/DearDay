@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../app/state.dart' show platformProvider;
 import '../../core/day_time.dart' show monthNames, monthOf;
 import '../../money/rules/money.dart';
@@ -223,7 +224,7 @@ class _GoalRow extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(24),
-        child: InkWell(
+        child: Press(
           key: ValueKey('open-${g.id}'),
           borderRadius: BorderRadius.circular(24),
           onTap: () => openGoal(context, g.id),

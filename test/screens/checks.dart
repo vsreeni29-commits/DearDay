@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
 import 'package:flutter/rendering.dart' show OffsetLayer, RenderBox, RenderObject, RenderParagraph;
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,12 +155,35 @@ Future<void> expectReadable(WidgetTester tester) async {
   expect(bad, isEmpty, reason: 'Text that is hard to read');
 }
 
+/// What a screen reader would not say right about what is on screen now: everything that can be pressed says so, and every
+/// field has a name.
+List<String> silent(WidgetTester tester) {
+  final found = <String>[];
+  const backdrop = ['Dismiss', 'Scrim']; // Flutter's own words for the dimmed page behind a window or a sheet
+  void look(SemanticsNode node) {
+    final d = node.getSemanticsData(), f = d.flagsCollection;
+    final can = d.hasAction(SemanticsAction.tap), off = f.isEnabled == Tristate.isFalse;
+    final said = f.isButton || f.isTextField || f.isLink || f.isSlider || f.isChecked != CheckedState.none || f.isToggled != Tristate.none;
+    if (can && !said && !backdrop.contains(d.label)) found.add('${d.label}: does not say that it can be pressed');
+    if (f.isButton && !can && !off) found.add('${d.label}: says that it can be pressed and cannot');
+    if (f.isTextField && d.label.isEmpty) found.add('a field without a name, ${d.value}');
+    node.visitChildren((child) {
+      look(child);
+      return true;
+    });
+  }
+
+  look(tester.getSemantics(find.byType(MaterialApp)));
+  return found;
+}
+
 /// All of the above for what is on screen now. An overflow fails a test by itself.
 Future<void> check(WidgetTester tester) async {
   expectBigTargets(tester);
   expectWholeWords(tester);
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   await expectReadable(tester);
+  expect(silent(tester), isEmpty, reason: 'a screen reader would not say this right');
 }
 
 /// Opens every main screen and form.

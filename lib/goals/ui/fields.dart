@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/amount_field.dart';
 import '../../app/controls.dart';
 import '../../app/pen.dart';
+import '../../app/press.dart';
 import '../../core/day_time.dart';
 import '../../money/rules/money.dart';
 import '../../money/rules/repeats.dart' show Repeat;
@@ -539,7 +540,6 @@ class WayTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: MergeSemantics(
         child: Semantics(
-          button: true,
           selected: selected,
           child: Material(
             color: selected ? s.gold : Colors.transparent,
@@ -547,7 +547,7 @@ class WayTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               side: BorderSide(color: selected ? s.gold : s.soft, width: 2),
             ),
-            child: InkWell(
+            child: Press(
               onTap: onTap,
               borderRadius: BorderRadius.circular(24),
               child: Padding(

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/busy.dart';
 import '../../core/day_time.dart';
@@ -380,7 +381,7 @@ class _TaskCard extends ConsumerWidget {
       child: Material(
         color: current ? Colors.white : cardColours[t.colour % cardColours.length],
         borderRadius: BorderRadius.circular(26),
-        child: InkWell(
+        child: Press(
           key: lifted == null ? ValueKey('plan-${t.id}') : null,
           borderRadius: BorderRadius.circular(26),
           onTap: () => openTask(context, t),

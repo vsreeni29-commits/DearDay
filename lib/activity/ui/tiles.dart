@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/agenda.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
@@ -90,7 +91,7 @@ class ActivityRow extends ConsumerWidget {
     return Material(
       color: current ? sky.now : Colors.transparent,
       borderRadius: BorderRadius.circular(24),
-      child: InkWell(
+      child: Press(
         key: ValueKey('open-${o.key}'),
         borderRadius: BorderRadius.circular(24),
         onTap: () => openOccurrence(context, ref, o),
@@ -156,7 +157,7 @@ class ActivityCard extends ConsumerWidget {
       child: Material(
         color: current ? Colors.white : cardColours[o.details.colour % cardColours.length],
         borderRadius: BorderRadius.circular(26),
-        child: InkWell(
+        child: Press(
           key: ValueKey('open-${o.key}'),
           borderRadius: BorderRadius.circular(26),
           onTap: () => openOccurrence(context, ref, o),

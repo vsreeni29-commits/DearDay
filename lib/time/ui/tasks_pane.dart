@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
 import '../rules/day_plan.dart';
@@ -177,7 +178,7 @@ class _TaskRow extends ConsumerWidget {
       child: Material(
         color: current ? sky.now : Colors.transparent,
         borderRadius: BorderRadius.circular(24),
-        child: InkWell(
+        child: Press(
           key: ValueKey('open-${t.id}'),
           borderRadius: BorderRadius.circular(24),
           onTap: () => openTask(context, t),

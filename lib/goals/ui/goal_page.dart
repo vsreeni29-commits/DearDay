@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/amount_field.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../core/day_time.dart';
 import '../../money/rules/ledger.dart';
 import '../../money/rules/money.dart';
@@ -457,7 +458,7 @@ class _GoalPageState extends ConsumerState<GoalPage> {
     return [
       const FieldLabel('What went to it so far'),
       for (final l in shown)
-        InkWell(
+        Press(
           key: ValueKey(l.key),
           onTap: l.open,
           borderRadius: BorderRadius.circular(16),

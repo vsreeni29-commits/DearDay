@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/press.dart';
 import '../../theme/sky.dart';
 import 'parchment.dart';
 
@@ -35,7 +36,7 @@ class _ToolButton extends StatelessWidget {
       child: Material(
         color: on ? paperInk : Colors.transparent,
         shape: const CircleBorder(),
-        child: InkWell(
+        child: Press(
           customBorder: const CircleBorder(),
           onTap: onTap,
           child: SizedBox.square(dimension: 48, child: Center(child: child)),
@@ -98,7 +99,7 @@ class ToolTray extends StatelessWidget {
         child: Material(
           color: on ? paperInk : Colors.transparent,
           shape: const StadiumBorder(),
-          child: InkWell(
+          child: Press(
             key: ValueKey('tool-${t.name}'),
             customBorder: const StadiumBorder(),
             onTap: () => onTool(t),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../theme/sky.dart';
 import '../rules/needs.dart';
@@ -266,7 +267,6 @@ class _Choice extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: MergeSemantics(
         child: Semantics(
-          button: true,
           selected: selected,
           child: Material(
             color: selected ? s.gold : Colors.transparent,
@@ -274,7 +274,7 @@ class _Choice extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
               side: BorderSide(color: selected ? s.gold : s.soft, width: 2),
             ),
-            child: InkWell(
+            child: Press(
               onTap: onTap,
               borderRadius: BorderRadius.circular(20),
               child: ConstrainedBox(

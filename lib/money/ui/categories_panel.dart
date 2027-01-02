@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../core/db/database.dart' show newId;
 import '../../theme/sky.dart';
 import '../rules/categories.dart';
@@ -69,7 +70,7 @@ class CategoriesPanel extends ConsumerWidget {
           if (c.id != billCategory && c.id != goalCategory)
             Material(
               color: Colors.transparent,
-              child: InkWell(
+              child: Press(
                 key: ValueKey('edit-category-${c.id}'),
                 borderRadius: BorderRadius.circular(20),
                 onTap: () => openPanel<void>(context, _CategoryForm(editing: c)),
@@ -156,9 +157,8 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
         Row(
           children: [
             Semantics(
-              button: true,
               label: 'Emoji. Press to change',
-              child: InkWell(
+              child: Press(
                 borderRadius: BorderRadius.circular(23),
                 onTap: () async {
                   final e = await pickEmoji(context);
@@ -169,16 +169,19 @@ class _CategoryFormState extends ConsumerState<_CategoryForm> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                stylusHandwritingEnabled: false, // PenWriting does this
-                key: const ValueKey('category-name'),
-                controller: _name,
-                autofocus: old == null,
-                textCapitalization: TextCapitalization.sentences,
-                inputFormatters: [LengthLimitingTextInputFormatter(30)],
-                style: anek(21, weight: 650, color: s.ink),
-                decoration: const InputDecoration(hintText: 'Name'),
-                onChanged: (_) => setState(() {}),
+              child: Named(
+                'Name',
+                child: TextField(
+                  stylusHandwritingEnabled: false, // PenWriting does this
+                  key: const ValueKey('category-name'),
+                  controller: _name,
+                  autofocus: old == null,
+                  textCapitalization: TextCapitalization.sentences,
+                  inputFormatters: [LengthLimitingTextInputFormatter(30)],
+                  style: anek(21, weight: 650, color: s.ink),
+                  decoration: const InputDecoration(hint: Hint('Name')),
+                  onChanged: (_) => setState(() {}),
+                ),
               ),
             ),
           ],

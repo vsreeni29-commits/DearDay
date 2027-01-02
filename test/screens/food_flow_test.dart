@@ -1,5 +1,3 @@
-import 'dart:ui' show Tristate;
-
 import 'package:dear_day/app/state.dart';
 import 'package:dear_day/food/rules/amount.dart';
 import 'package:dear_day/food/rules/day.dart';
@@ -14,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../fixtures/recipe_sheet.dart';
+import 'checks.dart' show silent;
 import 'food_checks.dart';
 import 'goals_checks.dart' show failToSave;
 import 'harness.dart';
@@ -175,22 +174,8 @@ void main() {
 
   testWidgets('a screen reader says of everything that can be pressed that it can, and names every field', (tester) async {
     final app = await foodPage(tester, samples: true);
-    final silent = <String>{};
-    void look(String where) {
-      void go(SemanticsNode node) {
-        final d = node.getSemanticsData(), f = d.flagsCollection;
-        final can = d.hasAction(SemanticsAction.tap), off = f.isEnabled == Tristate.isFalse;
-        if (can && !f.isButton && !f.isTextField && d.label != 'Dismiss') silent.add('$where: ${d.label} does not say so');
-        if (f.isButton && !can && !off) silent.add('$where: ${d.label} says so and cannot');
-        if (f.isTextField && d.label.isEmpty) silent.add('$where: a field without a name, ${d.value}');
-        node.visitChildren((child) {
-          go(child);
-          return true;
-        });
-      }
-
-      go(tester.getSemantics(find.byType(MaterialApp)));
-    }
+    final found = <String>{};
+    void look(String where) => found.addAll(silent(tester).map((x) => '$where: $x'));
 
     look('page');
     await app.tap('add-food');
@@ -218,7 +203,7 @@ void main() {
     await app.tap('shoot');
     await app.wait(700);
     look('guesses');
-    expect(silent, isEmpty);
+    expect(found, isEmpty);
   });
 
   testWidgets('a built-in food cannot be deleted', (tester) async {

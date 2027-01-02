@@ -13,6 +13,7 @@ import '../reflect/ui/reflect_home.dart';
 import '../theme/sky.dart';
 import '../time/ui/time_home.dart';
 import 'controls.dart';
+import 'press.dart';
 import 'settings_page.dart';
 import 'state.dart';
 
@@ -124,12 +125,11 @@ class _PhoneTabs extends ConsumerWidget {
             for (final m in Module.values)
               Expanded(
                 child: Semantics(
-                  button: true,
                   selected: m == open,
                   child: Material(
                     color: m == open ? sky.gold : Colors.transparent,
                     borderRadius: BorderRadius.circular(22),
-                    child: InkWell(
+                    child: Press(
                       key: ValueKey('tab-${m.label}'),
                       borderRadius: BorderRadius.circular(22),
                       onTap: () => _open(ref, m),
@@ -186,12 +186,11 @@ class _Rail extends ConsumerWidget {
         ),
       );
       return Semantics(
-        button: true,
         selected: selected,
         child: Material(
           color: selected ? sky.gold : Colors.transparent,
           borderRadius: BorderRadius.circular(22),
-          child: InkWell(
+          child: Press(
             key: ValueKey('rail-$label'),
             borderRadius: BorderRadius.circular(22),
             onTap: onTap,

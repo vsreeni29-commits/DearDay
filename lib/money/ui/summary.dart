@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
+import '../../app/press.dart';
 import '../../core/day_time.dart';
 import '../../goals/state.dart' show setAsideProvider;
 import '../../theme/sky.dart';
@@ -455,7 +456,7 @@ class UseChart extends ConsumerWidget {
           'debit ${rupees(use.outByDebit)}, credit card ${rupees(use.outByCard)}',
       excludeSemantics: true,
       onTap: () => ref.read(monthProvider.notifier).show(m),
-      child: InkWell(
+      child: Press(
         key: ValueKey('use-${m.number}'),
         onTap: () => ref.read(monthProvider.notifier).show(m),
         borderRadius: BorderRadius.circular(12),
@@ -531,7 +532,7 @@ class Repeating extends ConsumerWidget {
           for (final (r, next) in all)
             Material(
               color: Colors.transparent,
-              child: InkWell(
+              child: Press(
                 key: ValueKey('repeat-${r.id}'),
                 borderRadius: BorderRadius.circular(20),
                 onTap: () => openPanel<void>(context, MoneyForm.repeat(r)),

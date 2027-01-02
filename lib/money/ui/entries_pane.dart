@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
 import '../rules/ledger.dart';
@@ -105,18 +106,21 @@ class _EntriesTopState extends ConsumerState<EntriesTop> {
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  stylusHandwritingEnabled: false, // PenWriting does this
-                  key: const ValueKey('money-search'),
-                  controller: _words,
-                  textInputAction: TextInputAction.search,
-                  style: anek(19, weight: 600, color: s.ink),
-                  decoration: InputDecoration(
-                    hintText: 'Search all months',
-                    prefixIcon: Icon(Icons.search_rounded, color: s.soft),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                child: Named(
+                  'Search all months',
+                  child: TextField(
+                    stylusHandwritingEnabled: false, // PenWriting does this
+                    key: const ValueKey('money-search'),
+                    controller: _words,
+                    textInputAction: TextInputAction.search,
+                    style: anek(19, weight: 600, color: s.ink),
+                    decoration: InputDecoration(
+                      hint: const Hint('Search all months'),
+                      prefixIcon: Icon(Icons.search_rounded, color: s.soft),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    onChanged: (t) => _look(search.withWords(t)),
                   ),
-                  onChanged: (t) => _look(search.withWords(t)),
                 ),
               ),
               const SizedBox(width: 10),
@@ -263,7 +267,7 @@ class EntriesList extends ConsumerWidget {
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(20),
-      child: InkWell(
+      child: Press(
         key: ValueKey('entry-${e.id}'),
         borderRadius: BorderRadius.circular(20),
         onTap: () => openPanel<void>(context, MoneyForm.change(e)),

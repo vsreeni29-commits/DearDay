@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../theme/sky.dart';
 import '../rules/day.dart';
@@ -126,34 +127,31 @@ class _CalorieLine extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = SkyScope.of(context), total = food.total(Nutrient.energy);
     final missing = total.missing.length;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        key: const ValueKey('calories'),
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => openNutrient(context, ref, Nutrient.energy),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+    return Press(
+      key: const ValueKey('calories'),
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => openNutrient(context, ref, Nutrient.energy),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                food.entries.isEmpty && target == null
+                    ? 'Nothing eaten yet'
+                    : '${Nutrient.energy.show(total.amount ?? 0)} eaten${target == null ? '' : '. ${target!.fulfilled(total.amount)}'}',
+                textAlign: TextAlign.center,
+                style: anek(19, weight: 700, color: s.ink, height: 1.25),
+              ),
+              if (missing > 0)
                 Text(
-                  food.entries.isEmpty && target == null
-                      ? 'Nothing eaten yet'
-                      : '${Nutrient.energy.show(total.amount ?? 0)} eaten${target == null ? '' : '. ${target!.fulfilled(total.amount)}'}',
+                  missing == 1 ? '1 food has no calories given' : '$missing foods have no calories given',
                   textAlign: TextAlign.center,
-                  style: anek(19, weight: 700, color: s.ink, height: 1.25),
+                  style: anek(16, color: s.soft),
                 ),
-                if (missing > 0)
-                  Text(
-                    missing == 1 ? '1 food has no calories given' : '$missing foods have no calories given',
-                    textAlign: TextAlign.center,
-                    style: anek(16, color: s.soft),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -175,60 +173,57 @@ class _BowlLabel extends ConsumerWidget {
     final s = SkyScope.of(context), total = food.total(nutrient), side = right ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     final align = right ? TextAlign.right : TextAlign.left;
     final over = target?.over(total.amount) ?? false;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        key: ValueKey('bowl-${nutrient.name}'),
-        borderRadius: BorderRadius.circular(18),
-        onTap: () => openNutrient(context, ref, nutrient),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: side,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 13,
-                      height: 13,
-                      decoration: BoxDecoration(
-                        color: bowls[nutrient],
-                        shape: BoxShape.circle,
-                        border: Border.all(color: s.ink, width: 1),
-                      ),
+    return Press(
+      key: ValueKey('bowl-${nutrient.name}'),
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => openNutrient(context, ref, nutrient),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 72),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: side,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 13,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      color: bowls[nutrient],
+                      shape: BoxShape.circle,
+                      border: Border.all(color: s.ink, width: 1),
                     ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(nutrient == Nutrient.carbs ? 'Carbs' : nutrient.label, style: anek(17, weight: 600, color: s.ink)),
-                      ),
-                    ),
-                  ],
-                ),
-                Text(
-                  total.amount == null ? '–' : nutrient.show(total.amount!),
-                  textAlign: align,
-                  style: anek(25, weight: 750, color: s.ink, height: 1.15),
-                ),
-                if (target case final t?)
-                  Text(
-                    together(t.short(total.amount)),
-                    textAlign: align,
-                    style: anek(16, weight: over ? 700 : 450, color: over ? Theme.of(context).colorScheme.error : s.soft),
-                  )
-                else if (total.missing.isNotEmpty)
-                  Text(
-                    '${total.missing.length} not measured',
-                    textAlign: align,
-                    style: anek(16, color: s.soft),
                   ),
-              ],
-            ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(nutrient == Nutrient.carbs ? 'Carbs' : nutrient.label, style: anek(17, weight: 600, color: s.ink)),
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                total.amount == null ? '–' : nutrient.show(total.amount!),
+                textAlign: align,
+                style: anek(25, weight: 750, color: s.ink, height: 1.15),
+              ),
+              if (target case final t?)
+                Text(
+                  together(t.short(total.amount)),
+                  textAlign: align,
+                  style: anek(16, weight: over ? 700 : 450, color: over ? Theme.of(context).colorScheme.error : s.soft),
+                )
+              else if (total.missing.isNotEmpty)
+                Text(
+                  '${total.missing.length} not measured',
+                  textAlign: align,
+                  style: anek(16, color: s.soft),
+                ),
+            ],
           ),
         ),
       ),

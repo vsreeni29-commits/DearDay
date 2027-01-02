@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/agenda.dart';
 import '../../app/controls.dart';
+import '../../app/press.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/scene.dart';
@@ -59,7 +60,7 @@ class PhoneWeek extends ConsumerWidget {
       child: Material(
         color: isToday ? sky.now : Colors.transparent,
         borderRadius: BorderRadius.circular(24),
-        child: InkWell(
+        child: Press(
           key: ValueKey('week-${d.number}'),
           borderRadius: BorderRadius.circular(24),
           onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),
@@ -222,7 +223,7 @@ class _WideWeekState extends ConsumerState<WideWeek> {
       child: Material(
         color: isToday ? sky.gold : Colors.transparent,
         borderRadius: BorderRadius.circular(18),
-        child: InkWell(
+        child: Press(
           key: ValueKey('week-${d.number}'),
           borderRadius: BorderRadius.circular(18),
           onTap: () => ref.read(placeProvider.notifier).goTo(d, view: HomeView.day),
@@ -289,7 +290,7 @@ class _WideWeekState extends ConsumerState<WideWeek> {
       child: Material(
         color: now ? Colors.white : cardColours[o.details.colour % cardColours.length],
         borderRadius: BorderRadius.circular(16),
-        child: InkWell(
+        child: Press(
           key: ValueKey('open-${o.key}'),
           borderRadius: BorderRadius.circular(16),
           onTap: () => openOccurrence(context, ref, o),
