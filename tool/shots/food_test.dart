@@ -48,7 +48,7 @@ void main() {
     open('food-pace$end', size: size, (a) async {
       await a.tap('targets');
       await a.tap('aim');
-      await reachOnly(a, 'pace-steady');
+      await reachOnly(a, 'goal-bulk');
     });
     open('food-result$end', size: size, (a) async {
       await a.tap('targets');
