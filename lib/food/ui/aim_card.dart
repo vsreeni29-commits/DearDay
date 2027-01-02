@@ -70,10 +70,12 @@ class _NewTargetsState extends ConsumerState<_NewTargets> {
     String show(Nutrient n, double? amount) => amount == null ? 'None' : together(n.show(amount));
     Widget cell(String text, {bool strong = false, bool end = true}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Text(
-        text,
-        textAlign: end ? TextAlign.right : TextAlign.left,
-        style: anek(18, weight: strong ? 800 : 550, color: s.goldInk, height: 1.2),
+      child: LayoutBuilder(
+        builder: (context, box) => Text(
+          text,
+          textAlign: end ? TextAlign.right : TextAlign.left,
+          style: wholeWords(context, text, anek(18, weight: strong ? 800 : 550, color: s.goldInk, height: 1.2), box.maxWidth),
+        ),
       ),
     );
     Widget button(String label, VoidCallback onTap) => TextButton(

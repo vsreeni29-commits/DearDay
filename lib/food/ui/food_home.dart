@@ -87,7 +87,7 @@ class _FoodPart extends ConsumerWidget {
         for (final e in here)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: FoodCard(key: ValueKey(e.id), entry: e, narrow: width < 380 * MediaQuery.textScalerOf(context).scale(1)),
+            child: FoodCard(key: ValueKey(e.id), entry: e, width: width - PartFrame.inside.horizontal),
           ),
         if (food != null)
           Align(
