@@ -2,9 +2,9 @@
 
 **Date:** 2 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** `0f11a40`, the app of Step 7. The app the owner accepted last is `f2ff72a`
+**Inspected source revision:** `0f11a40`, the app of Step 7 as it was shown to the owner. The app the owner accepted last is `f2ff72a`
 **Latest owner request (2 Jan 2027):** the owner tested Step 6 with its corrections and accepted it: "It's good, proceed to step 7." Step 7 connects the modules, tests everything again and prepares the release
-**Last completed action:** Step 7 is built after its plan (`docs/superpowers/plans/2027-01-02-step-7-connecting.md`), everything was tested again here, and the last full run on GitHub is going. The demo was not given yet: the tasks of Time stand and count in Activity, "Write about it", "Log food" that ticks the meal, and the release, which is prepared and not released (version 1.0.0, `docs/RELEASE.md`, `docs/releases/1.0.0.md`, `tool/make_key.sh`, `tool/real_app.sh`, `tool/pack_release.py`). The owner's key is not made yet, so `android/key-fingerprint.txt` is missing and a tag would fail before it could publish anything. The owner's four answers for Step 7 are in `docs/DECISIONS.md` section 4l. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`, the accepted Step 6 is `f2ff72a`
+**Last completed action:** Step 7 is built after its plan (`docs/superpowers/plans/2027-01-02-step-7-connecting.md`), everything was tested again, and the demo was given on 2 January 2027: the tasks of Time stand and count in Activity, "Write about it", "Log food" that ticks the meal, and the release, which is prepared and not released (version 1.0.0, `docs/RELEASE.md`, `docs/releases/1.0.0.md`, `tool/make_key.sh`, `tool/real_app.sh`, `tool/pack_release.py`). The owner's key is not made yet, so `android/key-fingerprint.txt` is missing and a tag would fail before it could publish anything. The owner's four answers for Step 7 are in `docs/DECISIONS.md` section 4l. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`, the accepted Step 6 is `f2ff72a`
 
 ## Where each step stands
 
@@ -17,7 +17,7 @@
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
 | 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
 | 6 Food | Yes, with the two corrections of section 4k | Automated, all pass | Yes, twice | **Yes, 2 Jan 2027** |
-| 7 Final integration and release | Yes. The release is prepared, not released | Here all pass. The last run on GitHub is going | No | No |
+| 7 Final integration and release | Yes. The release is prepared, not released | Automated, all pass | Yes | **Waiting for the owner's answer** |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
@@ -57,7 +57,8 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 |---|---|---|
 | `0f11a40`, Step 7 after the full retest | `flutter analyze` and all 1,908 tests here. New: everything that can be pressed says so to a screen reader and every field has a name, looked for on every page of every tested size; fields keep their names while they are filled; an emoji chosen with a screen reader stays. All 175 pictures of the app were compared point by point with the ones before this change: only the pale words in some empty fields stand a little closer together | Pass |
 | Same | Browser preview used by touch at 1400 by 990, 990 by 1400 and phone size: a task ticked in Activity and taken back in Time, food from Lunch that ticks it, "Undo", a page written about Lunch and read again, week, month, Settings, no outside requests. Once more with the screen reader on: an activity added, a search, an entry opened. Also opened in the local stand-in for the private preview's viewer. The real page was not opened from here | Pass |
-| Same | GitHub, full run: tests, Windows, APK, the app under its real name with a key that is thrown away, the packed release. The seven emulator checks are still going | Not finished |
+| Same | GitHub, full run: all 1,908 tests, Windows, APK, the app under its real name with a key that is thrown away, the packed release, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money, with Goals, with Food and with `links`, all 7 steps: a meal ticked by its food, a task ticked in Activity, a page written about it, all of it still there after a forced stop, everything moved into the app under its real name by a backup, no crash | Pass |
+| `164701e`, same app code | One more test: the clock of the app, the only thing that repeats by itself, rests in the background. GitHub: all 1,909 tests, Windows, APK, the real name, the packed release, and the checks with Money and `links` | Pass. The other five emulator checks were still going when this was written |
 | `ae4fe00`, the links and the prepared release | All 1,905 tests here. GitHub: tests, Windows, APK, the app under its real name with a key that is thrown away, the packed release, phone emulators with Android 16 and 10, tablet emulator with the checks of Steps 1 to 3, with Money, with Goals and with Food | Pass |
 | `ae4fe00` and `b42272d` | GitHub, the new check `links` | 6 of 7 steps pass: a meal ticked by its food, a task ticked in Activity, a page written about it, all of it still there after a forced stop, no crash. The step that moves everything into the app under its real name stopped twice by mistakes of the check, both corrected: it pressed the preview button beside the backup, and it did not scroll to "Undo the last import". The entries had arrived |
 | `f2ff72a`, the corrections to Step 6 | GitHub: `flutter analyze`, all 1,810 tests, Windows and the APK. New: units, every built-in food against what is possible, targets for a grid of made-up people against the tables, the update from database versions 1 to 8, the goal form, own numbers beside worked-out ones, the question after a new weight, what is fulfilled, the waist, every one of these pages at the tested screen sizes with normal and double text | Pass. Tablet pictures held both ways and in the four skies looked at |
@@ -192,11 +193,12 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-None. After the demo of Step 7: its acceptance. Separately after that: whether version 1.0.0 may be published.
+1. Does the owner accept Step 7?
+2. After that, asked separately: may version 1.0.0 be published?
 
 ## Next permitted action
 
-Wait for the full run on GitHub, above all for the check `links`, write its result here, then give the demo of Step 7 and wait for the owner's answer. No release and no version tag without the owner's explicit word.
+**Wait for the owner's answer to the demo of Step 7.** Corrections the owner asks for belong to Step 7. After the acceptance the signing key is made and handed over as `docs/RELEASE.md` says, and its public fingerprint goes into the repository. No release and no version tag without the owner's explicit word.
 
 ## Text to paste into a new session
 

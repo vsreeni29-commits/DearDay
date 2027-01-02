@@ -58,4 +58,5 @@ Tasks stand in Activity by themselves and count. Food logged from a meal ticks t
 - [x] **4. Food from a meal** (`lib/food/rules/meals.dart`, `links.dart`). Tests: words and emoji, its time, tick and undo, taken back, was done already, a later day, turned tablet.
 - [x] **5. One day through all parts** as a test (`test/screens/one_day_test.dart`): planned, eaten, estimated, done, written about, paid and saved for, then moved to a second device with a real backup. Sample data, pictures held both ways.
 - [x] **6. Release** (`pubspec.yaml`, `settings_page.dart`, `build.yml`, `tool/check_apk.py`, `tool/device_check.py links`, `README.md`, `docs/RELEASE.md`). Nothing is released.
-- [ ] **7. Everything again**: all tests, emulators, Windows, browser preview by touch, then the demo and the owner's answer.
+- [x] **7. Everything again**: all tests, emulators, Windows, browser preview by touch, then the demo. Found on the way and corrected: a screen reader now says what can be pressed and what every field is for, in all parts.
+- [ ] The owner's answer.

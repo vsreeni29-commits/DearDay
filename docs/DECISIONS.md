@@ -264,6 +264,7 @@ Details chosen while building. The owner was not asked about these one by one an
 | The version | 1.0.0. The number in Settings, in the files and in the notes of the release must agree, which a test checks |
 | How a release starts | Only by a version tag, and only after every check passed once more on the very files that are offered. Every other push rehearses all of it except the publishing, with a key that is thrown away. `docs/RELEASE.md` says each step |
 | Two secrets, not four | `DEAR_DAY_KEY_FILE` and `DEAR_DAY_KEY_PASSWORD`. Only the run of a version tag reads them. The fingerprint of the key is public and stands in the repository, so an app signed by another key is never released |
+| With a screen reader | Everything that can be pressed says so, and every field says what it is for, in all six parts. Nothing was moved on the pages for it |
 | From the test app to the released one | They are two apps side by side. The entries move by a backup, which the emulator does as well |
 
 ## 5. Reproducing the chosen design
