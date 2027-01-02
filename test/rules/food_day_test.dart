@@ -93,7 +93,7 @@ void main() {
       expect(Nutrient.energy.show(1840), '1,840 kcal');
       expect(Nutrient.protein.show(7.24), '7.2 g');
       expect(Nutrient.protein.show(62.4), '62 g');
-      expect(Nutrient.b12.show(0.894), '0.89 µg');
+      expect(Nutrient.b12.show(0.894), '0.89 mcg');
       expect(Nutrient.calcium.show(3.44), '3.4 mg');
       expect(Nutrient.choline.show(210), '210 mg');
       expect(Nutrient.copper.show(0.004), 'less than 0.01 mg');

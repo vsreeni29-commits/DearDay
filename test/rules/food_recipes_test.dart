@@ -72,6 +72,19 @@ void main() {
     expect(a(0, 0), isNull);
   });
 
+  test('more salt than anybody could eat is a slip of the file, except in pickles and spice mixes', () {
+    double? sodium(String name, double mg) => readRecipes(
+      recipeSheet([
+        {...made, 'food_name': name, 'sodium_mg': mg},
+      ]),
+    ).single.per100[Nutrient.sodium];
+    expect(sodium('Made-up soup', 12000), isNull);
+    expect(sodium('Made-up soup', 420), 420);
+    expect(sodium('Made-up mango pickle (Aam ka achaar)', 6400), 6400);
+    expect(sodium('Chat masala', 11800), 11800);
+    expect(sodium('Masala omelette', 2900), isNull);
+  });
+
   test('a recipe without a serving has grams only, and one that is no food is left out', () {
     final all = readRecipes(
       recipeSheet([

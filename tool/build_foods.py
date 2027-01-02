@@ -91,6 +91,15 @@ def usda(folder, kind):
         fats = [v.get(n) for n in OMEGA3]
         values['omega3'] = sum(x for x in fats if x == x) if all(x == x and x is not None for x in (fats[0], fats[2], fats[4])) else None
         name = f.description
+        # A few powders have mcg of manganese and copper under mg, and one baby food 2,732 mg of vitamin C.
+        if re.search('formula|toddler drink|shake', name, re.I):
+            for k, most in (('manganese', 10), ('copper', 10)):
+                if values[k] and values[k] > most:
+                    print('  not taken over:', name, k, values[k])
+                    values[k] = None
+        if name.startswith('Babyfood') and (values['vitaminC'] or 0) > 600:
+            print('  not taken over:', name, 'vitaminC', values['vitaminC'])
+            values['vitaminC'] = None
         if kind == 'fndds':
             # "NFS" is the survey's word for "the usual kind".
             name = re.sub(r', NS as to [^,]*', '', name)
@@ -130,6 +139,11 @@ def ifct(folder):
             'vitaminK': small(r.vitk1, r.vitk2, unit=ug), 'b1': small(r.thia, unit=mg), 'b2': small(r.ribf, unit=mg),
             'b3': small(r.nia, unit=mg), 'b5': small(r.pantac, unit=mg), 'b6': small(r.vitb6c, unit=mg), 'folate': small(r.folsum, unit=ug),
         }
+        # All fish and shellfish of this package have mcg of vitamin B6 where it says mg. Two eggs have 25 times what the others have.
+        if values['b6'] and values['b6'] > 40:
+            values['b6'] /= 1000
+        elif values['b6'] and values['b6'] > 4:
+            values['b6'] = None
         # Its names in the languages of India, without the names of the languages.
         local = r.lang if isinstance(r.lang, str) else ''
         local = re.sub(r'\[[^\]]*\]', ' ', local)
@@ -165,6 +179,12 @@ MORE = [
 # More than this in 100 g is a mistake of whoever typed it in, or a pill.
 MOST = {'cholesterol': 3000, 'sodium': 40000, 'calcium': 3000, 'iron': 100, 'potassium': 6000, 'magnesium': 1000, 'phosphorus': 3000, 'zinc': 60,
         'vitaminC': 2000, 'vitaminA': 3000, 'vitaminD': 50, 'vitaminE': 100, 'b1': 20, 'b2': 20, 'b3': 100, 'b6': 20, 'folate': 2000, 'b12': 50}
+
+# Less is possible in food that is no supplement. What is above is mostly mcg typed in as mg, or the percent of a label.
+MOST_IN_FOOD = {'calcium': 2300, 'iron': 50, 'potassium': 5000, 'magnesium': 800, 'phosphorus': 2000, 'zinc': 25, 'vitaminC': 600, 'vitaminA': 1600,
+                'vitaminD': 30, 'vitaminE': 70, 'b1': 6, 'b2': 6, 'b3': 50, 'b6': 6, 'folate': 800, 'b12': 30}
+SUPPLEMENT = r'protein|whey|vitamin|supplement|gumm|yeast|gainer|collagen|hydrat|pre.?workout|nutri|360 all|isolate|electro'
+IRON_RICH = r'cumin|jeera|turmeric|haldi|masala|spice|herb|thyme|basil|cocoa|cacao'
 
 SALTY = r'salt|masala|soup|pickle|achar|sauce|noodle|season|stock|cube|papad|papa?ddam|paste|mix|powder|spice|chutney|olive|rasam|sambar|chaat'
 
@@ -217,6 +237,8 @@ def products(folder):
             why['no or impossible values'] += 1
             continue
         for k, most in MOST.items():
+            if k in MOST_IN_FOOD and not re.search(SUPPLEMENT, name, re.I) and not (k == 'iron' and re.search(IRON_RICH, name, re.I)):
+                most = min(most, MOST_IN_FOOD[k])
             if values[k] is not None and values[k] > most:
                 values[k] = None
         # A part that is more than the whole was typed in wrongly. The rest of the label still fits.

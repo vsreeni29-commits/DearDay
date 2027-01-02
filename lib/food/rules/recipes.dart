@@ -60,7 +60,11 @@ List<Food> readRecipes(Uint8List bytes) {
         Nutrient.magnesium: ?some('magnesium_mg'),
         Nutrient.phosphorus: ?some('phosphorus_mg'),
         Nutrient.potassium: ?some('potassium_mg'),
-        Nutrient.sodium: ?some('sodium_mg'),
+        Nutrient.sodium: ?switch (some('sodium_mg')) {
+          // Some soups of the file have as much salt as sea water five times over.
+          final v? when v > 2000 && !_salty.hasMatch(name) => null,
+          final v => v,
+        },
         Nutrient.zinc: ?some('zinc_mg'),
         Nutrient.copper: ?some('copper_mg'),
         Nutrient.manganese: ?some('manganese_mg'),
@@ -88,6 +92,7 @@ List<Food> readRecipes(Uint8List bytes) {
   return foods.values.toList();
 }
 
+final _salty = RegExp(r'pickle|achaar|\bpapad|(?:chat|chaat|garam|kashmiri|sambar|rasam) masala', caseSensitive: false);
 final _row = RegExp(r'<row\b[^>]*?(?:/>|>(.*?)</row>)', dotAll: true), _string = RegExp(r'<si\b[^>]*>(.*?)</si>', dotAll: true);
 final _cell = RegExp(r'<c\b([^>]*?)(?:/>|>(.*?)</c>)', dotAll: true), _text = RegExp(r'<t\b[^>]*>(.*?)</t>', dotAll: true);
 final _value = RegExp(r'<v>(.*?)</v>', dotAll: true), _place = RegExp(r'\br="([A-Z]+)\d+"'), _sign = RegExp(r'&(#x?[0-9a-fA-F]+|\w+);');

@@ -35,19 +35,19 @@ enum Nutrient {
   zinc('Zinc', 'mg', NutrientGroup.minerals),
   copper('Copper', 'mg', NutrientGroup.minerals),
   manganese('Manganese', 'mg', NutrientGroup.minerals),
-  selenium('Selenium', 'µg', NutrientGroup.minerals),
-  vitaminA('Vitamin A', 'µg', NutrientGroup.vitamins),
+  selenium('Selenium', 'mcg', NutrientGroup.minerals),
+  vitaminA('Vitamin A', 'mcg', NutrientGroup.vitamins),
   vitaminC('Vitamin C', 'mg', NutrientGroup.vitamins),
-  vitaminD('Vitamin D', 'µg', NutrientGroup.vitamins),
+  vitaminD('Vitamin D', 'mcg', NutrientGroup.vitamins),
   vitaminE('Vitamin E', 'mg', NutrientGroup.vitamins),
-  vitaminK('Vitamin K', 'µg', NutrientGroup.vitamins),
+  vitaminK('Vitamin K', 'mcg', NutrientGroup.vitamins),
   b1('Vitamin B1, thiamine', 'mg', NutrientGroup.vitamins),
   b2('Vitamin B2, riboflavin', 'mg', NutrientGroup.vitamins),
   b3('Vitamin B3, niacin', 'mg', NutrientGroup.vitamins),
   b5('Vitamin B5, pantothenic acid', 'mg', NutrientGroup.vitamins),
   b6('Vitamin B6', 'mg', NutrientGroup.vitamins),
-  folate('Vitamin B9, folate', 'µg', NutrientGroup.vitamins),
-  b12('Vitamin B12', 'µg', NutrientGroup.vitamins),
+  folate('Vitamin B9, folate', 'mcg', NutrientGroup.vitamins),
+  b12('Vitamin B12', 'mcg', NutrientGroup.vitamins),
   choline('Choline', 'mg', NutrientGroup.vitamins),
   water('Water', 'g', NutrientGroup.other),
   caffeine('Caffeine', 'mg', NutrientGroup.other),
@@ -65,7 +65,7 @@ enum Nutrient {
             if (n.group == group) n,
         ];
 
-  /// "62 g", "0.89 µg", "1,840 kcal"
+  /// "62 g", "0.89 mcg", "1,840 kcal"
   String show(double amount) => '${number(amount)} $unit';
 
   /// Short, but a little is never shown as nothing.

@@ -36,7 +36,7 @@ class Wrong extends StatelessWidget {
 }
 
 /// Keeps a number and its unit on one line: "237 g", "1:15 pm".
-String together(String text) => text.replaceAllMapped(RegExp(r'(\d) (g|ml|mg|µg|kcal|kg|am|pm)\b'), (m) => '${m[1]}\u00A0${m[2]}');
+String together(String text) => text.replaceAllMapped(RegExp(r'(\d) (g|ml|mg|mcg|kcal|kg|am|pm)\b'), (m) => '${m[1]}\u00A0${m[2]}');
 
 /// The edge of a field with its name inside it, above what is written.
 class _Edge extends OutlineInputBorder {

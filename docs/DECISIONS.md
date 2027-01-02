@@ -204,6 +204,21 @@ Decided earlier and still true: daily targets are typed in by the owner. The Ind
 | 80 Indian dishes, from the plan | 343 MB | 29 | 29%, and 79% of the dishes it knows |
 | 101 mostly Western dishes, from the plan | 10 MB | 9 | 1% |
 
+## 4k. Step 6 corrections, Food (2027-01-02, owner request and answers)
+
+The owner tested Food and asked for two corrections. "Everything else is fine otherwise." This replaces "no advice and no diet plan" and "the app suggests no numbers" of section 4j.
+
+| Question | Decision |
+|---|---|
+| Units | Small amounts are written in mcg. Each nutrient has its proper unit everywhere |
+| Who works out the targets | The app, from weight, height, age, lifestyle and a goal. It works out BMI and the energy the body uses, and from that targets for all main and small nutrients in the right proportion for this person. Typing one's own targets stays possible |
+| Goals to choose from | Build muscle (bulk), lose weight, cut, lose fat, build muscle and lose fat, build muscle and lose visceral fat, build muscle and lose belly fat |
+| What is fulfilled | Shown for every target |
+| Tables for vitamins and minerals | **Indian first:** ICMR-NIN 2020 for sex, age and activity. Where India gives no number, the American one. Each target says where it comes from |
+| After a new weight | **The app asks first**, with old and new targets side by side, and only when the change is big enough to matter |
+| How fast | **A pace is picked:** gentle, steady or faster, all within safe limits, shown in kg per week and calories per day |
+| Belly fat and visceral fat | Food and exercises cannot choose where fat goes, so these goals get the same calories as "build muscle and lose fat". **The waist is kept too**, with a curve like the weight, and compared with the height |
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:

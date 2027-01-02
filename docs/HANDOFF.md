@@ -3,7 +3,7 @@
 **Date:** 2 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** the newest commit that changes `lib/`. That is `88bb3ec`. The full run on GitHub of `1f49fcf`, which has the same app code and a corrected check, passed, and its test app is the one in the demo of Step 6
-**Latest owner request (1 Jan 2027):** "I accept step 5 goals, so they are fine. So you can go ahead." Step 6, Food, is open. The owner answered six questions about it on the same day, see `docs/DECISIONS.md` section 4j
+**Latest owner request (2 Jan 2027):** the owner tested Step 6, Food, and asked for two corrections. "Everything else is fine otherwise." (1) Units: small amounts such as selenium are in mcg, but the app seems to count them in mg. (2) Targets worked out by the app: the owner enters weight, height, age, lifestyle and a goal (build muscle, lose weight, cut, lose fat, build muscle and lose fat, visceral fat or belly fat), and the app works out BMI, the energy used and targets for all main and small nutrients, in the right proportion for this person, and shows how much is fulfilled. Typing one's own targets stays possible. This is no acceptance of Step 6 yet
 **Last completed action:** Food is built and passed every check. Its demo was given to the owner on 2 January 2027: pictures held both ways and in the four skies, the private preview, the test app and a checklist. The owner's acceptance is pending. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
 
 ## Where each step stands
@@ -16,7 +16,7 @@
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
 | 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
-| 6 Food | Yes | Automated, all pass | Yes | No, **waiting for the owner** |
+| 6 Food | Yes. **Two corrections are being made** | Automated, all pass before the corrections | Yes, once | No, corrections asked for on 2 Jan 2027 |
 | 7 Final integration and release | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
@@ -137,6 +137,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Known problems
 
+- Found after the owner's test of Step 6, being corrected: all 117 fish and shellfish and 2 egg entries of the Indian food tables have vitamin B6 1,000 times too high. That was a mistake in the package the values come from. And "µg" in the app's font looks almost like "mg", so selenium, which was counted rightly, read as mg. It will be written "mcg", as on Indian labels.
 - Found and corrected in Step 6: the private preview's viewer hands out only some kinds of files and no archives, so no food could have been found there. `tool/build_preview.sh` writes the foods as text for it. After a change to the preview, look for a food in the stand-in for its viewer, not only in a plain local browser.
 - Found and corrected in Step 6: closing the camera page and opening it again at once could leave it without a picture, because the camera's library lets go of whichever camera is on, not only of the one that is closed. There is one camera at a time now, and opening waits for the one before (`DevicePictures.open`, `test/food/one_camera_test.dart`).
 - Found and corrected in Step 6: the calories that were promised next to the weight were missing. They stand below the curve now, for the same days (`caloriesOf` in `calories.dart`). A year is read with its calories only, because reading everything took half a second here.
