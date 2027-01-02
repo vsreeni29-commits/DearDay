@@ -1,0 +1,220 @@
+# Checks the app and builds the downloads. Only a version tag such as v1.0.0 releases them, and only after every check passed.
+# docs/RELEASE.md says how that is done. Such a tag is made when the owner says so.
+name: Build and test
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    tags: ['v*']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - run: sudo apt-get update -q && sudo apt-get install -qy libsqlite3-dev fonts-noto-color-emoji
+      - run: tool/get_onnx.sh
+      - run: flutter analyze
+      - run: flutter test --concurrency=4
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/*.properties', 'pubspec.lock') }}
+      - run: flutter build apk --release
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+      - name: Check what the app may do
+        run: python3 tool/check_apk.py build/app/outputs/flutter-apk/app-release.apk
+      - run: mkdir out && cp build/app/outputs/flutter-apk/app-release.apk out/dear-day-test.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dear-day-test-apk
+          path: out/dear-day-test.apk
+          retention-days: 30
+
+  # The app under its real name. In the run of a version tag it is signed with the owner's key and is the file that is released.
+  # In every other run the key is made here and thrown away, and only the emulator below ever gets the file.
+  real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/*.properties', 'pubspec.lock') }}
+      - run: tool/real_app.sh ${{ github.ref_type == 'tag' && 'release' || 'rehearsal' }}
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+          DEAR_DAY_KEY_FILE: ${{ github.ref_type == 'tag' && secrets.DEAR_DAY_KEY_FILE || '' }}
+          DEAR_DAY_KEY_PASSWORD: ${{ github.ref_type == 'tag' && secrets.DEAR_DAY_KEY_PASSWORD || '' }}
+      - run: mkdir out && cp build/app/outputs/flutter-apk/app-release.apk out/real.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: for-the-checks-only-do-not-install
+          path: out/real.apk
+          retention-days: 1
+
+  # Installs the same APK on a clean Android and uses it like a person would.
+  device:
+    needs: [android, real]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, model: pixel_6 }
+          - { api: 29, model: pixel_6 }
+          - { api: 36, model: pixel_tablet, only: tablet }
+          - { api: 36, model: pixel_tablet, only: money }
+          - { api: 36, model: pixel_tablet, only: goals }
+          - { api: 36, model: pixel_tablet, only: food }
+          - { api: 36, model: pixel_tablet, only: links }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: dear-day-test-apk }
+      - uses: actions/download-artifact@v8
+        if: matrix.only == 'links'
+        with: { name: for-the-checks-only-do-not-install }
+      - name: Start Android ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          tools=$ANDROID_HOME/cmdline-tools/latest/bin
+          package="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          # Both tools must look for the phone in the same place.
+          export ANDROID_AVD_HOME=$HOME/.android/avd && mkdir -p "$ANDROID_AVD_HOME"
+          # The download breaks off now and then.
+          for try in 1 2 3; do
+            (yes 2> /dev/null || true) | $tools/sdkmanager --install emulator platform-tools "$package" > /dev/null && break
+            [ $try -lt 3 ] && sleep 15 || exit 1
+          done
+          echo no | $tools/avdmanager create avd -n phone -k "$package" -d ${{ matrix.model }} > /dev/null
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
+          emulator=$!
+          for i in $(seq 1 140); do
+            if ! kill -0 $emulator 2> /dev/null; then echo 'The emulator stopped:'; tail -40 emulator.log; exit 1; fi
+            if [ "$(timeout 10 $ANDROID_HOME/platform-tools/adb shell getprop sys.boot_completed 2> /dev/null)" = 1 ]; then echo "Started after about $((i * 3)) seconds"; exit 0; fi
+            sleep 3
+          done
+          echo 'The emulator did not finish starting:'; tail -40 emulator.log; exit 1
+      - name: Use the app
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          tool/pen_keyboard/build.sh pen_keyboard.apk
+          python3 tool/device_check.py dear-day-test.apk pictures pen_keyboard.apk ${{ matrix.only }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-${{ matrix.api }}-${{ matrix.model }}-${{ matrix.only || 'all' }}-pictures
+          path: |
+            pictures
+            emulator.log
+          retention-days: 14
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: ./.github/actions/flutter
+      - run: flutter build windows --release
+      - name: Add the Microsoft runtime files, so nothing else has to be installed
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          foreach ($f in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item "$($crt.FullName)\$f" build\windows\x64\runner\Release }
+      - name: Open it twice and check that it keeps its data
+        shell: pwsh
+        run: tool\windows_check.ps1
+      - name: Check that Windows keeps and removes reminders
+        run: flutter test integration_test/reminders_test.dart -d windows
+      - name: Check that the photo model works and sends nothing
+        shell: pwsh
+        run: tool\windows_photo_model.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dear-day-windows
+          path: build/windows/x64/runner/Release
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-pictures
+          path: pictures
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Puts the files together as they would be offered. Every run does this, so a release does nothing for the first time.
+  pack:
+    needs: [real, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: for-the-checks-only-do-not-install }
+      - uses: actions/download-artifact@v8
+        with: { name: dear-day-windows, path: windows-app }
+      - run: python3 tool/pack_release.py real.apk windows-app out ${TAG:+"$TAG"}
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files
+          path: out
+          retention-days: 7
+
+  # The only part that can publish anything. It needs a version tag and every check.
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, android, real, device, windows, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v8
+        with: { name: release-files, path: out }
+      - run: gh release create "$TAG" out/* --verify-tag --title "Dear Day ${TAG#v}" --notes-file "docs/releases/${TAG#v}.md"
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}

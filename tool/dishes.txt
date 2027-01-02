@@ -1,0 +1,326 @@
+# What the photo recognition can name. "name | what it looks like | words to search for, when they are others".
+Idli | round white steamed rice cakes, soft and fluffy
+Masala dosa | long rolled crisp brown crepe filled with potato | dosa with filling
+Plain dosa | thin crisp golden crepe of rice batter, folded or rolled | dosa
+Rava dosa | lacy crisp crepe with many holes, of semolina | rava dosa
+Set dosa | small stack of soft thick spongy pancakes | dosa
+Neer dosa | thin soft white rice crepe, folded in a triangle | dosa
+Uttapam | thick pancake topped with onion, tomato and chilli
+Pesarattu | green crepe of moong beans
+Adai | thick brown lentil crepe
+Medu vada | fried savoury doughnut of lentils, with a hole | vada
+Dahi vada | lentil balls soaked in yogurt with spices on top | vada
+Sambar | thin orange lentil stew with vegetables, in a bowl
+Rasam | thin spicy brown tamarind soup
+Coconut chutney | white coconut paste with mustard seeds
+Green chutney | bright green coriander and mint sauce | chutney coriander
+Tomato chutney | red tomato paste
+Upma | white or yellow savoury semolina porridge with vegetables
+Vermicelli upma | thin short noodles with vegetables and mustard seeds | semiya upma
+Pongal | soft mashed yellow rice and lentils with cashews and black pepper
+Poha | yellow flattened rice with onion, peanuts and coriander
+Sabudana khichdi | small translucent tapioca pearls with peanuts
+Sabudana vada | round fried golden patties of tapioca pearls
+Idiyappam | white steamed nests of thin rice noodles | string hoppers
+Appam | white bowl-shaped lacy pancake with a soft centre
+Puttu | white steamed cylinder of rice flour and coconut
+Paniyaram | small round golden balls of batter, from a mould
+Parotta | flaky layered round flatbread | paratha
+Chapati | thin round brown flatbread with dark spots | chapati
+Phulka | small puffed thin flatbread | chapati
+Aloo paratha | round flatbread stuffed with potato, with butter on top | paratha potato
+Plain paratha | brown layered pan-fried flatbread | paratha
+Methi thepla | yellow flatbread with green fenugreek leaves | thepla
+Naan | white puffed oval flatbread with charred spots
+Garlic naan | flatbread with garlic and green coriander on top | naan
+Amritsari kulcha | crisp stuffed flatbread with butter, served with chickpeas | kulcha
+Bajra roti | thick grey millet flatbread | bajra roti
+Ragi mudde | dark brown smooth ball of finger millet | ragi
+Puri | small puffed golden fried bread | puri
+Puri bhaji | puffed fried bread with yellow potato curry | puri
+Chole bhature | large puffed fried bread with brown chickpea curry
+Khakhra | thin round crisp brown cracker bread
+Aloo gobi | dry yellow curry of cauliflower florets and potato
+Aloo methi | dry potato cubes with dark green fenugreek leaves | potato fenugreek
+Aloo matar | potato and green peas in red gravy | potato peas curry
+Aloo jeera | dry potato cubes with cumin seeds | potato cumin
+Dum aloo | small whole potatoes in red gravy | potato curry
+Bhindi masala | dry cooked pieces of green okra with onion | okra
+Baingan bharta | smoky mashed eggplant | eggplant
+Cabbage poriyal | dry shredded cabbage with coconut and mustard seeds | cabbage cooked
+Beans poriyal | chopped green beans with coconut | green beans cooked
+Mixed vegetable curry | carrot, beans and peas in gravy | vegetable curry
+Navratan korma | creamy yellow curry with vegetables, fruit and nuts | vegetable korma
+Malai kofta | fried balls in a creamy orange gravy | kofta
+Palak paneer | white cheese cubes in a thick dark green spinach gravy
+Paneer butter masala | white cheese cubes in a creamy orange tomato gravy | paneer curry
+Kadai paneer | cheese cubes with capsicum and onion in thick red gravy | paneer curry
+Matar paneer | white cheese cubes and green peas in red gravy | paneer peas curry
+Paneer tikka | grilled cheese cubes with capsicum on a skewer | paneer
+Paneer bhurji | scrambled crumbled cheese with onion and tomato | paneer
+Dal tadka | yellow lentils with tempered cumin and chilli on top | dal
+Dal makhani | dark brown creamy black lentils with cream on top | dal makhani
+Chana masala | whole chickpeas in a thick dark brown onion gravy | chickpeas
+Rajma | red kidney beans in thick brown gravy | kidney beans
+Rajma chawal | red kidney beans curry on white rice | kidney beans rice
+Kadhi | yellow yogurt curry with fritters | kadhi
+Sprouts curry | sprouted beans with spices | mung beans sprouted
+Misal pav | spicy red sprouts curry with crunchy mix on top, and bread rolls
+Pav bhaji | mashed red vegetable curry with butter and bread rolls
+Vada pav | potato fritter inside a bread roll with chutney
+Dabeli | bread roll filled with sweet potato mix, pomegranate and peanuts
+Dal khichdi | soft yellow rice and lentils cooked together | khichdi
+Bisi bele bath | spicy brown rice, lentils and vegetables mash | bisi bele bath
+Steamed rice | plain white cooked rice | rice white cooked
+Brown rice | cooked brown rice | rice brown cooked
+Jeera rice | white rice with cumin seeds | rice cooked made with oil
+Curd rice | white rice mixed with yogurt, mustard seeds and curry leaves | curd rice
+Lemon rice | yellow rice with peanuts and curry leaves
+Tamarind rice | brown sour rice with peanuts | tamarind rice
+Tomato rice | red rice with tomato | tomato rice
+Coconut rice | white rice with grated coconut | coconut rice
+Vegetable pulao | rice with peas, carrot and beans | pulao
+Chicken biryani | spiced yellow and white long grain rice with chicken and fried onion | biryani chicken
+Vegetable biryani | spiced yellow and white long grain rice with vegetables | biryani vegetables
+Mutton biryani | spiced long grain rice with pieces of mutton | biryani meat
+Egg biryani | spiced long grain rice with a boiled egg on top | biryani
+Fried rice | rice fried with chopped vegetables and soy sauce
+Egg fried rice | rice fried with scrambled egg | fried rice
+Chicken fried rice | rice fried with chicken pieces | rice fried with chicken
+Chicken curry | pieces of chicken in brown or red gravy
+Butter chicken | chicken pieces in creamy orange tomato gravy
+Tandoori chicken | red roasted chicken leg with charred spots | tandoori chicken
+Chicken tikka | boneless red grilled chicken pieces on a skewer | chicken tikka
+Chicken 65 | small deep-fried red chicken pieces with curry leaves | chicken fried
+Chicken lollipop | fried chicken wings shaped like lollipops | chicken wing fried
+Chicken wings | glazed fried chicken wings | chicken wing
+Fried chicken | crisp breaded chicken pieces | chicken fried coated
+Grilled chicken breast | sliced grilled chicken breast | chicken breast grilled
+Chicken soup | clear soup with chicken and vegetables
+Mutton curry | pieces of mutton with bone in dark brown gravy | goat curry
+Keema | minced meat curry with peas | keema
+Seekh kebab | long minced meat kebabs from a skewer | kebab
+Hara bhara kabab | flat round green vegetable patties | kebab vegetable
+Shami kebab | round flat brown meat patties | kebab
+Fish curry | pieces of fish in a red or yellow gravy
+Fried fish | whole or sliced fish fried brown with masala | fish fried
+Grilled fish | grilled fish fillet with lemon | fish baked broiled
+Prawn curry | prawns in an orange gravy | shrimp curry
+Fried prawns | fried prawns | shrimp fried
+Egg curry | boiled eggs in red or brown gravy | egg curry
+Boiled egg | boiled egg cut in half, white with yellow yolk | egg boiled
+Fried egg | fried egg, sunny side up, white with yellow yolk | egg fried
+Omelette | folded yellow omelette with onion and chilli | egg omelet
+Scrambled eggs | soft yellow scrambled eggs | scrambled egg
+Egg bhurji | scrambled egg with onion, tomato and chilli | scrambled egg with onions
+Thali | round steel plate with many small bowls of curries, rice and bread | thali
+Papad | thin round crisp wafer
+Masala papad | crisp wafer with chopped onion and tomato on top | papad
+Pickle | oily red mango pieces in spice | pickle mango
+Raita | white yogurt with cucumber and spices | raita
+Green salad | fresh lettuce, cucumber and tomato | salad lettuce
+Kachumber salad | chopped cucumber, tomato and onion | salad cucumber tomato
+Sprouts salad | sprouted moong beans with onion and tomato | mung beans sprouted
+Fruit salad | bowl of mixed cut fruit
+Caesar salad | lettuce with croutons, cheese and creamy dressing
+Greek salad | tomato, cucumber, olives and white feta cheese
+Samosa | fried brown triangular pastry with a thick crust
+Kachori | round puffed fried brown pastry
+Onion pakoda | irregular crisp fried onion fritters | pakora
+Bread pakora | fried triangle of bread in gram flour batter | bread pakora
+Mirchi bajji | long green chilli fried in batter | pakora
+Aloo tikki | flat round fried potato patties | potato patty
+Veg cutlet | oval breaded fried vegetable patty | cutlet vegetable
+Spring roll | long crisp fried rolls with vegetables | egg roll
+Pani puri | small round hollow crisp balls with spicy water
+Sev puri | small flat crackers with potato, chutney and thin yellow sev
+Bhel puri | puffed rice with onion, tomato, chutney and sev
+Papdi chaat | crisp crackers with yogurt, chutneys and sev
+Dahi puri | small hollow crisp balls filled with yogurt and sev
+Dhokla | square yellow spongy steamed cake with mustard seeds and green chilli
+Khandvi | small yellow rolled strips with coconut and mustard seeds
+Patrode | rolled and sliced colocasia leaves, green and brown spiral slices
+Murukku | crisp brown spiral snack of rice flour
+Chakli | crisp brown spiral snack with ridges | chakli
+Chivda | dry mix of flattened rice, peanuts and curry leaves
+Mixture | dry fried mix of sev, peanuts and lentils | namkeen mixture
+Banana chips | thin round yellow fried banana slices
+Potato chips | thin crisp potato slices
+Makhana | white puffed lotus seeds | makhana
+Popcorn | white popped corn
+Roasted peanuts | brown roasted peanuts | peanuts roasted
+Peanut chikki | flat brown brittle of peanuts and jaggery | chikki
+Gulab jamun | dark brown round balls in sugar syrup
+Rasgulla | white round spongy balls in clear syrup
+Rasmalai | flat white discs in yellow saffron milk with pistachio
+Jalebi | bright orange spiral sweet, sticky with syrup
+Besan laddu | round yellow-brown ball of gram flour | besan laddu
+Boondi laddu | round orange ball of tiny fried drops | boondi laddu
+Motichoor laddu | smooth orange ball of very tiny drops | laddu
+Coconut laddu | white round ball of grated coconut | coconut laddu
+Modak | white pleated dumpling shaped like a teardrop
+Kaju katli | thin white diamond-shaped cashew sweet with silver leaf
+Milk barfi | square white milk sweet | burfi
+Mysore pak | porous yellow block of gram flour and ghee
+Soan papdi | flaky pale yellow threads in a cube
+Peda | small flat round milk sweet with a dent | peda
+Balushahi | round flaky glazed brown sweet, like a small doughnut | balushahi
+Ghevar | round disc like a honeycomb, topped with cream and nuts
+Gujhia | half-moon fried pastry with a pleated edge, filled with khoya
+Gajar ka halwa | grated orange-red carrot pudding with nuts | carrot halwa
+Moong dal halwa | grainy golden brown dessert of lentils with almonds | halwa
+Sooji halwa | soft golden semolina pudding with cashews | halwa semolina
+Kheer | white milk pudding of rice with almonds, pistachio and raisins | rice pudding
+Phirni | smooth thick milk pudding in a clay bowl, with pistachio | rice pudding
+Vermicelli kheer | white milk pudding with thin noodles and nuts | vermicelli kheer
+Kulfi | frozen milk ice cream on a stick or cut in slices
+Falooda | tall glass of pink milk with noodles, basil seeds and ice cream
+Shrikhand | thick yellow sweet strained yogurt | shrikhand
+Rabri | thick creamy reduced milk with nuts | rabri
+Tea with milk | cup of light brown milk tea | tea hot with milk
+Black tea | cup of clear reddish brown tea | tea hot black
+Green tea | cup of clear pale green tea | tea hot green
+Coffee with milk | light brown coffee with foam in a steel tumbler or cup | coffee latte
+Black coffee | cup of black coffee | coffee brewed
+Cappuccino | cup of coffee with milk foam art
+Glass of milk | glass of plain white milk | milk whole
+Hot chocolate | cup of brown chocolate drink
+Buttermilk | glass of thin white drink with coriander and cumin | buttermilk
+Lassi | tall glass of thick white yogurt drink | lassi
+Mango lassi | glass of thick yellow mango yogurt drink | mango lassi
+Solkadhi | glass of pink kokum and coconut milk drink | kokum
+Orange juice | glass of orange juice
+Sugarcane juice | glass of pale green cloudy juice | sugar cane
+Lemon juice | glass of lemon water with mint | lemonade
+Coconut water | green coconut with a straw | coconut water
+Soft drink | glass of dark cola with ice | cola
+Smoothie | tall glass of thick fruit smoothie
+Milkshake | tall glass of milkshake with cream | milk shake
+Protein shake | shaker bottle with protein drink | whey protein
+Water | glass of clear water | water tap
+Beer | glass of golden beer with foam
+Red wine | glass of red wine | wine red
+Curd | bowl of plain white yogurt | yogurt whole milk plain
+Fruit yogurt | cup of yogurt with berries | yogurt fruit
+Paneer | white cubes of fresh cheese | paneer
+Cheese slice | yellow slices of cheese | cheese american
+Butter | yellow block of butter
+Ghee | jar of golden clarified butter
+Jaggery | brown lumps of raw sugar | jaggery
+Honey | jar of golden honey
+Jam | red fruit jam on bread | jam
+Peanut butter | brown spread in a jar
+Oats porridge | bowl of cooked oats with fruit | oatmeal
+Cornflakes with milk | golden flakes in a bowl of milk | corn flakes
+Muesli | dry mix of oats, nuts and raisins
+Bread slice | slices of white bread | bread white
+Brown bread | slices of brown wheat bread | bread whole wheat
+Toast | toasted bread slices with butter | bread white toasted
+Bun | round soft bread roll | roll white
+Garlic bread | slices of baguette with garlic butter and herbs
+Croissant | golden crescent-shaped flaky pastry
+Sandwich | triangle bread sandwich with vegetables
+Grilled sandwich | toasted sandwich with grill marks, filled with cheese | sandwich cheese grilled
+Club sandwich | tall layered sandwich with toothpicks
+Burger | round bun with a patty, lettuce and cheese | hamburger
+Veg burger | round bun with a vegetable patty | veggie burger
+Hot dog | sausage in a long bun
+Wrap | rolled flatbread with filling | wrap sandwich
+Kathi roll | flatbread rolled around meat or paneer, in paper | chicken wrap
+Shawarma | flatbread rolled around sliced grilled meat with sauce | shawarma
+Falafel | round brown fried balls of chickpea
+Hummus | smooth beige dip with olive oil
+Tacos | folded corn tortillas with filling
+Burrito | thick rolled tortilla with filling
+Nachos | triangular corn chips with melted cheese
+Quesadilla | folded grilled tortilla with cheese
+Pizza | round pizza with melted cheese
+Margherita pizza | pizza with tomato, white mozzarella and basil | pizza cheese
+Pepperoni pizza | pizza with round red sausage slices
+Chicken pizza | pizza with pieces of chicken | pizza with meat
+Paneer pizza | pizza with cheese cubes, capsicum and onion | pizza vegetables
+Pasta | pasta in sauce
+White sauce pasta | penne in creamy white sauce | pasta with cream sauce
+Red sauce pasta | penne in red tomato sauce | pasta with tomato-based sauce
+Spaghetti bolognese | spaghetti with red meat sauce | spaghetti meat sauce
+Macaroni and cheese | small elbow pasta in yellow cheese sauce
+Lasagna | layered baked pasta with cheese and sauce
+Noodles | stir-fried noodles with vegetables | chow mein
+Instant noodles | bowl of curly yellow noodles | maggi noodles
+Ramen | bowl of noodle soup with egg
+Thukpa | bowl of noodle soup with vegetables, Tibetan | noodle soup
+Pad thai | flat rice noodles with egg, peanuts and lime
+Steamed momo | white pleated steamed dumplings with red sauce | dumpling
+Fried momo | golden fried pleated dumplings | dumpling fried
+Manchurian | dark brown fried vegetable balls in soy gravy | manchurian
+Chilli chicken | glossy dark red chicken pieces with green capsicum | chilli chicken
+Chilli paneer | glossy cheese cubes with green capsicum | chilli paneer
+Sushi | small rolls of rice with fish and seaweed
+Tomato soup | bowl of smooth red soup | soup tomato
+Sweet corn soup | bowl of thick pale soup with corn | soup corn
+Vegetable soup | bowl of clear soup with chopped vegetables | soup vegetable
+Lentil soup | bowl of smooth yellow soup | soup lentil
+French fries | long thin golden fried potato sticks | french fries
+Mashed potato | smooth white mashed potato | potato mashed
+Boiled potato | plain boiled potatoes, peeled | potato boiled
+Sweet potato | orange or purple cooked sweet potato
+Corn on the cob | yellow corn on the cob | corn cooked
+Boiled vegetables | steamed broccoli, carrot and beans | vegetables mixed cooked
+Steak | grilled beef steak with brown crust | beef steak
+Roast lamb | lamb chops or roast | lamb chop
+Baked beans | beans in red tomato sauce
+Tofu | white cubes of firm tofu
+Mushroom curry | mushrooms in brown gravy | mushrooms cooked
+Pancakes | stack of round golden pancakes with syrup
+Waffles | square golden waffles with a grid
+French toast | slices of bread fried in egg
+Apple pie | slice of pie with apple filling | pie apple
+Chocolate cake | slice of dark brown cake with icing | cake chocolate
+Sponge cake | plain yellow cake slice | cake sponge
+Fruit cake | brown cake with dried fruit | cake fruit
+Birthday cake | round decorated cream cake | cake white with icing
+Cheesecake | slice of white creamy cake on a biscuit base
+Cupcake | small cake in a paper cup with cream | cupcake
+Brownie | square dark chocolate cake
+Muffin | small round cake with a domed top
+Doughnut | ring-shaped fried dough with glaze
+Cookies | round baked cookies with chocolate chips | cookie chocolate chip
+Biscuits | plain flat rectangular tea biscuits | biscuit
+Chocolate bar | brown blocks of chocolate | candy milk chocolate
+Ice cream | scoops of ice cream in a cup or cone
+Custard | smooth yellow pudding with fruit | custard
+Pudding | set dessert on a plate | pudding
+Apple | red apple | apple raw
+Banana | yellow bananas | banana raw
+Mango | yellow-orange mango, whole or cut | mango raw
+Orange | orange fruit, whole or in segments | orange raw
+Papaya | orange flesh with black seeds | papaya raw
+Guava | green round fruit, white or pink inside | guava raw
+Grapes | bunch of green or black grapes | grapes raw
+Watermelon | red slices with green rind and black seeds | watermelon raw
+Muskmelon | round melon with netted skin, orange inside | cantaloupe raw
+Pineapple | yellow pineapple slices | pineapple raw
+Pomegranate | red seeds of pomegranate | pomegranate raw
+Strawberries | red strawberries | strawberries raw
+Kiwi | green slices with small black seeds | kiwi raw
+Pear | green or yellow pear | pear raw
+Chikoo | small brown fruit, sapota | sapodilla
+Custard apple | green knobbly fruit with white flesh | custard apple
+Jackfruit | yellow pods of jackfruit | jackfruit
+Lychee | red rough-skinned small fruit, white inside | litchis
+Dates | brown wrinkled dates | dates
+Raisins | small wrinkled dried grapes | raisins
+Figs | dried or fresh figs | figs
+Avocado | green avocado cut in half with a seed | avocado raw
+Almonds | brown whole almonds | almonds unroasted
+Cashews | white curved cashew nuts | cashews unroasted
+Walnuts | brown wrinkled walnut halves | walnuts
+Pistachios | green nuts in open beige shells | pistachio nuts
+Mixed nuts | bowl of different nuts | mixed nuts
+Cucumber | green cucumber slices | cucumber raw
+Tomato | red tomatoes | tomatoes raw
+Carrot | orange carrots | carrots raw
+Onion | red onion slices | onions raw
+Broccoli | green broccoli florets | broccoli cooked
+Spinach | fresh green spinach leaves | spinach raw
+Beetroot | dark red beetroot slices | beets cooked

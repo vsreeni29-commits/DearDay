@@ -1,0 +1,21 @@
+name: Flutter
+description: Gets the exact Flutter version and the locked packages.
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ${{ runner.temp }}/flutter
+          ~/.pub-cache
+          ~/AppData/Local/Pub/Cache
+        key: flutter-${{ runner.os }}-${{ env.FLUTTER_VERSION }}-${{ hashFiles('pubspec.lock') }}
+    - shell: bash
+      run: |
+        sdk=$(cygpath -u "$RUNNER_TEMP" 2>/dev/null || echo "$RUNNER_TEMP")/flutter
+        [ -d "$sdk/bin" ] || git clone -q --depth 1 -b "$FLUTTER_VERSION" https://github.com/flutter/flutter "$sdk"
+        (cygpath -w "$sdk/bin" 2>/dev/null || echo "$sdk/bin") >> "$GITHUB_PATH"
+        export PATH="$sdk/bin:$PATH"
+        flutter config --no-analytics --no-cli-animations > /dev/null
+        flutter --version
+        flutter pub get --enforce-lockfile

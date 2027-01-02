@@ -1,0 +1,59 @@
+name: dear_day
+description: "Plan, live and remember your day. Private and on your own device."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  archive: ^4.8.3
+  camera: ^0.12.2
+  drift: ^2.36.0
+  ffi: ^2.2.0
+  file_picker: ^13.6.3
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^23.2.0
+  flutter_riverpod: ^3.5.0
+  flutter_web_plugins:
+    sdk: flutter
+  image: ^4.15.1
+  material_ui: ^1.14.0
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  share_plus: ^13.3.1
+  sqlite3: ^3.9.4
+  timezone: ^0.11.2
+  zxing_lib: ^1.1.4
+
+dev_dependencies:
+  integration_test:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.2
+  fake_async: ^1.3.3
+  camera_platform_interface: ^2.15.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/emoji.json
+    - assets/food/
+    - assets/licences/
+    - assets/parchment/
+  fonts:
+    - family: Anek
+      fonts:
+        - asset: assets/fonts/AnekLatin.ttf
+
+# Android and Windows ship the engine that the sqlite3 package provides. Linux is only used to run tests.
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        linux: system
+        default: sqlite3
