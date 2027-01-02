@@ -152,11 +152,11 @@ Facts checked on 29 December 2026 by opening the actual data:
 - Changed by the owner on 1 January 2027: packaged products sold in India are built into the app, and a product that is not among them is typed in from its label once. The app stays without internet permission. Scanning uses the camera on Android; on Windows the number is typed.
 - Log by cups, pieces or grams. Shows calories, macros, vitamins, minerals, choline and selenium.
 - **A missing value is shown as "not measured", never as zero.** Daily totals say when they are incomplete. No source here covers iodine.
-- Daily targets are typed in by the owner.
+- Daily targets are worked out from weight, height, age, lifestyle, a goal and a pace, with the source of each number, for calories and all main and small nutrients. A number the owner types in counts instead. Each target says how much of it is fulfilled. Asked for by the owner on 2 January 2027, details in `docs/DECISIONS.md` section 4k.
 - **Photo**: a model on the device suggests the dish, the owner confirms it and enters the amount. A photo cannot show weight, oil or sugar, so it never sets calories by itself.
 - Photo limits known today: the best freely licensed Indian model found covers 80 dishes, and its author reports 75% accuracy. It is 343 MB before shrinking. A general model of about 10 MB covers 101 mostly Western dishes. Before this module starts, both are measured and the owner chooses using real numbers.
 - Changed by the owner on 1 January 2027, after the measurement: a newer model of 26 MB under the Apache licence is used. It had the right dish among its first three guesses for 86% of the test pictures, the two models above for 29% and 1%.
-- Added by the owner on 1 January 2027: the day is divided into Morning, Afternoon, Evening and Night. Body weight is kept with a curve. A small copy of a photo stays with the entry.
+- Added by the owner on 1 January 2027: the day is divided into Morning, Afternoon, Evening and Night. Body weight is kept with a curve, and since 2 January 2027 the waist too. A small copy of a photo stays with the entry.
 
 ### Final step: connecting the modules
 

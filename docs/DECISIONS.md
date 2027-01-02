@@ -219,6 +219,21 @@ The owner tested Food and asked for two corrections. "Everything else is fine ot
 | How fast | **A pace is picked:** gentle, steady or faster, all within safe limits, shown in kg per week and calories per day |
 | Belly fat and visceral fat | Food and exercises cannot choose where fat goes, so these goals get the same calories as "build muscle and lose fat". **The waist is kept too**, with a curve like the weight, and compared with the height |
 
+Choices made while building, which the owner was not asked about. They can change if the owner asks:
+
+| Area | What was built |
+|---|---|
+| Every number and its source | In `docs/superpowers/plans/2027-01-02-food-corrections.md` |
+| Own numbers | One that is typed in counts instead of the worked-out one until it is taken out. Protein, fat, carbohydrate and fibre are then shared out around it, so that the day still adds up. "Use only my own numbers" turns the working out off |
+| Numbers typed in before | Saving the goal asks whether they stay or make way |
+| One more goal | "Keep my weight", because somebody may have reached theirs |
+| Limits of safety | Nobody below 19 gets worked-out targets. Losing weight is refused below a BMI of 18.5. Calories never go below what the body uses at rest, or below 1,200. The form says that these are estimates for healthy adults and when to ask a doctor first |
+| Without a target | Water, alcohol, cholesterol and monounsaturated fat, with the reason on their page |
+| When the app asks about new targets | When calories would change by 50, protein by 5 g, or a number of the table with a new year of age. "Keep the old ones" holds until it changes as much again |
+| A day at a glance | How many targets are reached, the three furthest behind, and what is over its limit. Only what was measured counts |
+| A nutrient's page | Where its target comes from, the average of the days before with entries, and a warning when it is more than what is safe every day for years |
+| Earlier days | Keep the targets they had |
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:

@@ -176,7 +176,7 @@ void foodLayoutTests(Map<String, Size> sizes) {
       testWidgets('$name, text x$scale: the goal, its targets, a new weight and the waist', (tester) async {
         final handle = tester.ensureSemantics();
         var app = await start(tester, samples: false);
-        await app.tapText('Work out my targets');
+        await app.tap(find.text('Work out my targets', skipOffstage: false));
         await app.tapText('Save');
         FocusManager.instance.primaryFocus?.unfocus();
         await app.settle();

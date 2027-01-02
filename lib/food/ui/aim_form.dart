@@ -323,49 +323,44 @@ class _Result extends StatelessWidget {
       child: Text(together(words), style: anek(17, color: s.ink, height: 1.3)),
     );
     String kcal(int amount) => Nutrient.energy.show(amount.toDouble());
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      explicitChildNodes: true,
-      child: Container(
-        key: const ValueKey('aim-result'),
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
-        decoration: BoxDecoration(color: Theme.of(context).inputDecorationTheme.fillColor, borderRadius: BorderRadius.circular(22)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (p == null)
-              Text('Fill in the rest, and your targets stand here.', style: text.bodyLarge)
+    return Container(
+      key: const ValueKey('aim-result'),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      decoration: BoxDecoration(color: Theme.of(context).inputDecorationTheme.fillColor, borderRadius: BorderRadius.circular(22)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (p == null)
+            Text('Fill in the rest, and your targets stand here.', style: text.bodyLarge)
+          else ...[
+            Text(together(bmiWords(p.height, p.grams)), style: anek(18, weight: 600, color: s.ink, height: 1.3)),
+            if (plan == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(problem!, style: anek(18, weight: 650, color: Theme.of(context).colorScheme.error, height: 1.3)),
+              )
             else ...[
-              Text(together(bmiWords(p.height, p.grams)), style: anek(18, weight: 600, color: s.ink, height: 1.3)),
-              if (plan == null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(problem!, style: anek(18, weight: 650, color: Theme.of(context).colorScheme.error, height: 1.3)),
-                )
-              else ...[
-                const SizedBox(height: 10),
-                row('Your body uses at rest', kcal(plan.rest)),
-                row('It uses with your days', kcal(plan.uses)),
-                row('Your target a day', kcal(plan.energy), strong: true),
-                note(
-                  '${weekWords(plan.weekly)}.${plan.slower ? ' That is slower than you chose, because eating less would not be safe.' : ''}',
-                ),
-                for (final n in const [Nutrient.protein, Nutrient.carbs, Nutrient.fat, Nutrient.fibre])
-                  if (plan.targets[n] case final t?) row('${n.label}, ${t.kind.label.toLowerCase()}', n.show(t.amount!)),
-                note('With them come ${plan.targets.length - 5} more targets, for vitamins, minerals, choline and the kinds of fat.'),
-                if (p.aim!.builds && bmi(p.height, p.grams) >= 27.5)
-                  note('With a BMI above 27.5, "${Aim.muscleAndFat.label}" may fit you better.'),
-              ],
+              const SizedBox(height: 10),
+              row('Your body uses at rest', kcal(plan.rest)),
+              row('It uses with your days', kcal(plan.uses)),
+              row('Your target a day', kcal(plan.energy), strong: true),
+              note(
+                '${weekWords(plan.weekly)}.${plan.slower ? ' That is slower than you chose, because eating less would not be safe.' : ''}',
+              ),
+              for (final n in const [Nutrient.protein, Nutrient.carbs, Nutrient.fat, Nutrient.fibre])
+                if (plan.targets[n] case final t?) row('${n.label}, ${t.kind.label.toLowerCase()}', n.show(t.amount!)),
+              note('With them come ${plan.targets.length - 5} more targets, for vitamins, minerals, choline and the kinds of fat.'),
+              if (p.aim!.builds && bmi(p.height, p.grams) >= 27.5)
+                note('With a BMI above 27.5, "${Aim.muscleAndFat.label}" may fit you better.'),
             ],
-            const SizedBox(height: 8),
-            Text(
-              'These are estimates for healthy adults. Ask a doctor first if you are pregnant or breastfeeding, have an illness such as '
-              'diabetes or a kidney disease, or have had an eating disorder.',
-              style: text.bodySmall,
-            ),
           ],
-        ),
+          const SizedBox(height: 8),
+          Text(
+            'These are estimates for healthy adults. Ask a doctor first if you are pregnant or breastfeeding, have an illness such as '
+            'diabetes or a kidney disease, or have had an eating disorder.',
+            style: text.bodySmall,
+          ),
+        ],
       ),
     );
   }

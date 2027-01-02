@@ -75,7 +75,7 @@ Not for: anyone below 19, pregnancy and breastfeeding, and losing weight with a 
 
 ## Storage, version 9
 
-- `Persons`: from a day on: sex, year of birth, height in mm, lifestyle, goal (none: no worked-out targets from then on), pace, the weight it was worked out with, and what was last declined.
+- `Bodies`: from a day on: sex, year of birth, height in mm, lifestyle, goal (none: no worked-out targets from then on), pace, the weight it was worked out with, and what was last declined.
 - `Waists`: a day and millimetres, like `Weights`.
 
 ## Screens, tablet first
@@ -89,9 +89,9 @@ Not for: anyone below 19, pregnancy and breastfeeding, and losing weight with a 
 
 ## Order of work
 
-- [ ] Units and values, tests first, foods built again
-- [ ] `needs.dart` and `targets.dart`, tests first, with a grid of people that must all come out sensible
-- [ ] Version 9, fixture `backup_v9.dearday`, backup
-- [ ] Form, targets, fulfilled, question, waist: flows and every tested screen size with normal and double text
+- [x] Units and values, tests first, foods built again
+- [x] `needs.dart` and `targets.dart`, tests first, with a grid of people that must all come out sensible
+- [x] Version 9, fixture `backup_v9.dearday`, backup
+- [x] Form, targets, fulfilled, question, waist: flows and every tested screen size with normal and double text
 - [ ] Emulator check `food`: details typed in, targets there after a forced stop
 - [ ] Preview, pictures, test app, checklist, records
