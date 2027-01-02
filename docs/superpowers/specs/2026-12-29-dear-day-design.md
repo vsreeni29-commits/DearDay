@@ -162,9 +162,9 @@ Facts checked on 29 December 2026 by opening the actual data:
 
 | Link | What it does |
 |---|---|
-| Time to Activity | Send a PERT plan to the day's calendar |
-| Activity to Reflections | Write a reflection for an activity's time range |
-| Activity to Food | Open the food log from a meal activity |
+| Time to Activity | Every task that has a time stands among the day's activities by itself, in day, week and month, and counts. It is the same task in both places. Chosen by the owner on 2 January 2027 |
+| Activity to Reflections | Write a reflection for an activity's time range, and the same for a task |
+| Activity to Food | Open the food log from a meal activity. Logging food ticks the meal, with "Undo". Chosen by the owner on 2 January 2027 |
 | Expense to Goals | Salary, every recurring payment, EMIs and real spending feed the forecast and move its dates |
 
 ## 5. How each module gets approved

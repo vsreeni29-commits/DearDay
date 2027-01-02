@@ -247,6 +247,16 @@ Choices made while building, which the owner was not asked about. They can chang
 
 The links themselves come from the plan: Time to Activity, Activity to Reflections, Activity to Food, and Money to Goals, which has been there since Step 5.
 
+Details chosen while building. The owner was not asked about these one by one and can change them:
+
+| Area | What is built |
+|---|---|
+| A task in Activity | Carries a small hourglass in front of its time. Ticking it is the tick of Time, pressing it opens Time's own sheet. A finished one also says how long it really took |
+| A task that does not fit its day | Has no time, so it stays on the Time page only and does not count |
+| What counts | Planned tasks with their estimate, finished ones with the time they really took, or else their estimate |
+| Planning in Time | Still works around activities only, never around its own tasks. Reminders stay with activities, as chosen in Step 2 |
+| New activity | Is offered a time that no activity and no task has |
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:

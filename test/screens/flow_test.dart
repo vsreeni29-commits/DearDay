@@ -80,13 +80,13 @@ void main() {
 
   testWidgets('ticking updates the count, and the real time can be opened', (tester) async {
     final app = await startApp(tester);
-    expect(find.text('2 of 13 done today'), findsOneWidget);
+    expect(find.text('2 of 18 done today'), findsOneWidget);
     await app.tapText('Breakfast');
     await app.tap('done');
-    expect(find.text('3 of 13 done today'), findsOneWidget);
+    expect(find.text('3 of 18 done today'), findsOneWidget);
     expect(find.text('Really started'), findsOneWidget);
     await app.tap('done');
-    expect(find.text('2 of 13 done today'), findsOneWidget);
+    expect(find.text('2 of 18 done today'), findsOneWidget);
   });
 
   testWidgets('changing a repeated activity asks which days', (tester) async {

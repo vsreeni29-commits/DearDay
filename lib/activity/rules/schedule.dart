@@ -42,17 +42,12 @@ class Schedule {
     for (var i = -before; i <= after; i++)
       for (final o in _anchoredOn(day.add(i)))
         if (dayOf(o) == day) o,
-  ]..sort(_byTime);
+  ]..sort(Occurrence.byTime);
 
   List<Occurrence> between(Day first, Day last) => [for (var d = first; d <= last; d = d.add(1)) ...on(d)];
 
   /// The day in the app that an activity belongs to.
   Day dayOf(Occurrence o) => Day(((o.from - parts.morning) / minutesInDay).floor());
-
-  static int _byTime(Occurrence a, Occurrence b) {
-    final c = a.from.compareTo(b.from);
-    return c != 0 ? c : a.key.compareTo(b.key);
-  }
 
   List<Occurrence> _anchoredOn(Day day) => _byAnchor[day] ??= _build(day);
 
@@ -143,11 +138,11 @@ List<Clash> findClashes(Repeat repeat, List<Routine> others, {String? self}) {
   return result;
 }
 
-/// For each activity that overlaps another, the ones it overlaps.
+/// For each activity that overlaps another, the ones it overlaps. A finished task is in nobody's way.
 Map<String, List<Occurrence>> findOverlaps(List<Occurrence> all) {
   final sorted = [
     for (final o in all)
-      if (o.mark != Mark.skipped) o,
+      if (o.mark != Mark.skipped && !(o.isTask && o.mark == Mark.done)) o,
   ]..sort((a, b) => a.from.compareTo(b.from));
   final result = <String, List<Occurrence>>{};
   for (var i = 0; i < sorted.length; i++) {
@@ -172,11 +167,11 @@ class Summary {
     var planned = 0, done = 0, skipped = 0, plannedMinutes = 0, doneMinutes = 0;
     for (final o in all) {
       planned++;
-      plannedMinutes += o.details.length;
+      plannedMinutes += o.planned;
       if (o.mark == Mark.skipped) skipped++;
       if (o.mark == Mark.done) {
         done++;
-        doneMinutes += o.actualLength ?? o.details.length;
+        doneMinutes += o.actualLength ?? o.planned;
       }
     }
     return Summary(planned: planned, done: done, skipped: skipped, plannedMinutes: plannedMinutes, doneMinutes: doneMinutes);

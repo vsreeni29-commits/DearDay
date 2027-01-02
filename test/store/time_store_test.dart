@@ -48,6 +48,33 @@ void main() {
     expect(await on(mon), isEmpty);
   });
 
+  test('many days are read and watched at once, each with its own order and choices', () async {
+    await addAll(mon, ['A', 'B']);
+    await addAll(tue.add(30), ['Far away']);
+    await store.setUp(tue, const PlanDay(start: 600, pause: 10));
+    final seen = <Map<Day, DayTasks>>[];
+    final listening = store.watchDays(mon.add(-1), tue.add(1)).listen(seen.add);
+    await pumpEventQueue();
+    expect(
+      {
+        for (final MapEntry(:key, :value) in seen.last.entries) key: [for (final t in value.tasks) t.name],
+      },
+      {
+        mon: ['A', 'B'],
+      },
+    );
+    expect(seen.last[mon]!.setup, (await store.read(mon)).setup);
+
+    await addAll(tue, ['C']);
+    await pumpEventQueue();
+    expect(seen.last.keys, {mon, tue});
+    expect(seen.last[tue]!.setup, const PlanDay(start: 600, pause: 10));
+    await store.tick(seen.last[tue]!.tasks.single, done: true, minute: 700);
+    await pumpEventQueue();
+    expect(seen.last[tue]!.tasks.single.done, isTrue);
+    await listening.cancel();
+  });
+
   test('the first start time stays when more tasks are added later', () async {
     await store.add(mon, d('A'), start: 495);
     await store.add(mon, d('B'), start: 600);

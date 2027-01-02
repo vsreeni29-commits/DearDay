@@ -1,14 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/agenda.dart';
 import '../../app/controls.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/scene.dart';
 import '../../theme/sky.dart';
+import '../rules/agenda.dart';
 import '../rules/model.dart';
 import '../rules/schedule.dart';
-import 'activity_sheet.dart';
 import 'tiles.dart';
 
 /// "18 of 40 done, 12 hr 30 min of 30 hr"
@@ -38,20 +39,20 @@ class PhoneWeek extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sky = SkyScope.of(context);
     final monday = ref.watch(shownDay).monday, today = ref.watch(todayProvider);
-    final schedule = ref.watch(shownSchedule);
+    final agenda = ref.watch(shownAgenda);
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 24),
       child: Column(
         children: [
-          if (schedule != null)
-            for (var i = 0; i < 7; i++) _row(ref, schedule, monday.add(i), today, sky),
+          if (agenda != null)
+            for (var i = 0; i < 7; i++) _row(ref, agenda, monday.add(i), today, sky),
         ],
       ),
     );
   }
 
-  Widget _row(WidgetRef ref, Schedule schedule, Day d, Day today, Sky sky) {
-    final all = schedule.on(d), s = Summary.of(all), isToday = d == today;
+  Widget _row(WidgetRef ref, Agenda agenda, Day d, Day today, Sky sky) {
+    final all = agenda.on(d), s = Summary.of(all), isToday = d == today;
     final ink = isToday ? sky.nowInk : sky.ink, soft = isToday ? sky.nowInk : sky.soft;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
@@ -144,10 +145,10 @@ class _WideWeekState extends ConsumerState<WideWeek> {
   Widget build(BuildContext context) {
     final sky = SkyScope.of(context);
     final monday = ref.watch(shownDay).monday, today = ref.watch(todayProvider), now = ref.watch(clockProvider);
-    final schedule = ref.watch(shownSchedule);
-    if (schedule == null) return const SizedBox.expand();
+    final agenda = ref.watch(shownAgenda);
+    if (agenda == null) return const SizedBox.expand();
     _showNow();
-    final days = [for (var i = 0; i < 7; i++) byPart(schedule, schedule.on(monday.add(i)))];
+    final days = [for (var i = 0; i < 7; i++) byPart(agenda, agenda.on(monday.add(i)))];
     return Column(
       children: [
         Container(
@@ -291,7 +292,7 @@ class _WideWeekState extends ConsumerState<WideWeek> {
         child: InkWell(
           key: ValueKey('open-${o.key}'),
           borderRadius: BorderRadius.circular(16),
-          onTap: () => openActivity(context, ref, o),
+          onTap: () => openOccurrence(context, ref, o),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(

@@ -2,9 +2,9 @@
 
 **Date:** 2 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
-**Inspected source revision:** the newest commit that changes `lib/`. That is `f2ff72a`. The commits after it change checks, pictures and records only. The test app in the newest demo is the one from the run of `1e7e33a`, which has the same app code
+**Inspected source revision:** the newest commit that changes `lib/`, which belongs to Step 7 and was not shown to the owner yet. The app the owner accepted is `f2ff72a`, and the newest test app given to the owner is from the run of `1e7e33a`, which has the same app code
 **Latest owner request (2 Jan 2027):** the owner tested Step 6 with its corrections and accepted it: "It's good, proceed to step 7." Step 7 connects the modules, tests everything again and prepares the release
-**Last completed action:** the acceptance of Step 6 is recorded. The owner's four answers for Step 7 are in `docs/DECISIONS.md` section 4l. Nothing of Step 7 is built yet. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`, the accepted Step 6 is `f2ff72a`
+**Last completed action:** the plan for Step 7 is written (`docs/superpowers/plans/2027-01-02-step-7-connecting.md`, its boxes say what is done), and its first part is built: the tasks of Time stand and count in Activity. The owner's four answers for Step 7 are in `docs/DECISIONS.md` section 4l. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`, the accepted Step 6 is `f2ff72a`
 
 ## Where each step stands
 
@@ -17,7 +17,7 @@
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
 | 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
 | 6 Food | Yes, with the two corrections of section 4k | Automated, all pass | Yes, twice | **Yes, 2 Jan 2027** |
-| 7 Final integration and release | No | No | No | No |
+| 7 Final integration and release | In work | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
@@ -188,7 +188,7 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Next permitted action
 
-**Write the plan for Step 7 and build it. Then the demo. No release without the owner's explicit word.**
+**Build the rest of Step 7 after its plan. Then the demo. No release without the owner's explicit word.**
 
 ## Text to paste into a new session
 

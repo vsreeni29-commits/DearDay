@@ -1,3 +1,4 @@
+import 'package:dear_day/activity/rules/agenda.dart';
 import 'package:dear_day/activity/rules/model.dart';
 import 'package:dear_day/activity/store.dart';
 import 'package:dear_day/activity/ui/activity_editor.dart';
@@ -20,7 +21,7 @@ void main() {
       await store.addOneOff(day, Details(name: 'x', emoji: '⭐', colour: 0, start: start, length: length));
     }
     final schedule = Schedule(await store.read(day.add(-1), day.add(1)), DayParts.standard);
-    return clock(suggestStart(schedule, day, part, now: now));
+    return clock(suggestStart(Agenda(schedule), day, part, now: now));
   }
 
   test('the next quarter of an hour', () async => expect(await suggest([], DayPart.morning, DateTime(2026, 12, 29, 8, 10)), '8:15 am'));

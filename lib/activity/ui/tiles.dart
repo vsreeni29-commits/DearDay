@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/agenda.dart';
 import '../../app/controls.dart';
 import '../../app/emoji.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
+import '../rules/agenda.dart';
 import '../rules/model.dart';
-import '../rules/schedule.dart';
-import 'activity_sheet.dart';
 
 /// "6:00 to 6:30 am", or what happened instead.
 String timeLine(Occurrence o, DateTime now) {
@@ -17,7 +17,13 @@ String timeLine(Occurrence o, DateTime now) {
     return 'Done ${clockRange(o.actualStart!, o.actualStart! + (o.actualLength ?? o.details.length))}';
   }
   if (o.mark == Mark.open && o.runningAt(now)) return 'Now, until ${clock(o.details.end)}';
-  return clockRange(o.details.start, o.details.end);
+  final times = clockRange(o.details.start, o.details.end);
+  if (!o.isTask || o.mark != Mark.done) return times;
+  final line = [
+    if (o.details.length > 0) times,
+    if (o.actualLength case final took?) 'took ${lengthLabel(took).replaceAll(' ', '\u00a0')}',
+  ].join(', ');
+  return line.isEmpty ? 'Done' : '${line[0].toUpperCase()}${line.substring(1)}';
 }
 
 bool isNow(Occurrence o, DateTime now) => o.mark == Mark.open && o.runningAt(now);
@@ -27,8 +33,6 @@ String? overlapLine(List<Occurrence>? others) => others == null || others.isEmpt
     : others.length == 1
     ? 'Overlaps ${others.single.details.name}'
     : 'Overlaps ${others.length} others';
-
-void toggleDone(WidgetRef ref, Occurrence o) => ref.read(activityStore).mark(o, o.mark == Mark.done ? Mark.open : Mark.done);
 
 class _Lines extends StatelessWidget {
   const _Lines(this.o, this.now, this.overlaps, {required this.name, required this.small, this.room = double.infinity});
@@ -42,6 +46,13 @@ class _Lines extends StatelessWidget {
   Widget build(BuildContext context) {
     final skipped = o.mark == Mark.skipped, warning = overlapLine(overlaps);
     final name = wholeWords(context, o.details.name, this.name, room);
+    InlineSpan sign(IconData icon, String label, {double left = 0, double right = 0}) => WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Padding(
+        padding: EdgeInsets.only(left: left, right: right),
+        child: Icon(icon, size: 17, color: small.color, semanticLabel: label),
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,15 +62,10 @@ class _Lines extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
+              // In front, so a long line never leaves it alone on the next one.
+              if (o.isTask) sign(Icons.hourglass_top_rounded, 'Planned in Time', right: 3),
               TextSpan(text: timeLine(o, now)),
-              if (o.details.lead != null && o.mark == Mark.open)
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Icon(Icons.notifications_rounded, size: 17, color: small.color, semanticLabel: 'Reminder on'),
-                  ),
-                ),
+              if (o.details.lead != null && o.mark == Mark.open) sign(Icons.notifications_rounded, 'Reminder on', left: 6),
             ],
           ),
           style: small,
@@ -87,7 +93,7 @@ class ActivityRow extends ConsumerWidget {
       child: InkWell(
         key: ValueKey('open-${o.key}'),
         borderRadius: BorderRadius.circular(24),
-        onTap: () => openActivity(context, ref, o),
+        onTap: () => openOccurrence(context, ref, o),
         child: Padding(
           padding: EdgeInsets.fromLTRB(12, current ? 14 : 10, 14, current ? 14 : 10),
           child: Row(
@@ -153,7 +159,7 @@ class ActivityCard extends ConsumerWidget {
         child: InkWell(
           key: ValueKey('open-${o.key}'),
           borderRadius: BorderRadius.circular(26),
-          onTap: () => openActivity(context, ref, o),
+          onTap: () => openOccurrence(context, ref, o),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 78),
             child: Padding(
@@ -195,10 +201,10 @@ class ActivityCard extends ConsumerWidget {
 }
 
 /// The days in the app grouped into the four parts.
-Map<DayPart, List<Occurrence>> byPart(Schedule schedule, List<Occurrence> all) {
+Map<DayPart, List<Occurrence>> byPart(Agenda agenda, List<Occurrence> all) {
   final result = {for (final p in DayPart.values) p: <Occurrence>[]};
   for (final o in all) {
-    result[partOn(schedule, o.from)]!.add(o);
+    result[agenda.parts.partAt(o.from)]!.add(o);
   }
   return result;
 }

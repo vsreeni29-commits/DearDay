@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/agenda.dart';
 import '../../app/controls.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/sky.dart';
+import '../rules/agenda.dart';
 import '../rules/model.dart';
 import '../rules/schedule.dart';
 import 'activity_editor.dart';
@@ -18,11 +20,11 @@ class PhoneDay extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sky = SkyScope.of(context), part = sky.part;
     final day = ref.watch(shownDay), today = ref.watch(todayProvider);
-    final schedule = ref.watch(shownSchedule);
-    final all = schedule?.on(day) ?? const <Occurrence>[];
-    final parts = schedule == null ? null : byPart(schedule, all);
+    final agenda = ref.watch(shownAgenda);
+    final all = agenda?.on(day) ?? const <Occurrence>[];
+    final parts = agenda == null ? null : byPart(agenda, all);
     final here = parts?[part] ?? const <Occurrence>[];
-    final overlaps = schedule == null ? const <String, List<Occurrence>>{} : findOverlaps(schedule.between(day.add(-1), day.add(1)));
+    final overlaps = agenda == null ? const <String, List<Occurrence>>{} : findOverlaps(agenda.between(day.add(-1), day.add(1)));
     final summary = Summary.of(all);
     final hours = ref.watch(partsProvider).hours(part);
 
@@ -46,7 +48,7 @@ class PhoneDay extends ConsumerWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      schedule == null || all.isEmpty ? hours : '${summary.done} of ${summary.planned} done${day == today ? ' today' : ''}',
+                      agenda == null || all.isEmpty ? hours : '${summary.done} of ${summary.planned} done${day == today ? ' today' : ''}',
                       style: anek(16, color: sky.soft),
                     ),
                   ],
@@ -63,11 +65,11 @@ class PhoneDay extends ConsumerWidget {
             ],
           ),
         ),
-        if (schedule != null && here.isEmpty)
+        if (agenda != null && here.isEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
             child: Text(
-              all.isEmpty && schedule.data.routines.isEmpty
+              all.isEmpty && agenda.schedule.data.routines.isEmpty
                   ? 'Nothing planned yet. Add an activity, or make a routine that fills your days by itself.'
                   : 'Nothing planned for this ${part.label.toLowerCase()}.',
               style: anek(18, color: sky.ink, height: 1.35),
@@ -86,7 +88,7 @@ class PhoneDay extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 14),
-        if (schedule != null) ..._bars(context, ref, schedule, day, today, part, parts!),
+        if (agenda != null) ..._bars(context, ref, agenda, day, today, part, parts!),
         const SizedBox(height: 24),
       ],
     );
@@ -96,7 +98,7 @@ class PhoneDay extends ConsumerWidget {
   Iterable<Widget> _bars(
     BuildContext context,
     WidgetRef ref,
-    Schedule schedule,
+    Agenda agenda,
     Day day,
     Day today,
     DayPart part,
@@ -120,7 +122,7 @@ class PhoneDay extends ConsumerWidget {
       yield bar(
         DayPart.morning,
         day == today ? 'Tomorrow morning' : '${next.weekdayName} morning',
-        byPart(schedule, schedule.on(next))[DayPart.morning]!,
+        byPart(agenda, agenda.on(next))[DayPart.morning]!,
         next,
       );
     }

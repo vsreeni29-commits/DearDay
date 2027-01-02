@@ -193,21 +193,26 @@ class Takeover {
   final DateTime decided;
 }
 
-/// One activity on one day, ready to show.
+/// One activity on one day, ready to show. Or a task of Time that stands among them.
 @immutable
 class Occurrence {
   const Occurrence({
     this.oneOffId,
     this.seriesId,
+    this.taskId,
     this.routineId,
     required this.anchor,
     required this.details,
     this.mark = Mark.open,
     this.actualStart,
     this.actualLength,
-  }) : assert((oneOffId == null) != (seriesId == null));
+    this.estimate,
+  }) : assert((oneOffId == null ? 0 : 1) + (seriesId == null ? 0 : 1) + (taskId == null ? 0 : 1) == 1);
 
   final String? oneOffId, seriesId, routineId;
+
+  /// Set for a task, which only Time can change.
+  final String? taskId;
 
   /// The date that [Details.start] counts from.
   final Day anchor;
@@ -215,8 +220,15 @@ class Occurrence {
   final Mark mark;
   final int? actualStart, actualLength;
 
+  /// How long a task was meant to take. A finished one can have a shorter place than that.
+  final int? estimate;
+
+  bool get isTask => taskId != null;
   bool get repeats => seriesId != null;
-  String get key => oneOffId ?? '$seriesId@${anchor.number}';
+  String get key => oneOffId ?? taskId ?? '$seriesId@${anchor.number}';
+
+  /// Minutes as planned.
+  int get planned => estimate ?? details.length;
 
   DateTime get begins => anchor.at(details.start);
   DateTime get ends => anchor.at(details.end);
@@ -227,4 +239,9 @@ class Occurrence {
 
   bool runningAt(DateTime now) => !now.isBefore(begins) && now.isBefore(ends);
   bool overlaps(Occurrence other) => from < other.to && other.from < to;
+
+  static int byTime(Occurrence a, Occurrence b) {
+    final c = a.from.compareTo(b.from);
+    return c != 0 ? c : a.key.compareTo(b.key);
+  }
 }

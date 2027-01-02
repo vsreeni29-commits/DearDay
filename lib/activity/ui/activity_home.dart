@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/agenda.dart';
 import '../../app/backup_nudge.dart';
 import '../../app/controls.dart';
 import '../../app/day_frame.dart';
@@ -22,8 +23,8 @@ void _openRoutines(BuildContext context) => openPanel<void>(context, const Routi
 
 /// The words at the top of each view.
 Titles _titles(WidgetRef ref) {
-  final day = ref.watch(shownDay), today = ref.watch(todayProvider), schedule = ref.watch(shownSchedule);
-  String summary(Day a, Day b) => schedule == null ? '' : summaryLine(Summary.of(schedule.between(a, b)));
+  final day = ref.watch(shownDay), today = ref.watch(todayProvider), agenda = ref.watch(shownAgenda);
+  String summary(Day a, Day b) => agenda == null ? '' : summaryLine(Summary.of(agenda.between(a, b)));
   switch (ref.watch(placeProvider.select((p) => p.view))) {
     case HomeView.day:
       return dayTitles(ref);

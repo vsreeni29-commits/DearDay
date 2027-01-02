@@ -1,13 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/agenda.dart';
 import '../../app/state.dart';
 import '../../core/day_time.dart';
 import '../../theme/scene.dart';
 import '../../theme/sky.dart';
+import '../rules/agenda.dart';
 import '../rules/schedule.dart';
 
-/// A month of small suns that fill up as each day's activities are done.
+/// A month of small suns that fill up as each day's activities and tasks are done.
 class MonthGrid extends ConsumerWidget {
   const MonthGrid({super.key, this.height});
 
@@ -18,7 +20,7 @@ class MonthGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sky = SkyScope.of(context);
     final first = ref.watch(shownDay).firstOfMonth, last = first.monthsLater(1).add(-1), today = ref.watch(todayProvider);
-    final schedule = ref.watch(shownSchedule);
+    final agenda = ref.watch(shownAgenda);
     final weeks = [for (var m = first.monday; m <= last; m = m.add(7)) m];
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final rowHeight = height == null ? 84.0 : ((height! - 90 * scale) / weeks.length).clamp(68.0, 120.0);
@@ -29,7 +31,7 @@ class MonthGrid extends ConsumerWidget {
           Expanded(
             child: monday.add(i) < first || monday.add(i) > last
                 ? const SizedBox()
-                : _cell(ref, schedule, monday.add(i), today, sky, rowHeight - 34),
+                : _cell(ref, agenda, monday.add(i), today, sky, rowHeight - 34),
           ),
       ],
     );
@@ -57,8 +59,8 @@ class MonthGrid extends ConsumerWidget {
     );
   }
 
-  Widget _cell(WidgetRef ref, Schedule? schedule, Day d, Day today, Sky sky, double room) {
-    final s = schedule == null ? null : Summary.of(schedule.on(d));
+  Widget _cell(WidgetRef ref, Agenda? agenda, Day d, Day today, Sky sky, double room) {
+    final s = agenda == null ? null : Summary.of(agenda.on(d));
     final waiting = s?.fill == 0 && d >= today, isToday = d == today;
     final said = s == null || s.planned == 0 ? 'nothing planned' : '${s.done} of ${s.planned} done';
     return Semantics(

@@ -8,6 +8,7 @@ import '../activity/store.dart';
 import '../core/day_time.dart';
 import '../core/settings.dart';
 import '../theme/sky.dart';
+import 'agenda.dart';
 import 'platform.dart';
 
 final platformProvider = Provider<AppPlatform>((_) => throw UnimplementedError('Set when the app starts'));
@@ -128,13 +129,9 @@ final shownPart = Provider.autoDispose<DayPart>((ref) {
   if (ref.watch(moduleProvider) != Module.activity) return now;
   if (place.part case final part?) return part;
   if (place.day == null || place.view != HomeView.day) return now;
-  final schedule = ref.watch(shownSchedule);
-  final first = schedule?.on(place.day!).firstOrNull;
-  return first == null ? DayPart.morning : partOn(schedule!, first.from);
+  final first = ref.watch(shownAgenda)?.on(place.day!).firstOrNull;
+  return first == null ? DayPart.morning : ref.watch(partsProvider).partAt(first.from);
 });
-
-/// The part of the day for a moment on the continuous minute line.
-DayPart partOn(Schedule schedule, int minute) => schedule.parts.partAt(minute);
 
 final skyThemes = {for (final p in DayPart.values) p: themeFor(Sky.of(p))};
 

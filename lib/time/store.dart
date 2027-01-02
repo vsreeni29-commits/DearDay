@@ -27,6 +27,9 @@ class TimeStore {
   /// The day's tasks, again after every change.
   Stream<DayTasks> watch(Day day) => db.onChange({db.tasks, db.planDays}).asyncMap((_) => read(day));
 
+  /// The same for every day from [first] to [last] that has tasks.
+  Stream<Map<Day, DayTasks>> watchDays(Day first, Day last) => db.onChange({db.tasks, db.planDays}).asyncMap((_) => readDays(first, last));
+
   /// Open tasks from days before [today] that the owner was not asked about yet, oldest first.
   Stream<List<Task>> watchLeftovers(Day today) =>
       (db.select(db.tasks)
@@ -38,16 +41,26 @@ class TimeStore {
   Stream<bool> watchAny() =>
       db.customSelect('SELECT EXISTS(SELECT 1 FROM tasks) AS found', readsFrom: {db.tasks}).watchSingle().map((r) => r.read<bool>('found'));
 
-  Future<DayTasks> read(Day day) => db.transaction(() async {
-    final setup = await (db.select(db.planDays)..where((t) => t.day.equals(day.number))).getSingleOrNull();
-    return DayTasks([
-      for (final r in await _rows(day)) _task(r),
-    ], setup == null ? null : PlanDay(start: setup.start, pause: setup.pause, around: setup.around, fill: setup.fill));
+  Future<DayTasks> read(Day day) =>
+      db.transaction(() async => DayTasks([for (final r in await _rows(day)) _task(r)], (await _setups(day, day))[day]));
+
+  Future<Map<Day, DayTasks>> readDays(Day first, Day last) => db.transaction(() async {
+    final tasks = <Day, List<Task>>{}, setups = await _setups(first, last);
+    for (final r in await _rows(first, last)) {
+      (tasks[Day(r.day)] ??= []).add(_task(r));
+    }
+    return {for (final MapEntry(key: day, value: all) in tasks.entries) day: DayTasks(all, setups[day])};
   });
 
-  Future<List<TaskRow>> _rows(Day day) =>
+  Future<Map<Day, PlanDay>> _setups(Day first, Day last) async => {
+    for (final r in await (db.select(db.planDays)..where((t) => t.day.isBetweenValues(first.number, last.number))).get())
+      Day(r.day): PlanDay(start: r.start, pause: r.pause, around: r.around, fill: r.fill),
+  };
+
+  /// In the order of each day's list.
+  Future<List<TaskRow>> _rows(Day first, [Day? last]) =>
       (db.select(db.tasks)
-            ..where((t) => t.day.equals(day.number))
+            ..where((t) => t.day.isBetweenValues(first.number, (last ?? first).number))
             ..orderBy([(t) => OrderingTerm(expression: t.position), (t) => OrderingTerm(expression: t.createdAt)]))
           .get();
 

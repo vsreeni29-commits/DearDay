@@ -9,6 +9,9 @@ import 'store.dart';
 
 final timeStore = Provider((ref) => TimeStore(ref.watch(platformProvider).db));
 final dayTasks = StreamProvider.autoDispose.family<DayTasks, Day>((ref, day) => ref.watch(timeStore).watch(day));
+final taskDays = StreamProvider.autoDispose.family<Map<Day, DayTasks>, (Day, Day)>(
+  (ref, range) => ref.watch(timeStore).watchDays(range.$1, range.$2),
+);
 final leftovers = StreamProvider.autoDispose<List<Task>>((ref) => ref.watch(timeStore).watchLeftovers(ref.watch(todayProvider)));
 final anyTasks = StreamProvider<bool>((ref) => ref.watch(timeStore).watchAny());
 
