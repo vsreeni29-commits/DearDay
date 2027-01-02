@@ -1578,7 +1578,7 @@ def into_the_real_app():
     tap('^Settings$')
     scroll_to('Bring back a backup', start=.6)
     tap('Bring back a backup')
-    tap(r'Dear Day .*\.dearday', wait=40)
+    choose_file(f'Dear Day {date}.dearday')  # the button beside it that shows a preview has this name too
     tap('^Replace everything$', wait=40)
     expect('Undo the last import')
     tap('^Close$')
