@@ -3,8 +3,8 @@
 **Date:** 2 January 2027
 **Branch:** `claude/lucid-tesla-jgy7la`
 **Inspected source revision:** the newest commit that changes `lib/`. That is `f2ff72a`. The commits after it change checks, pictures and records only. The test app in the newest demo is the one from the run of `1e7e33a`, which has the same app code
-**Latest owner request (2 Jan 2027):** the owner tested Step 6, Food, and asked for two corrections. "Everything else is fine otherwise." (1) Units: small amounts such as selenium in mcg. (2) Targets worked out by the app from weight, height, age, lifestyle and a goal, with BMI, for all main and small nutrients in the right proportion, and how much of each is fulfilled. Typing one's own targets stays possible. The four answers to the questions are in `docs/DECISIONS.md` section 4k. This is no acceptance of Step 6 yet
-**Last completed action:** both corrections to Step 6 are built and passed every check. The second demo was given to the owner on 2 January 2027: pictures held both ways and in the four skies, the updated private preview, the test app and a checklist. The owner's acceptance is pending. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`
+**Latest owner request (2 Jan 2027):** the owner tested Step 6 with its corrections and accepted it: "It's good, proceed to step 7." Step 7 connects the modules, tests everything again and prepares the release
+**Last completed action:** the acceptance of Step 6 is recorded. The owner's four answers for Step 7 are in `docs/DECISIONS.md` section 4l. Nothing of Step 7 is built yet. The accepted Step 1 is the one from the full run of `23963ae`, the accepted Step 2 the one from the full run of `f42e640`, the accepted Step 3 is in `2aa9620` with its correction, the accepted Step 4 is `cb2f2c4`, the accepted Step 5 is `bffe9a7`, the accepted Step 6 is `f2ff72a`
 
 ## Where each step stands
 
@@ -16,14 +16,14 @@
 | 3 Reflections | Yes | Automated, all pass | Yes | **Yes, 31 Dec 2026**, with one correction. It is made and passed every check. The owner has not tried it yet |
 | 4 Expense | Yes, with the three corrections and the chart with two columns | Automated, all pass | Yes, three times | **Yes, 31 Dec 2026** |
 | 5 Goals | Yes, with the corrections of section 4i | Automated, all pass | Yes, twice | **Yes, 1 Jan 2027** |
-| 6 Food | Yes, with the two corrections of section 4k | Automated, all pass | Yes, twice | No, corrections asked for on 2 Jan 2027 |
+| 6 Food | Yes, with the two corrections of section 4k | Automated, all pass | Yes, twice | **Yes, 2 Jan 2027** |
 | 7 Final integration and release | No | No | No | No |
 
 The wrist fix on the Step 0 test page came after acceptance. It passed a simulated test and is in the private preview. Whether the owner has retried it on the tablet is unknown.
 
 ## Approval boundary
 
-Step 6, Food, is the only authorized scope. Not authorized: Step 7, a public release, merging or force-pushing. The work of Step 6 may be committed and pushed to this branch without asking each time. That permission ends with Step 6
+Step 7, connecting the modules, the full retest and preparing the release, is the only authorized scope. Not authorized: publishing a release, merging or force-pushing. The work of Step 7 may be committed and pushed to this branch without asking each time. That permission ends with Step 7
 
 ## Local only, not in Git
 
@@ -184,12 +184,11 @@ Without the owner's signing key the APK is a separate app called "Dear Day Test"
 
 ## Pending questions
 
-1. Does the owner accept Step 6, Food, with the two corrections? Asked with the second demo on 2 January 2027
-2. Later: the signing key (deferred), in `docs/DECISIONS.md` section 6.
+1. None while Step 7 is built. After its demo: does the owner accept Step 7? After that: may the release be published?
 
 ## Next permitted action
 
-**Wait for the owner's explicit acceptance of Step 6, Food, or make the corrections the owner asks for. Do not start Step 7 before it.**
+**Write the plan for Step 7 and build it. Then the demo. No release without the owner's explicit word.**
 
 ## Text to paste into a new session
 

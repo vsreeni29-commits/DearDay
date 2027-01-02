@@ -19,7 +19,7 @@ Records can be out of date. Compare them with Git and the files before acting. A
 ## Approval gates
 
 - One step at a time. Only the owner's explicit acceptance of a step opens the next one. Never infer acceptance from silence, a reset, "continue", a demo or passing checks.
-- The plan, D1 to D8 and Steps 0 to 5 are approved. Do not ask for them again.
+- The plan, D1 to D8 and Steps 0 to 6 are approved. Do not ask for them again.
 - Ask before committing or pushing, before any release, and before anything destructive. Never force-push, merge, reset, stash or wipe the owner's work.
 - Do not guess. Ask short multiple-choice questions, only for real gaps.
 - When earlier context was summarized or a new session starts, tell the owner, say what is missing or uncertain, and give them the resume text to paste. It is kept at the end of the handoff.

@@ -22,10 +22,12 @@ Evidence labels: **commit** means it is recorded in the plan at that commit. **o
 | 2026-12-31 | Step 5 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 5 ends |
 | 2027-01-01 | **Step 5, Goals, accepted** with the corrections of section 4i. "I accept step 5 goals, so they are fine. So you can go ahead." This also opens Step 6 for planning and building | owner answer | Accepting Step 6 or later, merging, or a release |
 | 2027-01-01 | Step 6 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 6 ends |
+| 2027-01-02 | **Step 6, Food, accepted** with the corrections of section 4k. "It's good, proceed to step 7." This also opens Step 7 for planning and building | owner answer | Accepting Step 7, merging, or a release |
+| 2027-01-02 | Step 7 work may be committed and pushed to `claude/lucid-tesla-jgy7la` without asking each time | owner answer | Merging, releasing, or pushing after Step 7 ends |
 
 **Working agreement (2026-12-29, owner answer):** never assume. Ask when something is unclear or forgotten. When earlier context has been lost or a new session starts, tell the owner, say what is missing, and give them text to paste. On 2026-12-31 the owner asked again that the latest change always goes into these documents, so nothing is lost when a conversation is shortened. The text to paste is kept in `docs/HANDOFF.md`.
 
-Steps 6 and 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
+Step 7: no acceptance has been given. Silence, a session reset, a general "continue", a demo or passing checks never count as acceptance.
 
 **The owner's device (2026-12-30, owner answer):** a OnePlus Pad Go 2 tablet with stylus, on OxygenOS 16, which is Android 16. "We are purely developing it for" this tablet. The owner asked for this to be recorded here. **Tablet first, keep the others:** everything is designed, shown and checked for this tablet. The phone and Windows versions keep working through automatic tests and need no review by the owner.
 
@@ -234,6 +236,17 @@ Choices made while building, which the owner was not asked about. They can chang
 | A nutrient's page | Where its target comes from, the average of the days before with entries, and a warning when it is more than what is safe every day for years |
 | Earlier days | Keep the targets they had |
 
+## 4l. Step 7 choices, connecting the parts (2027-01-02, owner answers)
+
+| Question | Decision |
+|---|---|
+| How the tasks of Time show up in Activity | **By themselves, and counted.** Every planned task stands among the activities at its time, in the day, week and month. It is the same task: ticked or moved in one place, it changes in both. It counts towards how much of the day is done, such as the month's suns |
+| A meal activity after its food was logged from it | It is ticked as done, with "Undo" |
+| How the signing key is made | It is made in the working session and handed to the owner in the private chat, file and password. The owner stores both in the GitHub settings of the repository and keeps a copy. It never goes into the repository, a record or a commit message. The owner was told that the key has then been in the chat |
+| The release | Asked for separately, after Step 7 is accepted |
+
+The links themselves come from the plan: Time to Activity, Activity to Reflections, Activity to Food, and Money to Goals, which has been there since Step 5.
+
 ## 5. Reproducing the chosen design
 
 Sources, best first:
@@ -262,7 +275,7 @@ Sources, best first:
 
 **Before the first APK that will hold real entries**
 
-1. How should the Android signing key be created and handed over? Deferred by the owner on 2026-12-29. The plan says the owner stores it in the repository's secrets.
+1. How the Android signing key is created and handed over is answered in section 4l. Open is only when: before the release.
 
 Questions 2 and 3, about handwriting on the writing pages, are answered in section 4d.
 
